@@ -23,7 +23,7 @@ export const t = {
   chooseArea: "Delivery area", feeTbc: "fee confirmed on WhatsApp",
   name: "Name", phone: "Phone number", address: "Delivery address", notes: "Notes (optional)",
   notesPh: "E.g. preferred time, it's for a party", subtotal: "Items", deliveryFee: "Delivery fee",
-  total: "Total", empty: "Nothing picked yet.",
+  total: "Total", toPay: "Pay & send", empty: "Nothing picked yet.",
   scanToPay: (rm: string) => `Scan to pay ${rm}`,
   qrHelp: "On this phone? Long-press the QR to save it, then open it in your banking app.",
   payLater: "The delivery fee for this area is confirmed on WhatsApp. Send your order first and pay once the total is confirmed.",

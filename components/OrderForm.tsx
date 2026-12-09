@@ -217,7 +217,7 @@ export function OrderForm() {
       </section>
 
       {/* 6. PAY + SEND */}
-      <section className={card}>
+      <section id="pay" className={`${card} scroll-mt-24`}>
         <StepTitle n={6}>{t.s6}</StepTitle>
         {price.feeToBeConfirmed ? (
           <p className="mt-3 rounded-2xl bg-gold/20 p-4">{t.payLater}</p>
@@ -252,6 +252,24 @@ export function OrderForm() {
         {!price.feeToBeConfirmed && <p className="mt-2 text-center text-sm">{t.attachNote}</p>}
       </section>
       </div>
+
+      {/* Live total, always visible while scrolling on phones */}
+      {price.lines.length > 0 && (
+        <div className="sticky bottom-0 z-10 mt-6 border-t-4 border-gold bg-leaf-dark px-4 py-3 text-cream">
+          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold tracking-wide text-gold uppercase">{t.total}</p>
+              <p className="font-display text-2xl font-extrabold tabular-nums">
+                {formatRM(price.totalSen)}
+                {price.feeToBeConfirmed && <span className="text-base"> + delivery</span>}
+              </p>
+            </div>
+            <a href="#pay" className="flex h-12 items-center rounded-full bg-chili px-5 font-extrabold text-white">
+              {t.toPay}
+            </a>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

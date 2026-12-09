@@ -33,6 +33,11 @@ export function formatDay(date: string): string {
   }).format(parseKuching(date));
 }
 
+/** "Friday, 11 Dec": compact, for the homepage tag */
+export function formatDayShort(date: string): string {
+  return new Intl.DateTimeFormat("en-MY", { timeZone: TZ, weekday: "long", day: "numeric", month: "short" }).format(parseKuching(date));
+}
+
 /** "Thu, 10 Dec, 9:00 pm", for cut-off notes */
 export function formatCutoff(d: Date): string {
   return new Intl.DateTimeFormat("en-MY", {

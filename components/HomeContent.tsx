@@ -4,7 +4,7 @@ import Link from "next/link";
 import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { shop } from "@/lib/shop";
-import { formatDay, formatCutoff } from "@/lib/dates";
+import { formatDayShort, formatCutoff } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
 import { ChangMark, HalalStamp, SectionTitle, StepBadge } from "./Brand";
 
@@ -45,7 +45,7 @@ export function HomeContent() {
                 <ul className="mt-1 space-y-0.5">
                   {dates.map((d) => (
                     <li key={d.date} className={`font-display text-2xl font-extrabold ${d.soldOut ? "text-ink/40 line-through" : "text-chili"}`}>
-                      {formatDay(d.date)}
+                      {formatDayShort(d.date)}
                       {d.soldOut && <span className="ml-2 rounded bg-ink px-2 align-middle text-xs text-white no-underline">{t.soldOut}</span>}
                     </li>
                   ))}
@@ -67,17 +67,23 @@ export function HomeContent() {
         <SectionTitle>{t.menuTitle}</SectionTitle>
         <div className="mt-5 grid gap-5 sm:grid-cols-3">
           {menu.map((m) => (
-            <article key={m.id} className="overflow-hidden rounded-3xl border-2 border-leaf/15 bg-white">
-              <div className="relative aspect-[4/3] bg-cream sm:aspect-square">
-                <Image src={m.image} alt={m.name} fill className="object-cover" sizes="(min-width:640px) 33vw, 100vw" />
-                <span className="absolute right-3 bottom-3 rounded-full border-2 border-gold bg-chili px-3 py-1 font-display text-xl font-extrabold text-white">
-                  {m.price === null ? "Soon" : formatRM(toSen(m.price))}
-                </span>
+            <article key={m.id} className="flex overflow-hidden rounded-3xl border-2 border-leaf/15 bg-white sm:block">
+              <div className="relative aspect-square w-32 shrink-0 bg-cream sm:w-auto">
+                <Image src={m.image} alt={m.name} fill className="object-cover" sizes="(min-width:640px) 33vw, 128px" />
               </div>
-              <div className="p-4">
-                <h3 className="font-display text-2xl font-extrabold text-leaf-dark">{m.name}</h3>
+              <div className="flex flex-1 flex-col p-4">
+                <h3 className="font-display text-2xl leading-tight font-extrabold text-leaf-dark">{m.name}</h3>
                 <p className="text-sm">{m.desc}</p>
-                <p className="mt-1 text-sm font-bold text-ink/60">{m.price === null ? t.comingSoon : t.perPiece}</p>
+                <p className="mt-auto pt-2">
+                  {m.price === null ? (
+                    <span className="text-sm font-bold text-ink/60">{t.comingSoon}</span>
+                  ) : (
+                    <>
+                      <span className="rounded-full border-2 border-gold bg-chili px-3 py-0.5 font-display text-xl font-extrabold text-white">{formatRM(toSen(m.price))}</span>
+                      <span className="ml-2 text-sm font-bold text-ink/60">{t.perPiece}</span>
+                    </>
+                  )}
+                </p>
               </div>
             </article>
           ))}

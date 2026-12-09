@@ -22,8 +22,12 @@ export function Wordmark({ light = false, size = "md" }: { light?: boolean; size
     <span className="flex items-center gap-2">
       <ChangMark className={big ? "h-16 w-16" : "h-10 w-10"} />
       <span className="leading-none">
-        <span className={`block font-display font-extrabold ${big ? "text-4xl" : "text-2xl"} ${light ? "text-cream" : "text-leaf-dark"}`}>Reezky</span>
-        <span className={`block font-bold tracking-[0.2em] ${big ? "text-xs" : "text-[10px]"} ${light ? "text-gold" : "text-chili"}`}>KUIH CHANG · KUCHING</span>
+        <span className={`block font-display font-extrabold whitespace-nowrap ${big ? "text-3xl" : "text-xl"} ${light ? "text-cream" : "text-leaf-dark"}`}>
+          Reezky Kuih Chang
+        </span>
+        <span className={`mt-0.5 block font-bold tracking-[0.18em] ${big ? "text-xs" : "text-[10px]"} ${light ? "text-gold" : "text-chili"}`}>
+          HALAL BAKCHANG · KUCHING
+        </span>
       </span>
     </span>
   );

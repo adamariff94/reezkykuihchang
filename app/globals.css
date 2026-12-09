@@ -13,6 +13,7 @@
 }
 
 html { scroll-behavior: smooth; }
+:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
 body { background: var(--color-cream); color: var(--color-ink); }
 
 /* Banana-leaf texture for brand bands (hero, events, order header, footer) */
