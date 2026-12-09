@@ -1,6 +1,6 @@
 /* All fixed website wording. Edit freely. */
 export const t = {
-  navOrder: "Order",
+  navOrder: "Order", nav: [["Menu", "/#menu"], ["Delivery", "/#delivery"], ["Events", "/#events"]] as [string, string][],
   heroTitle: "Halal Bakchang, made in Kuching",
   heroSub: "Homemade beef & chicken chang from Kuching. Perfect for family, parties and gatherings.",
   nextOpen: "Open order this week", noOpen: "No open order right now. Follow our Instagram for the next dates.",
@@ -14,7 +14,10 @@ export const t = {
   eventsCta: "WhatsApp for bulk orders",
   galleryTitle: "From our kitchen",
   storyTitle: "Our story", reviewsTitle: "What customers say",
-  deliveryTitle: "Delivery", deliveryText: (t: string) => `Delivery around Kuching from ${t}. Fees from RM5 depending on area. Send-outs to Miri & Bintulu too. Delivery only, no self-pickup.`,
+  deliveryTitle: "Delivery areas & fees",
+  deliveryIntro: (t: string) => `We deliver from ${t} on each open-order date. Pick your area when you order and the fee is added for you.`,
+  feeTbcShort: "Confirmed on WhatsApp", noPickup: "Delivery only, no self-pickup.",
+  moreOnIg: (h: string) => `More on Instagram @${h}`,
   privacy: "Privacy",
   // ---- Order page ----
   orderTitle: "Order", orderSub: "4 quick steps. Your order is sent to us on WhatsApp.",

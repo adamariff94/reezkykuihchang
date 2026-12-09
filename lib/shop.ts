@@ -90,8 +90,8 @@ export const shop = {
   // ---------------- HOMEPAGE PHOTOS ----------------
   heroImage: "/images/chang-cut-open.jpg",
   // "From our kitchen" photo strip. Add/remove photos here (put files in public/images).
+  eventsImage: "/images/chang-bunch.jpg",
   gallery: [
-    { src: "/images/chang-bunch.jpg", caption: "Ready to go in the pot" },
     { src: "/images/chang-filling.jpg", caption: "Filling every leaf" },
     { src: "/images/chang-in-hand.jpg", caption: "Wrapped and tied" },
     { src: "/images/sambal.jpg", caption: "Sambal Kuih Chang" },

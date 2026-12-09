@@ -4,8 +4,8 @@ import { Wordmark, HalalStamp } from "./Brand";
 
 export function Footer() {
   return (
-    <footer className="leaf-bg-dark mt-14 border-t-4 border-gold px-4 py-10 text-cream">
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+    <footer className="leaf-bg-dark border-t-4 border-gold px-4 py-10 text-cream">
+      <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 text-center">
         <Wordmark light size="lg" />
         <p>Homemade halal bakchang · {shop.city}</p>
         <HalalStamp label={shop.halalLabel} />

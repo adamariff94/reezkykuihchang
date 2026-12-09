@@ -163,7 +163,10 @@ export function OrderForm() {
           <section className={card}>
             <StepHeading>{t.s1}</StepHeading>
             {dates === null ? (
-              <div className="mt-3 h-16 animate-pulse rounded-2xl bg-cream" />
+              <div className="mt-3 grid gap-3" aria-hidden="true">
+                {shop.openDates.map((d) => <div key={d.date} className="h-[86px] animate-pulse rounded-2xl bg-cream" />)}
+                <div className="h-5" />
+              </div>
             ) : dates.length === 0 ? (
               <p className="mt-3">
                 {t.noOpen}{" "}
@@ -231,7 +234,7 @@ export function OrderForm() {
                 <div key={a.id} className="flex items-center justify-between gap-3 py-2">
                   <div>
                     <p className="font-bold">{a.name}</p>
-                    <p className="font-bold text-chili">{a.price === null ? <span className="text-ink/60">{t.comingSoon}</span> : `+${formatRM(toSen(a.price))}`}</p>
+                    <p className="font-bold text-chili">{a.price === null ? <span className="text-ink/75">{t.comingSoon}</span> : `+${formatRM(toSen(a.price))}`}</p>
                   </div>
                   {a.price !== null && <Stepper label={a.name} value={cart.addons[a.id] ?? 0} max={price.changCount} onChange={(n) => set("addons", a.id, n)} />}
                 </div>
@@ -244,7 +247,7 @@ export function OrderForm() {
                   <div>
                     <p className="font-display text-xl font-extrabold">{d.name}</p>
                     <p className="text-sm">{d.desc}</p>
-                    <p className="font-bold text-chili">{d.price === null ? <span className="text-ink/60">{t.comingSoon}</span> : formatRM(toSen(d.price))}</p>
+                    <p className="font-bold text-chili">{d.price === null ? <span className="text-ink/75">{t.comingSoon}</span> : formatRM(toSen(d.price))}</p>
                   </div>
                   {d.price !== null && <Stepper label={d.name} value={cart.duckRice[d.id] ?? 0} onChange={(n) => set("duckRice", d.id, n)} />}
                 </div>
@@ -297,7 +300,7 @@ export function OrderForm() {
               <div className="rounded-3xl border-2 border-[#1fa855] bg-[#1fa855]/10 p-5" role="status">
                 <p className="font-display text-xl font-extrabold text-leaf-dark">{t.sentTitle}</p>
                 <p className="mt-1">{t.sentText}</p>
-                <p className="mt-2 text-sm text-ink/70">{t.sentAgain}</p>
+                <p className="mt-2 text-sm text-ink/75">{t.sentAgain}</p>
               </div>
             )}
 
@@ -318,7 +321,7 @@ export function OrderForm() {
                   <p className="font-bold">{area?.name}</p>
                   <p className="text-sm whitespace-pre-line">{customer.address}</p>
                   <p className="text-sm">{customer.name} · {customer.phone}</p>
-                  {customer.notes.trim() && <p className="text-sm text-ink/70">“{customer.notes}”</p>}
+                  {customer.notes.trim() && <p className="text-sm text-ink/75">“{customer.notes}”</p>}
                 </Row>
               </div>
               <div className="mt-2 space-y-1 rounded-2xl bg-cream p-4">
