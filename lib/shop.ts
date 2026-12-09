@@ -35,14 +35,14 @@ export const shop = {
       name: "Chang Daging",
       desc: "Beef chang: fragrant sticky rice with a spiced beef filling.",
       price: 7,
-      image: "/images/menu-placeholder.svg", // TODO: real photo
+      image: "/images/chang-daging.jpg",
     },
     {
       id: "chicken",
       name: "Chang Ayam",
       desc: "Chicken chang: fragrant sticky rice with a savoury chicken filling.",
       price: 6,
-      image: "/images/menu-placeholder.svg", // TODO: real photo
+      image: "/images/chang-ayam.jpg",
     },
   ],
 
@@ -86,6 +86,16 @@ export const shop = {
     ] as Area[],
   },
 
+
+  // ---------------- HOMEPAGE PHOTOS ----------------
+  heroImage: "/images/chang-cut-open.jpg",
+  // "From our kitchen" photo strip. Add/remove photos here (put files in public/images).
+  gallery: [
+    { src: "/images/chang-bunch.jpg", caption: "Ready to go in the pot" },
+    { src: "/images/chang-filling.jpg", caption: "Filling every leaf" },
+    { src: "/images/chang-in-hand.jpg", caption: "Wrapped and tied" },
+    { src: "/images/sambal.jpg", caption: "Sambal Kuih Chang" },
+  ],
 
   // ---------------- HOMEPAGE TEXT ----------------
   // TODO: the family story. Leave "" to hide the section on the live site.

@@ -25,7 +25,7 @@ export function Wordmark({ light = false, size = "md" }: { light?: boolean; size
         <span className={`block font-display font-extrabold whitespace-nowrap ${big ? "text-3xl" : "text-xl"} ${light ? "text-cream" : "text-leaf-dark"}`}>
           Reezky Kuih Chang
         </span>
-        <span className={`mt-0.5 block font-bold tracking-[0.18em] ${big ? "text-xs" : "text-[10px]"} ${light ? "text-gold" : "text-chili"}`}>
+        <span className={`mt-0.5 block font-bold whitespace-nowrap tracking-[0.14em] ${big ? "text-xs" : "text-[10px]"} ${light ? "text-gold" : "text-chili"}`}>
           HALAL BAKCHANG · KUCHING
         </span>
       </span>

@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { Stepper } from "./Stepper";
@@ -8,42 +9,116 @@ import { calculate, type Cart } from "@/lib/pricing";
 import { formatDay, formatCutoff } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
 import { buildMessage, whatsappLink } from "@/lib/whatsapp";
-import { SectionTitle, StepBadge } from "./Brand";
+import { SectionTitle } from "./Brand";
 
-const card = "rounded-3xl border-2 border-leaf/15 bg-white p-5";
+/* Guided checkout: 1 Date → 2 Order → 3 Delivery → 4 Review & pay.
+   One step on screen at a time; the bar at the bottom always shows the total and the next action.
+   The phone's back button goes to the previous step. Nothing is saved anywhere. */
 
-function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
+type Step = 1 | 2 | 3 | 4;
+const card = "rounded-3xl border-2 border-leaf/15 bg-white p-4 min-[400px]:p-5";
+const input = "mt-1 w-full rounded-2xl border-2 border-leaf/30 bg-cream px-4 py-3 text-lg focus:border-leaf focus:outline-none";
+
+function StepHeading({ children }: { children: React.ReactNode }) {
+  return <h2 className="font-display text-2xl font-extrabold text-leaf-dark">{children}</h2>;
+}
+
+function Progress({ step, reachable, go }: { step: Step; reachable: number; go: (s: Step) => void }) {
   return (
-    <h2 className="flex items-center gap-3 font-display text-2xl font-extrabold text-leaf-dark">
-      <StepBadge n={n} />
-      {children}
-    </h2>
+    <ol className="mt-5 grid grid-cols-4 gap-1" aria-label="Order steps">
+      {t.stepNames.map((name, i) => {
+        const n = (i + 1) as Step;
+        const done = n < step;
+        const current = n === step;
+        const canGo = n <= reachable && !current;
+        return (
+          <li key={name} className="relative flex flex-col items-center">
+            {i > 0 && <span className={`absolute top-5 right-1/2 h-0.5 w-full ${n <= step ? "bg-gold" : "bg-cream/30"}`} aria-hidden="true" />}
+            <button
+              type="button"
+              disabled={!canGo}
+              onClick={() => go(n)}
+              aria-current={current ? "step" : undefined}
+              className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 font-display text-lg font-extrabold transition ${
+                current ? "scale-110 border-gold bg-gold text-leaf-dark" : done ? "border-gold bg-leaf-dark text-gold" : "border-cream/40 bg-leaf text-cream/60"
+              }`}
+            >
+              {done ? "✓" : n}
+            </button>
+            <span className={`mt-1 text-xs font-bold ${current ? "text-gold" : "text-cream/80"}`}>{name}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
-const input = "mt-1 w-full rounded-2xl border-2 border-leaf/30 bg-cream px-4 py-3 text-lg focus:border-leaf focus:outline-none";
+
+function Row({ label, onEdit, children }: { label: string; onEdit: () => void; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-3 border-b border-leaf/10 py-3 last:border-0">
+      <div className="min-w-0">
+        <p className="text-xs font-extrabold tracking-wide text-leaf uppercase">{label}</p>
+        <div className="mt-0.5">{children}</div>
+      </div>
+      <button type="button" onClick={onEdit} className="h-10 shrink-0 rounded-full border-2 border-leaf/30 px-4 text-sm font-bold text-leaf">
+        {t.edit}
+      </button>
+    </div>
+  );
+}
 
 export function OrderForm() {
   const dates = useOpenDates();
-
+  const [step, setStep] = useState<Step>(1);
   const [date, setDate] = useState("");
   const [cart, setCart] = useState<Cart>({ chang: {}, addons: {}, duckRice: {}, areaId: "" });
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", notes: "" });
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const price = useMemo(() => calculate(cart, shop), [cart]);
   const chosenDate = dates?.find((d) => d.date === date && !d.soldOut);
+  const area = shop.delivery.areas.find((a) => a.id === cart.areaId);
 
-  const missing: string[] = [];
-  if (!chosenDate) missing.push("date");
-  missing.push(...price.problems);
-  if (!customer.name.trim()) missing.push("name");
-  if (customer.phone.replace(/\D/g, "").length < 9) missing.push("phone");
-  if (!customer.address.trim()) missing.push("address");
-  const ready = missing.length === 0;
+  // What still blocks each step
+  const need: Record<1 | 2 | 3, string[]> = {
+    1: chosenDate ? [] : ["date"],
+    2: price.problems.filter((p) => p !== "noArea"),
+    3: [
+      ...(area ? [] : ["noArea"]),
+      ...(customer.name.trim() ? [] : ["name"]),
+      ...(customer.phone.replace(/\D/g, "").length >= 9 ? [] : ["phone"]),
+      ...(customer.address.trim() ? [] : ["address"]),
+    ],
+  };
+  const reachable = need[1].length ? 1 : need[2].length ? 2 : need[3].length ? 3 : 4;
+  const ready = reachable === 4;
+
+  // Step changes go into browser history, so the phone's back button steps back
+  const go = (s: Step) => {
+    setStep(s);
+    try {
+      history.pushState({ orderStep: s }, "");
+    } catch {}
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  useEffect(() => {
+    try {
+      history.replaceState({ orderStep: 1 }, "");
+    } catch {}
+    const onPop = (e: PopStateEvent) => {
+      const s = e.state?.orderStep;
+      if (s) setStep(s as Step);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  // If something earlier becomes invalid (e.g. a date sells out), fall back to that step
+  const shown: Step = step > reachable ? (reachable as Step) : step;
 
   const set = (group: "chang" | "addons" | "duckRice", id: string, n: number) =>
     setCart((c) => {
       const next = { ...c, [group]: { ...c[group], [id]: n } };
-      // keep add-ons from going above the number of chang
       if (group === "chang") {
         const total = Object.values(next.chang).reduce((s, v) => s + v, 0);
         next.addons = Object.fromEntries(Object.entries(next.addons).map(([k, v]) => [k, Math.min(v, total)]));
@@ -51,225 +126,292 @@ export function OrderForm() {
       return next;
     });
 
-  const message = ready
-    ? buildMessage({ shop, date, cart, price, customer })
-    : "";
+  const message = ready ? buildMessage({ shop, date, cart, price, customer }) : "";
+  const blockers = shown < 4 ? need[shown as 1 | 2 | 3] : [];
+
+  const copyAmount = async () => {
+    try {
+      await navigator.clipboard.writeText((price.totalSen / 100).toFixed(2));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
 
   return (
     <main>
-      <div className="leaf-bg px-4 pt-6 pb-14 text-cream">
+      {/* Brand header with progress */}
+      <div className="leaf-bg px-4 pt-6 pb-6 text-cream">
         <div className="mx-auto max-w-2xl">
           <SectionTitle as="h1" light>{t.orderTitle}</SectionTitle>
-          <p className="mt-2 text-lg text-cream/90">{t.orderSub}</p>
+          <p className="mt-2 text-cream/90">{t.orderSub}</p>
+          <Progress step={shown} reachable={reachable} go={go} />
         </div>
       </div>
-      <div className="mx-auto -mt-8 max-w-2xl space-y-5 px-4">
 
-      {/* 1. DATE */}
-      <section className={card}>
-        <StepTitle n={1}>{t.s1}</StepTitle>
-        {dates === null ? (
-          <div className="mt-3 h-16 animate-pulse rounded-2xl bg-cream" />
-        ) : dates.length === 0 ? (
-          <p className="mt-3">
-            {t.noOpen}{" "}
-            <a className="font-bold text-leaf underline" href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noopener">@{shop.instagram}</a>
-          </p>
-        ) : (
-          <div className="mt-3 grid gap-3">
-            {dates.map((d) => (
-              <label
-                key={d.date}
-                className={`flex min-h-16 cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 p-4 ${
-                  d.soldOut ? "cursor-not-allowed border-ink/10 opacity-50" : date === d.date ? "border-chili bg-chili/5" : "border-leaf/20"
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <input type="radio" name="date" className="h-5 w-5 accent-chili" disabled={d.soldOut} checked={date === d.date} onChange={() => setDate(d.date)} />
-                  <span>
-                    <span className="block text-lg font-extrabold text-chili">{formatDay(d.date)}</span>
-                    {!d.soldOut && <span className="text-sm">{t.cutoffAt}: {formatCutoff(d.cutoffAt)}</span>}
-                  </span>
-                </span>
-                {d.soldOut && <span className="rounded bg-ink px-2 py-1 text-sm font-bold text-white">{t.soldOut}</span>}
-              </label>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 2. ITEMS */}
-      <section className={card}>
-        <StepTitle n={2}>{t.s2}</StepTitle>
-        <p className="text-sm">{t.minNote(shop.minChang)}</p>
-        <div className="mt-3 divide-y divide-leaf/10">
-          {shop.chang.map((c) => (
-            <div key={c.id} className="flex items-center justify-between gap-3 py-3">
-              <div>
-                <p className="text-lg font-extrabold">{c.name}</p>
-                <p className="text-lg font-extrabold text-chili">{formatRM(toSen(c.price))}</p>
-              </div>
-              <Stepper label={c.name} value={cart.chang[c.id] ?? 0} onChange={(n) => set("chang", c.id, n)} />
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-3 rounded-2xl bg-gold/15 p-4">
-          <p className="font-bold">{t.addonsTitle}</p>
-          <p className="text-sm">{t.addonHelp}</p>
-          {shop.addons.map((a) => (
-            <div key={a.id} className="flex items-center justify-between gap-3 py-2">
-              <div>
-                <p className="font-bold">{a.name}</p>
-                <p className="font-bold text-chili">{a.price === null ? <span className="text-ink/60">{t.comingSoon}</span> : `+${formatRM(toSen(a.price))}`}</p>
-              </div>
-              {a.price !== null && (
-                <Stepper label={a.name} value={cart.addons[a.id] ?? 0} max={price.changCount} onChange={(n) => set("addons", a.id, n)} />
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-3">
-          {shop.duckRice.map((d) => (
-            <div key={d.id} className="flex items-center justify-between gap-3 py-2">
-              <div>
-                <p className="text-lg font-extrabold">{d.name}</p>
-                <p className="text-sm">{d.desc}</p>
-                <p className="font-bold text-chili">{d.price === null ? <span className="text-ink/60">{t.comingSoon}</span> : formatRM(toSen(d.price))}</p>
-              </div>
-              {d.price !== null && <Stepper label={d.name} value={cart.duckRice[d.id] ?? 0} onChange={(n) => set("duckRice", d.id, n)} />}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. DELIVERY (no self-pickup) */}
-      <section className={card}>
-        <StepTitle n={3}>{t.s3}</StepTitle>
-        <p className="mt-2 text-sm">{t.deliveryFrom(shop.delivery.startTime)}</p>
-        <label className="mt-3 block font-bold">
-            {t.chooseArea}
-            <select
-              className={input}
-              value={cart.areaId}
-              onChange={(e) => setCart((c) => ({ ...c, areaId: e.target.value }))}
-            >
-              <option value="">Choose…</option>
-              {shop.delivery.areas.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}: {a.fee === null ? t.feeTbc : formatRM(toSen(a.fee))}
-                </option>
-              ))}
-            </select>
-          </label>
-      </section>
-
-      {/* 4. DETAILS */}
-      <section className={card}>
-        <StepTitle n={4}>{t.s4}</StepTitle>
-        <div className="mt-3 space-y-4">
-          <label className="block font-bold">
-            {t.name}
-            <input className={input} autoComplete="name" value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} />
-          </label>
-          <label className="block font-bold">
-            {t.phone}
-            <input className={input} type="tel" inputMode="tel" autoComplete="tel" placeholder="012-345 6789" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
-          </label>
-          <label className="block font-bold">
-            {t.address}
-            <textarea className={input} rows={3} autoComplete="street-address" value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} />
-          </label>
-          <label className="block font-bold">
-            {t.notes}
-            <textarea className={input} rows={2} placeholder={t.notesPh} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} />
-          </label>
-        </div>
-      </section>
-
-      {/* 5. SUMMARY */}
-      <section className={card}>
-        <StepTitle n={5}>{t.s5}</StepTitle>
-        {chosenDate && <p className="mt-2 font-extrabold text-chili">{formatDay(chosenDate.date)}</p>}
-        {price.lines.length === 0 ? (
-          <p className="mt-2 text-ink/60">{t.empty}</p>
-        ) : (
-          <ul className="mt-2 space-y-1">
-            {price.lines.map((l) => (
-              <li key={l.id} className="flex justify-between gap-3">
-                <span>{l.kind === "addon" ? "+ " : ""}{l.name} × {l.qty}</span>
-                <span className="tabular-nums">{formatRM(l.totalSen)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-3 space-y-1 border-t border-leaf/20 pt-3">
-          <p className="flex justify-between"><span>{t.subtotal}</span><span className="tabular-nums">{formatRM(price.itemsSen)}</span></p>
-          {cart.areaId && (
-            <p className="flex justify-between"><span>{t.deliveryFee}</span><span className="tabular-nums">{price.deliverySen === null ? t.feeTbc : formatRM(price.deliverySen)}</span></p>
-          )}
-          <p className="flex justify-between text-2xl font-extrabold text-chili">
-            <span>{t.total}</span>
-            <span className="tabular-nums">{formatRM(price.totalSen)}{price.feeToBeConfirmed && " +"}</span>
-          </p>
-        </div>
-      </section>
-
-      {/* 6. PAY + SEND */}
-      <section id="pay" className={`${card} scroll-mt-24`}>
-        <StepTitle n={6}>{t.s6}</StepTitle>
-        {price.feeToBeConfirmed ? (
-          <p className="mt-3 rounded-2xl bg-gold/20 p-4">{t.payLater}</p>
-        ) : (
-          <div className="mt-3 text-center">
-            <p className="text-2xl font-extrabold text-chili">{t.scanToPay(formatRM(price.totalSen))}</p>
-            {/* eslint-disable-next-line @next/next/no-img-element -- plain img so long-press "save image" works on phones */}
-            <img src={shop.qrImage} alt="DuitNow QR" className="mx-auto mt-3 w-full max-w-xs rounded-2xl border-4 border-[#ED2C67] bg-white" />
-            <p className="mt-2 text-sm">{t.qrHelp}</p>
-          </div>
+      <div className="mx-auto max-w-2xl space-y-4 px-4 pt-5 pb-8">
+        {/* Chosen date stays visible after step 1 */}
+        {shown > 1 && chosenDate && (
+          <button type="button" onClick={() => go(1)} className="flex w-full items-center gap-2 rounded-full border-2 border-chili/30 bg-white px-4 py-2 text-left">
+            <span className="h-2.5 w-2.5 rounded-full bg-chili" />
+            <span className="font-extrabold text-chili">{formatDay(chosenDate.date)}</span>
+            <span className="ml-auto text-sm font-bold text-leaf">{t.edit}</span>
+          </button>
         )}
 
-        {!ready && (
-          <div className="mt-4 rounded-2xl bg-chili/10 p-4 text-sm" aria-live="polite">
-            <p className="font-bold">{t.needs}</p>
-            <ul className="list-disc pl-5">
-              {[...new Set(missing)].map((m) => <li key={m}>{t.problems[m]}</li>)}
-            </ul>
-          </div>
-        )}
-
-        <a
-          href={ready ? whatsappLink(shop.whatsapp, message) : undefined}
-          target="_blank"
-          rel="noopener"
-          aria-disabled={!ready}
-          onClick={(e) => !ready && e.preventDefault()}
-          className={`mt-4 flex min-h-14 items-center justify-center rounded-full px-4 py-3 text-center text-lg font-extrabold text-white ${ready ? "bg-[#1fa855]" : "cursor-not-allowed bg-ink/30"}`}
-        >
-          {price.feeToBeConfirmed ? t.sendNoPay : t.send}
-        </a>
-        {!price.feeToBeConfirmed && <p className="mt-2 text-center text-sm">{t.attachNote}</p>}
-      </section>
-      </div>
-
-      {/* Live total, always visible while scrolling on phones */}
-      {price.lines.length > 0 && (
-        <div className="sticky bottom-0 z-10 mt-6 border-t-4 border-gold bg-leaf-dark px-4 py-3 text-cream">
-          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold tracking-wide text-gold uppercase">{t.total}</p>
-              <p className="font-display text-2xl font-extrabold tabular-nums">
-                {formatRM(price.totalSen)}
-                {price.feeToBeConfirmed && <span className="text-base"> + delivery</span>}
+        {/* ---------- 1. DATE ---------- */}
+        {shown === 1 && (
+          <section className={card}>
+            <StepHeading>{t.s1}</StepHeading>
+            {dates === null ? (
+              <div className="mt-3 h-16 animate-pulse rounded-2xl bg-cream" />
+            ) : dates.length === 0 ? (
+              <p className="mt-3">
+                {t.noOpen}{" "}
+                <a className="font-bold text-leaf underline" href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noopener">@{shop.instagram}</a>
               </p>
+            ) : (
+              <div className="mt-3 grid gap-3">
+                {dates.map((d) => (
+                  <button
+                    key={d.date}
+                    type="button"
+                    disabled={d.soldOut}
+                    onClick={() => {
+                      setDate(d.date);
+                      setTimeout(() => go(2), 180); // small pause so the tap is seen
+                    }}
+                    aria-pressed={date === d.date}
+                    className={`flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 p-4 text-left transition ${
+                      d.soldOut ? "cursor-not-allowed border-ink/10 opacity-50" : date === d.date ? "border-chili bg-chili/5" : "border-leaf/20 active:scale-[.98]"
+                    }`}
+                  >
+                    <span>
+                      <span className="block font-display text-xl font-extrabold text-chili">{formatDay(d.date)}</span>
+                      {!d.soldOut && <span className="text-sm">{t.cutoffAt}: {formatCutoff(d.cutoffAt)}</span>}
+                    </span>
+                    {d.soldOut ? (
+                      <span className="rounded bg-ink px-2 py-1 text-sm font-bold text-white">{t.soldOut}</span>
+                    ) : (
+                      <span className="text-2xl text-leaf" aria-hidden="true">›</span>
+                    )}
+                  </button>
+                ))}
+                <p className="text-sm">{t.deliveryFrom(shop.delivery.startTime)}</p>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* ---------- 2. ORDER ---------- */}
+        {shown === 2 && (
+          <section className={card}>
+            <StepHeading>{t.s2}</StepHeading>
+            <p className="text-sm">{t.minNote(shop.minChang)}</p>
+            <div className="mt-2 divide-y divide-leaf/10">
+              {shop.chang.map((c) => (
+                <div key={c.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border-2 border-gold/60 min-[400px]:h-14 min-[400px]:w-14">
+                      <Image src={c.image} alt="" fill className="object-cover" sizes="64px" />
+                    </span>
+                    <div>
+                      <p className="font-display text-lg leading-tight font-extrabold">{c.name}</p>
+                      <p className="font-extrabold text-chili">{formatRM(toSen(c.price))}</p>
+                    </div>
+                  </div>
+                  <Stepper label={c.name} value={cart.chang[c.id] ?? 0} onChange={(n) => set("chang", c.id, n)} />
+                </div>
+              ))}
             </div>
-            <a href="#pay" className="flex h-12 items-center rounded-full bg-chili px-5 font-extrabold text-white">
-              {t.toPay}
-            </a>
+
+            <div className="mt-3 rounded-2xl border-2 border-gold/60 bg-gold/15 p-4">
+              <p className="font-display text-lg font-extrabold text-leaf-dark">{t.addonsTitle}</p>
+              <p className="text-sm">{price.changCount ? t.addonHelp : t.minNote(shop.minChang)}</p>
+              {shop.addons.map((a) => (
+                <div key={a.id} className="flex items-center justify-between gap-3 py-2">
+                  <div>
+                    <p className="font-bold">{a.name}</p>
+                    <p className="font-bold text-chili">{a.price === null ? <span className="text-ink/60">{t.comingSoon}</span> : `+${formatRM(toSen(a.price))}`}</p>
+                  </div>
+                  {a.price !== null && <Stepper label={a.name} value={cart.addons[a.id] ?? 0} max={price.changCount} onChange={(n) => set("addons", a.id, n)} />}
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-2">
+              {shop.duckRice.map((d) => (
+                <div key={d.id} className="flex items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="font-display text-xl font-extrabold">{d.name}</p>
+                    <p className="text-sm">{d.desc}</p>
+                    <p className="font-bold text-chili">{d.price === null ? <span className="text-ink/60">{t.comingSoon}</span> : formatRM(toSen(d.price))}</p>
+                  </div>
+                  {d.price !== null && <Stepper label={d.name} value={cart.duckRice[d.id] ?? 0} onChange={(n) => set("duckRice", d.id, n)} />}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ---------- 3. DELIVERY + DETAILS ---------- */}
+        {shown === 3 && (
+          <section className={card}>
+            <StepHeading>{t.s3}</StepHeading>
+            <p className="text-sm">{t.deliveryFrom(shop.delivery.startTime)}</p>
+            <div className="mt-3 space-y-4">
+              <label className="block font-bold">
+                {t.chooseArea}
+                <select className={input} value={cart.areaId} onChange={(e) => setCart((c) => ({ ...c, areaId: e.target.value }))}>
+                  <option value="">Choose…</option>
+                  {shop.delivery.areas.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}: {a.fee === null ? t.feeTbc : formatRM(toSen(a.fee))}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block font-bold">
+                {t.name}
+                <input className={input} autoComplete="name" value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} />
+              </label>
+              <label className="block font-bold">
+                {t.phone}
+                <input className={input} type="tel" inputMode="tel" autoComplete="tel" placeholder="012-345 6789" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
+              </label>
+              <label className="block font-bold">
+                {t.address}
+                <textarea className={input} rows={3} autoComplete="street-address" value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} />
+              </label>
+              <label className="block font-bold">
+                {t.notes}
+                <textarea className={input} rows={2} placeholder={t.notesPh} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} />
+              </label>
+            </div>
+          </section>
+        )}
+
+        {/* ---------- 4. REVIEW & PAY ---------- */}
+        {shown === 4 && (
+          <>
+            {sent && (
+              <div className="rounded-3xl border-2 border-[#1fa855] bg-[#1fa855]/10 p-5" role="status">
+                <p className="font-display text-xl font-extrabold text-leaf-dark">{t.sentTitle}</p>
+                <p className="mt-1">{t.sentText}</p>
+                <p className="mt-2 text-sm text-ink/70">{t.sentAgain}</p>
+              </div>
+            )}
+
+            <section className={card}>
+              <StepHeading>{t.s4}</StepHeading>
+              <div className="mt-2">
+                <Row label={t.stepNames[1]} onEdit={() => go(2)}>
+                  <ul>
+                    {price.lines.map((l) => (
+                      <li key={l.id} className="flex justify-between gap-4">
+                        <span>{l.kind === "addon" ? "+ " : ""}{l.name} × {l.qty}</span>
+                        <span className="tabular-nums">{formatRM(l.totalSen)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Row>
+                <Row label={t.stepNames[2]} onEdit={() => go(3)}>
+                  <p className="font-bold">{area?.name}</p>
+                  <p className="text-sm whitespace-pre-line">{customer.address}</p>
+                  <p className="text-sm">{customer.name} · {customer.phone}</p>
+                  {customer.notes.trim() && <p className="text-sm text-ink/70">“{customer.notes}”</p>}
+                </Row>
+              </div>
+              <div className="mt-2 space-y-1 rounded-2xl bg-cream p-4">
+                <p className="flex justify-between"><span>{t.subtotal}</span><span className="tabular-nums">{formatRM(price.itemsSen)}</span></p>
+                <p className="flex justify-between"><span>{t.deliveryFee}</span><span className="tabular-nums">{price.deliverySen === null ? t.feeTbc : formatRM(price.deliverySen)}</span></p>
+                <p className="flex justify-between font-display text-2xl font-extrabold text-chili">
+                  <span>{t.total}</span>
+                  <span className="tabular-nums">{formatRM(price.totalSen)}{price.feeToBeConfirmed && " +"}</span>
+                </p>
+              </div>
+            </section>
+
+            {price.feeToBeConfirmed ? (
+              <section className={card}>
+                <p className="rounded-2xl bg-gold/20 p-4">{t.payLater}</p>
+                <a
+                  href={whatsappLink(shop.whatsapp, message)}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={() => setSent(true)}
+                  className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#1fa855] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#127a3c]"
+                >
+                  {t.send}
+                </a>
+              </section>
+            ) : (
+              <section className={`${card} text-center`}>
+                <p className="text-xs font-extrabold tracking-wide text-leaf uppercase">A · {t.payA}</p>
+                <p className="mt-1 font-display text-3xl font-extrabold text-chili">{t.scanToPay(formatRM(price.totalSen))}</p>
+                {/* eslint-disable-next-line @next/next/no-img-element -- plain img so long-press "save image" works on phones */}
+                <img src={shop.qrImage} alt="DuitNow QR" className="mx-auto mt-3 w-full max-w-xs rounded-2xl border-4 border-[#ED2C67] bg-white" />
+                <p className="mt-2 text-sm">{t.qrHelp}</p>
+                <button type="button" onClick={copyAmount} className="mt-3 h-11 rounded-full border-2 border-leaf px-5 font-bold text-leaf">
+                  {copied ? t.copied : `${t.copyAmount}: ${(price.totalSen / 100).toFixed(2)}`}
+                </button>
+                <div className="mt-5 border-t-2 border-dashed border-gold pt-4">
+                  <p className="text-xs font-extrabold tracking-wide text-leaf uppercase">B · {t.payB}</p>
+                  <p className="mt-1">{t.attachNote}</p>
+                  <a
+                    href={whatsappLink(shop.whatsapp, message)}
+                    target="_blank"
+                    rel="noopener"
+                    onClick={() => setSent(true)}
+                    className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#1fa855] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#127a3c]"
+                  >
+                    {t.send}
+                  </a>
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* ---------- Bottom action bar: total + one clear next action ---------- */}
+      <div className="sticky bottom-0 z-10 border-t-4 border-gold bg-leaf-dark px-4 py-3 text-cream">
+        <div className="mx-auto flex max-w-2xl items-center gap-3">
+          {shown > 1 && (
+            <button type="button" onClick={() => history.length > 1 ? history.back() : go((shown - 1) as Step)} className="h-12 w-12 shrink-0 rounded-full border-2 border-cream/40 text-xl font-bold" aria-label={t.back}>
+              ‹
+            </button>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-2xl leading-none font-extrabold tabular-nums">
+              {formatRM(price.totalSen)}
+              {price.feeToBeConfirmed && <span className="text-sm"> + delivery</span>}
+            </p>
+            <p className="mt-1 truncate text-xs font-bold text-gold">
+              {blockers.length ? t.problems[blockers[0]] : price.changCount ? t.chang(price.changCount) : t.total}
+            </p>
           </div>
+          {shown < 4 ? (
+            <button
+              type="button"
+              disabled={blockers.length > 0}
+              onClick={() => go((shown + 1) as Step)}
+              className="h-12 shrink-0 rounded-full bg-chili px-5 font-extrabold text-white shadow-[0_3px_0_#8e1b1b] disabled:bg-cream/20 disabled:text-cream/60 disabled:shadow-none"
+            >
+              {t.next[shown - 1]}
+            </button>
+          ) : (
+            <a
+              href={whatsappLink(shop.whatsapp, message)}
+              target="_blank"
+              rel="noopener"
+              onClick={() => setSent(true)}
+              className="flex h-12 shrink-0 items-center rounded-full bg-[#1fa855] px-5 font-extrabold text-white shadow-[0_3px_0_#127a3c]"
+            >
+              {t.sendShort}
+            </a>
+          )}
         </div>
-      )}
+      </div>
     </main>
   );
 }

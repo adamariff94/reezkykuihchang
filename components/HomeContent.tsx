@@ -31,8 +31,7 @@ export function HomeContent() {
           <p className="mt-3 max-w-xl text-lg text-cream/90">{t.heroSub}</p>
 
           <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-3xl border-4 border-gold bg-cream sm:aspect-[16/9]">
-            {/* TODO: real hero photo → /public/images/hero.jpg */}
-            <Image src="/images/hero-placeholder.svg" alt="Reezky Kuih Chang bakchang" fill priority className="object-cover" />
+            <Image src={shop.heroImage} alt="Reezky Kuih Chang bakchang, cut open to show the filling" fill priority className="object-cover" sizes="(min-width:768px) 768px, 100vw" />
           </div>
 
           {/* Open-order tag */}
@@ -118,6 +117,23 @@ export function HomeContent() {
         <div className="mt-5 rounded-3xl border-2 border-leaf/20 bg-white p-4">
           <p className="font-display text-lg font-extrabold text-leaf-dark">{t.deliveryTitle}</p>
           <p>{t.deliveryText(shop.delivery.startTime)}</p>
+        </div>
+      </section>
+
+      {/* GALLERY: real photos, swipe sideways */}
+      <section className="mt-14" aria-label={t.galleryTitle}>
+        <div className="mx-auto max-w-3xl px-4">
+          <SectionTitle>{t.galleryTitle}</SectionTitle>
+        </div>
+        <div className="mx-auto mt-5 flex max-w-3xl snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+          {shop.gallery.map((g) => (
+            <figure key={g.src} className="w-[72%] shrink-0 snap-start sm:w-[38%]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border-4 border-white bg-leaf/10 shadow-[0_4px_0_#e9dcc0]">
+                <Image src={g.src} alt={g.caption} fill className="object-cover" sizes="(min-width:640px) 300px, 72vw" />
+              </div>
+              <figcaption className="mt-2 font-display text-lg font-extrabold text-leaf-dark">{g.caption}</figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 

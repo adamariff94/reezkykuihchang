@@ -26,11 +26,12 @@ Search for `TODO` to find every placeholder that still needs real info.
 
 | What | Where |
 |---|---|
-| Hero photo | `public/images/hero.jpg`, then update the `src` in `components/HomeContent.tsx` |
-| Menu photos | `public/images/…`, then set `image:` for each item in `lib/shop.ts` |
+| Hero photo | Put it in `public/images/`, then set `heroImage` in `lib/shop.ts` |
+| Menu photos | Put them in `public/images/`, then set `image:` for each item in `lib/shop.ts` |
+| "From our kitchen" strip | `gallery` in `lib/shop.ts` (photo + caption) |
 | Logo | `components/Brand.tsx` → `ChangMark` is a placeholder drawing; swap in their real logo |
 | Favicon | Replace `app/icon.svg`, or add `app/icon.png` (512×512) |
-| Share preview (WhatsApp/Facebook) | Add `app/opengraph-image.jpg` (1200×630) and delete `app/opengraph-image.tsx` |
+| Share preview (WhatsApp/Facebook) | Replace `app/opengraph-image.jpg` (1200×630) |
 
 Export JPGs at about 2000px on the long side. Next.js shrinks them and serves WebP/AVIF automatically.
 
