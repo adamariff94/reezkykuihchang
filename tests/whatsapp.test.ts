@@ -15,7 +15,7 @@ function msg(c: Cart) {
 }
 
 describe("WhatsApp message", () => {
-  const delivery: Cart = { chang: { beef: 3, chicken: 2 }, addons: { peanut: 2 }, duckRice: {}, fulfilment: { type: "delivery", areaId: "near" } };
+  const delivery: Cart = { chang: { beef: 3, chicken: 2 }, addons: { peanut: 2 }, duckRice: {}, areaId: "near" };
 
   it("has date, items, add-ons, area, total, details and receipt line", () => {
     const m = msg(delivery);
@@ -33,15 +33,9 @@ describe("WhatsApp message", () => {
     expect(m).toContain("Receipt attached below.");
   });
 
-  it("leaves out address for pickup", () => {
-    const m = msg({ ...delivery, fulfilment: { type: "pickup" } });
-    expect(m).toContain("*Self-pickup:*");
-    expect(m).not.toContain("Address");
-    expect(m).toContain("*TOTAL:* RM34.00");
-  });
 
   it("says fee to be confirmed for send-outs", () => {
-    const m = msg({ ...delivery, fulfilment: { type: "delivery", areaId: "miri" } });
+    const m = msg({ ...delivery, areaId: "miri" });
     expect(m).toContain("RM34.00 + delivery fee (to be confirmed)");
     expect(m).toContain("I'll pay once the delivery fee is confirmed.");
   });

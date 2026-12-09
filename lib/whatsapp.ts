@@ -16,14 +16,9 @@ export function buildMessage(args: { shop: Shop; date: string; cart: Cart; price
   }
   out.push("");
 
-  const f = cart.fulfilment;
-  if (f?.type === "delivery") {
-    const area = shop.delivery.areas.find((a) => a.id === f.areaId);
-    out.push(`*Delivery:* ${area?.name ?? ""}`);
-    out.push(`Delivery fee: ${price.deliverySen === null ? "to be confirmed" : formatRM(price.deliverySen)}`);
-  } else if (f?.type === "pickup") {
-    out.push(`*Self-pickup:* ${shop.pickup.location}`);
-  }
+  const area = shop.delivery.areas.find((a) => a.id === cart.areaId);
+  out.push(`*Delivery:* ${area?.name ?? ""}`);
+  out.push(`Delivery fee: ${price.deliverySen === null ? "to be confirmed" : formatRM(price.deliverySen)}`);
 
   out.push(
     price.feeToBeConfirmed
@@ -31,7 +26,7 @@ export function buildMessage(args: { shop: Shop; date: string; cart: Cart; price
       : `*TOTAL:* ${formatRM(price.totalSen)}`,
   );
   out.push("", `*Name:* ${customer.name.trim()}`, `*Phone:* ${customer.phone.trim()}`);
-  if (f?.type === "delivery") out.push(`*Address:* ${customer.address.trim()}`);
+  out.push(`*Address:* ${customer.address.trim()}`);
   if (customer.notes.trim()) out.push(`*Notes:* ${customer.notes.trim()}`);
   out.push("", price.feeToBeConfirmed ? "I'll pay once the delivery fee is confirmed." : "Receipt attached below.");
   return out.join("\n");

@@ -6,11 +6,12 @@ import { useOpenDates } from "./useOpenDates";
 import { shop } from "@/lib/shop";
 import { formatDay, formatCutoff } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
+import { ChangMark, HalalStamp, SectionTitle, StepBadge } from "./Brand";
 
 const isDev = process.env.NODE_ENV === "development";
 
 function Placeholder({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-2xl border-2 border-dashed border-chili/50 bg-white p-4 text-sm text-chili">{children}</div>;
+  return <div className="mt-4 rounded-2xl border-2 border-dashed border-chili/50 bg-white p-4 text-sm text-chili">{children}</div>;
 }
 
 export function HomeContent() {
@@ -20,90 +21,106 @@ export function HomeContent() {
 
   return (
     <main>
-      {/* HERO */}
-      <section className="mx-auto max-w-3xl px-4 pt-4">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-leaf/10 sm:aspect-[16/9]">
-          {/* TODO: real hero photo → /public/images/hero.jpg */}
-          <Image src="/images/hero-placeholder.svg" alt="Bakchang Reezky Kuih Chang" fill priority className="object-cover" />
-        </div>
-        <span className="mt-4 inline-block rounded-full bg-leaf px-3 py-1 text-sm font-bold text-white">{shop.halalLabel}</span>
-        <h1 className="mt-3 font-display text-4xl leading-tight font-extrabold text-leaf-dark">{t.heroTitle}</h1>
-        <p className="mt-2 text-lg">{t.heroSub}</p>
+      {/* HERO: leaf band */}
+      <section className="leaf-bg px-4 pt-6 pb-10 text-cream">
+        <div className="mx-auto max-w-3xl">
+          <HalalStamp label={shop.halalLabel} />
+          <h1 className="mt-4 font-display text-[2.6rem] leading-[1.05] font-extrabold text-balance sm:text-5xl">
+            {t.heroTitle}
+          </h1>
+          <p className="mt-3 max-w-xl text-lg text-cream/90">{t.heroSub}</p>
 
-        <div className="mt-5 rounded-3xl border-2 border-gold bg-white p-5" aria-live="polite">
-          {dates === null ? (
-            <div className="h-16 animate-pulse rounded-xl bg-cream" />
-          ) : next ? (
-            <>
-              <p className="text-sm font-bold tracking-wide text-leaf uppercase">{t.nextOpen}</p>
-              <ul className="mt-1 space-y-1">
-                {dates.map((d) => (
-                  <li key={d.date} className="text-xl font-extrabold text-chili">
-                    {formatDay(d.date)} {d.soldOut && <span className="ml-1 rounded bg-ink px-2 text-sm text-white">{t.soldOut}</span>}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-1 text-sm">{t.orderBy}: {formatCutoff(next.cutoffAt)}</p>
-            </>
-          ) : (
-            <p>{t.noOpen}</p>
-          )}
-          <Link href="/order" className="mt-4 flex h-14 items-center justify-center rounded-full bg-chili text-lg font-extrabold text-white">
-            {t.orderNow}
-          </Link>
+          <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-3xl border-4 border-gold bg-cream sm:aspect-[16/9]">
+            {/* TODO: real hero photo → /public/images/hero.jpg */}
+            <Image src="/images/hero-placeholder.svg" alt="Reezky Kuih Chang bakchang" fill priority className="object-cover" />
+          </div>
+
+          {/* Open-order tag */}
+          <div className="tag-card -mt-8 relative mx-3 rounded-3xl bg-cream p-5 text-ink shadow-[0_6px_0_#1d4a21]" aria-live="polite">
+            {dates === null ? (
+              <div className="h-16 animate-pulse rounded-xl bg-leaf/10" />
+            ) : next ? (
+              <>
+                <p className="text-sm font-extrabold tracking-wide text-leaf uppercase">{t.nextOpen}</p>
+                <ul className="mt-1 space-y-0.5">
+                  {dates.map((d) => (
+                    <li key={d.date} className={`font-display text-2xl font-extrabold ${d.soldOut ? "text-ink/40 line-through" : "text-chili"}`}>
+                      {formatDay(d.date)}
+                      {d.soldOut && <span className="ml-2 rounded bg-ink px-2 align-middle text-xs text-white no-underline">{t.soldOut}</span>}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1 text-sm">{t.orderBy}: <b>{formatCutoff(next.cutoffAt)}</b></p>
+              </>
+            ) : (
+              <p>{t.noOpen}</p>
+            )}
+            <Link href="/order" className="mt-4 flex h-14 items-center justify-center rounded-full bg-chili text-lg font-extrabold text-white shadow-[0_4px_0_#8e1b1b]">
+              {t.orderNow}
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* MENU */}
       <section className="mx-auto mt-12 max-w-3xl px-4" id="menu">
-        <h2 className="font-display text-3xl font-extrabold text-leaf-dark">{t.menuTitle}</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <SectionTitle>{t.menuTitle}</SectionTitle>
+        <div className="mt-5 grid gap-5 sm:grid-cols-3">
           {menu.map((m) => (
-            <article key={m.id} className="overflow-hidden rounded-3xl bg-white shadow-sm">
-              <div className="relative aspect-square bg-leaf/10">
+            <article key={m.id} className="overflow-hidden rounded-3xl border-2 border-leaf/15 bg-white">
+              <div className="relative aspect-[4/3] bg-cream sm:aspect-square">
                 <Image src={m.image} alt={m.name} fill className="object-cover" sizes="(min-width:640px) 33vw, 100vw" />
+                <span className="absolute right-3 bottom-3 rounded-full border-2 border-gold bg-chili px-3 py-1 font-display text-xl font-extrabold text-white">
+                  {m.price === null ? "Soon" : formatRM(toSen(m.price))}
+                </span>
               </div>
               <div className="p-4">
-                <h3 className="font-display text-xl font-extrabold">{m.name}</h3>
+                <h3 className="font-display text-2xl font-extrabold text-leaf-dark">{m.name}</h3>
                 <p className="text-sm">{m.desc}</p>
-                <p className="mt-2 text-2xl font-extrabold text-chili">
-                  {m.price === null ? <span className="text-base text-ink/60">{t.comingSoon}</span> : <>{formatRM(toSen(m.price))} <span className="text-sm font-bold text-ink/60">{t.perPiece}</span></>}
-                </p>
+                <p className="mt-1 text-sm font-bold text-ink/60">{m.price === null ? t.comingSoon : t.perPiece}</p>
               </div>
             </article>
           ))}
         </div>
-        <div className="mt-4 rounded-2xl bg-gold/20 p-4">
-          <p className="font-bold">{t.addonsTitle}</p>
-          <ul className="mt-1">
-            {shop.addons.map((a) => (
-              <li key={a.id}>{a.name}: <b className="text-chili">{a.price === null ? t.comingSoon : `+${formatRM(toSen(a.price))}`}</b></li>
-            ))}
-          </ul>
-          <p className="mt-2 text-sm">{t.minNote(shop.minChang)}</p>
+        <div className="mt-5 flex gap-4 rounded-3xl border-2 border-gold bg-gold/15 p-4">
+          <ChangMark className="h-12 w-12 shrink-0" />
+          <div>
+            <p className="font-display text-lg font-extrabold text-leaf-dark">{t.addonsTitle}</p>
+            <ul>
+              {shop.addons.map((a) => (
+                <li key={a.id}>
+                  {a.name}: <b className="text-chili">{a.price === null ? t.comingSoon : `+${formatRM(toSen(a.price))}`}</b>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-sm font-bold">{t.minNote(shop.minChang)}</p>
+          </div>
         </div>
       </section>
 
       {/* HOW TO ORDER */}
-      <section className="mx-auto mt-12 max-w-3xl px-4">
-        <h2 className="font-display text-3xl font-extrabold text-leaf-dark">{t.howTitle}</h2>
-        <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+      <section className="mx-auto mt-14 max-w-3xl px-4">
+        <SectionTitle>{t.howTitle}</SectionTitle>
+        <ol className="relative mt-5 space-y-3 before:absolute before:top-6 before:bottom-6 before:left-[2.05rem] before:border-l-2 before:border-dashed before:border-gold">
           {t.steps.map((s, i) => (
-            <li key={s} className="flex items-center gap-4 rounded-2xl bg-white p-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-leaf text-xl font-extrabold text-white">{i + 1}</span>
+            <li key={s} className="relative flex items-center gap-4 rounded-2xl bg-white p-3">
+              <StepBadge n={i + 1} />
               <span className="font-bold">{s}</span>
             </li>
           ))}
         </ol>
-        <p className="mt-4 rounded-2xl bg-white p-4"><b>{t.deliveryTitle}:</b> {t.deliveryText(shop.delivery.startTime)}</p>
+        <div className="mt-5 rounded-3xl border-2 border-leaf/20 bg-white p-4">
+          <p className="font-display text-lg font-extrabold text-leaf-dark">{t.deliveryTitle}</p>
+          <p>{t.deliveryText(shop.delivery.startTime)}</p>
+        </div>
       </section>
 
-      {/* EVENTS */}
-      <section className="mx-auto mt-12 max-w-3xl px-4">
-        <div className="rounded-3xl bg-leaf p-6 text-cream">
-          <h2 className="font-display text-3xl font-extrabold">{t.eventsTitle}</h2>
-          <p className="mt-2 text-lg">{t.eventsText}</p>
-          <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener" className="mt-4 flex h-14 items-center justify-center rounded-full bg-gold font-extrabold text-ink">
+      {/* EVENTS: leaf band */}
+      <section className="leaf-bg mt-14 px-4 py-10 text-cream">
+        <div className="mx-auto max-w-3xl">
+          <SectionTitle light>{t.eventsTitle}</SectionTitle>
+          <p className="mt-3 text-lg">{t.eventsText}</p>
+          <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener" className="mt-5 flex h-14 items-center justify-center rounded-full bg-gold font-extrabold text-ink shadow-[0_4px_0_#a67a12]">
             {t.eventsCta}
           </a>
         </div>
@@ -111,20 +128,20 @@ export function HomeContent() {
 
       {/* STORY: hidden on the live site until the text is filled in */}
       {(shop.story || isDev) && (
-        <section className="mx-auto mt-12 max-w-3xl px-4">
-          <h2 className="font-display text-3xl font-extrabold text-leaf-dark">{t.storyTitle}</h2>
-          {shop.story ? <p className="mt-3 text-lg whitespace-pre-line">{shop.story}</p> : <Placeholder>TODO: family story goes in lib/shop.ts → story. Hidden on the live site until filled.</Placeholder>}
+        <section className="mx-auto mt-14 max-w-3xl px-4">
+          <SectionTitle>{t.storyTitle}</SectionTitle>
+          {shop.story ? <p className="mt-4 text-lg whitespace-pre-line">{shop.story}</p> : <Placeholder>TODO: family story goes in lib/shop.ts → story. Hidden on the live site until filled.</Placeholder>}
         </section>
       )}
 
       {/* REVIEWS: real ones only; hidden on the live site while empty */}
       {(shop.reviews.length > 0 || isDev) && (
-        <section className="mx-auto mt-12 max-w-3xl px-4">
-          <h2 className="font-display text-3xl font-extrabold text-leaf-dark">{t.reviewsTitle}</h2>
+        <section className="mx-auto mt-14 max-w-3xl px-4">
+          <SectionTitle>{t.reviewsTitle}</SectionTitle>
           {shop.reviews.length ? (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {shop.reviews.map((r) => (
-                <blockquote key={r.name} className="rounded-2xl bg-white p-4">
+                <blockquote key={r.name} className="rounded-3xl border-2 border-gold/60 bg-white p-4">
                   <p>“{r.quote}”</p>
                   <footer className="mt-2 text-sm font-bold text-leaf">{r.name}</footer>
                 </blockquote>

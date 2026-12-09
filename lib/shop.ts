@@ -74,7 +74,7 @@ export const shop = {
   // Used when a date has no cutoff: 9pm, 2 days before.
   defaultCutoff: { daysBefore: 2, time: "21:00" }, // TODO: confirm rule
 
-  // ---------------- DELIVERY & PICKUP ----------------
+  // ---------------- DELIVERY (delivery only, no self-pickup) ----------------
   delivery: {
     startTime: "10am",
     areas: [
@@ -86,11 +86,6 @@ export const shop = {
     ] as Area[],
   },
 
-  pickup: {
-    enabled: true, // TODO: confirm
-    location: "TODO: pickup location",
-    time: "TODO: pickup time",
-  },
 
   // ---------------- HOMEPAGE TEXT ----------------
   // TODO: the family story. Leave "" to hide the section on the live site.

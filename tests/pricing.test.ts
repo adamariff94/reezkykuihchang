@@ -15,12 +15,13 @@ s.delivery.areas = [
   { id: "miri", name: "Miri", fee: null },
 ];
 
-const cart = (p: Partial<Cart>): Cart => ({ chang: {}, addons: {}, duckRice: {}, fulfilment: { type: "pickup" }, ...p });
+const cart = (p: Partial<Cart>): Cart => ({ chang: {}, addons: {}, duckRice: {}, areaId: "near", ...p });
 
 describe("price calculator", () => {
   it("adds up chang", () => {
     const r = calculate(cart({ chang: { beef: 2, chicken: 3 } }), s);
     expect(r.itemsSen).toBe(2 * 700 + 3 * 600);
+    expect(r.totalSen).toBe(2 * 700 + 3 * 600 + 500);
     expect(r.problems).toEqual([]);
   });
 
@@ -49,20 +50,19 @@ describe("price calculator", () => {
   });
 
   it("adds the delivery fee for the area", () => {
-    const r = calculate(cart({ chang: { beef: 2 }, fulfilment: { type: "delivery", areaId: "near" } }), s);
+    const r = calculate(cart({ chang: { beef: 2 }, areaId: "near" }), s);
     expect(r.deliverySen).toBe(500);
     expect(r.totalSen).toBe(1900);
   });
 
   it("marks fee as to-be-confirmed for send-outs", () => {
-    const r = calculate(cart({ chang: { beef: 2 }, fulfilment: { type: "delivery", areaId: "miri" } }), s);
+    const r = calculate(cart({ chang: { beef: 2 }, areaId: "miri" }), s);
     expect(r.feeToBeConfirmed).toBe(true);
     expect(r.totalSen).toBe(1400);
   });
 
-  it("needs delivery or pickup, and an area for delivery", () => {
-    expect(calculate(cart({ chang: { beef: 2 }, fulfilment: null }), s).problems).toContain("noFulfilment");
-    expect(calculate(cart({ chang: { beef: 2 }, fulfilment: { type: "delivery", areaId: "" } }), s).problems).toContain("noFulfilment");
+  it("needs a delivery area", () => {
+    expect(calculate(cart({ chang: { beef: 2 }, areaId: "" }), s).problems).toContain("noArea");
   });
 });
 

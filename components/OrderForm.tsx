@@ -8,28 +8,36 @@ import { calculate, type Cart } from "@/lib/pricing";
 import { formatDay, formatCutoff } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
 import { buildMessage, whatsappLink } from "@/lib/whatsapp";
+import { SectionTitle, StepBadge } from "./Brand";
 
-const card = "rounded-3xl bg-white p-5 shadow-sm";
-const h2 = "font-display text-2xl font-extrabold text-leaf-dark";
+const card = "rounded-3xl border-2 border-leaf/15 bg-white p-5";
+
+function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-3 font-display text-2xl font-extrabold text-leaf-dark">
+      <StepBadge n={n} />
+      {children}
+    </h2>
+  );
+}
 const input = "mt-1 w-full rounded-2xl border-2 border-leaf/30 bg-cream px-4 py-3 text-lg focus:border-leaf focus:outline-none";
 
 export function OrderForm() {
   const dates = useOpenDates();
 
   const [date, setDate] = useState("");
-  const [cart, setCart] = useState<Cart>({ chang: {}, addons: {}, duckRice: {}, fulfilment: null });
+  const [cart, setCart] = useState<Cart>({ chang: {}, addons: {}, duckRice: {}, areaId: "" });
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", notes: "" });
 
   const price = useMemo(() => calculate(cart, shop), [cart]);
   const chosenDate = dates?.find((d) => d.date === date && !d.soldOut);
-  const isDelivery = cart.fulfilment?.type === "delivery";
 
   const missing: string[] = [];
   if (!chosenDate) missing.push("date");
   missing.push(...price.problems);
   if (!customer.name.trim()) missing.push("name");
   if (customer.phone.replace(/\D/g, "").length < 9) missing.push("phone");
-  if (isDelivery && !customer.address.trim()) missing.push("address");
+  if (!customer.address.trim()) missing.push("address");
   const ready = missing.length === 0;
 
   const set = (group: "chang" | "addons" | "duckRice", id: string, n: number) =>
@@ -48,12 +56,18 @@ export function OrderForm() {
     : "";
 
   return (
-    <main className="mx-auto max-w-2xl space-y-5 px-4 py-6">
-      <h1 className="font-display text-4xl font-extrabold text-leaf-dark">{t.orderTitle}</h1>
+    <main>
+      <div className="leaf-bg px-4 pt-6 pb-14 text-cream">
+        <div className="mx-auto max-w-2xl">
+          <SectionTitle as="h1" light>{t.orderTitle}</SectionTitle>
+          <p className="mt-2 text-lg text-cream/90">{t.orderSub}</p>
+        </div>
+      </div>
+      <div className="mx-auto -mt-8 max-w-2xl space-y-5 px-4">
 
       {/* 1. DATE */}
       <section className={card}>
-        <h2 className={h2}>{t.s1}</h2>
+        <StepTitle n={1}>{t.s1}</StepTitle>
         {dates === null ? (
           <div className="mt-3 h-16 animate-pulse rounded-2xl bg-cream" />
         ) : dates.length === 0 ? (
@@ -80,14 +94,13 @@ export function OrderForm() {
                 {d.soldOut && <span className="rounded bg-ink px-2 py-1 text-sm font-bold text-white">{t.soldOut}</span>}
               </label>
             ))}
-            <p className="text-sm">{t.deliveryFrom(shop.delivery.startTime)}</p>
           </div>
         )}
       </section>
 
       {/* 2. ITEMS */}
       <section className={card}>
-        <h2 className={h2}>{t.s2}</h2>
+        <StepTitle n={2}>{t.s2}</StepTitle>
         <p className="text-sm">{t.minNote(shop.minChang)}</p>
         <div className="mt-3 divide-y divide-leaf/10">
           {shop.chang.map((c) => (
@@ -131,39 +144,18 @@ export function OrderForm() {
         </div>
       </section>
 
-      {/* 3. DELIVERY / PICKUP */}
+      {/* 3. DELIVERY (no self-pickup) */}
       <section className={card}>
-        <h2 className={h2}>{t.s3}</h2>
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => setCart((c) => ({ ...c, fulfilment: { type: "delivery", areaId: c.fulfilment?.type === "delivery" ? c.fulfilment.areaId : "" } }))}
-            className={`h-14 rounded-2xl border-2 text-lg font-bold ${isDelivery ? "border-leaf bg-leaf text-white" : "border-leaf/30"}`}
-            aria-pressed={isDelivery}
-          >
-            {t.delivery}
-          </button>
-          {shop.pickup.enabled && (
-            <button
-              type="button"
-              onClick={() => setCart((c) => ({ ...c, fulfilment: { type: "pickup" } }))}
-              className={`h-14 rounded-2xl border-2 text-lg font-bold ${cart.fulfilment?.type === "pickup" ? "border-leaf bg-leaf text-white" : "border-leaf/30"}`}
-              aria-pressed={cart.fulfilment?.type === "pickup"}
-            >
-              {t.pickup}
-            </button>
-          )}
-        </div>
-
-        {isDelivery && (
-          <label className="mt-4 block font-bold">
+        <StepTitle n={3}>{t.s3}</StepTitle>
+        <p className="mt-2 text-sm">{t.deliveryFrom(shop.delivery.startTime)}</p>
+        <label className="mt-3 block font-bold">
             {t.chooseArea}
             <select
               className={input}
-              value={cart.fulfilment?.type === "delivery" ? cart.fulfilment.areaId : ""}
-              onChange={(e) => setCart((c) => ({ ...c, fulfilment: { type: "delivery", areaId: e.target.value } }))}
+              value={cart.areaId}
+              onChange={(e) => setCart((c) => ({ ...c, areaId: e.target.value }))}
             >
-              <option value="">-</option>
+              <option value="">Choose…</option>
               {shop.delivery.areas.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}: {a.fee === null ? t.feeTbc : formatRM(toSen(a.fee))}
@@ -171,19 +163,11 @@ export function OrderForm() {
               ))}
             </select>
           </label>
-        )}
-        {cart.fulfilment?.type === "pickup" && (
-          <p className="mt-4 rounded-2xl bg-cream p-4">
-            {shop.pickup.location}
-            <br />
-            {shop.pickup.time}
-          </p>
-        )}
       </section>
 
       {/* 4. DETAILS */}
       <section className={card}>
-        <h2 className={h2}>{t.s4}</h2>
+        <StepTitle n={4}>{t.s4}</StepTitle>
         <div className="mt-3 space-y-4">
           <label className="block font-bold">
             {t.name}
@@ -193,12 +177,10 @@ export function OrderForm() {
             {t.phone}
             <input className={input} type="tel" inputMode="tel" autoComplete="tel" placeholder="012-345 6789" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
           </label>
-          {isDelivery && (
-            <label className="block font-bold">
-              {t.address}
-              <textarea className={input} rows={3} autoComplete="street-address" value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} />
-            </label>
-          )}
+          <label className="block font-bold">
+            {t.address}
+            <textarea className={input} rows={3} autoComplete="street-address" value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} />
+          </label>
           <label className="block font-bold">
             {t.notes}
             <textarea className={input} rows={2} placeholder={t.notesPh} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} />
@@ -208,7 +190,7 @@ export function OrderForm() {
 
       {/* 5. SUMMARY */}
       <section className={card}>
-        <h2 className={h2}>{t.s5}</h2>
+        <StepTitle n={5}>{t.s5}</StepTitle>
         {chosenDate && <p className="mt-2 font-extrabold text-chili">{formatDay(chosenDate.date)}</p>}
         {price.lines.length === 0 ? (
           <p className="mt-2 text-ink/60">{t.empty}</p>
@@ -224,7 +206,7 @@ export function OrderForm() {
         )}
         <div className="mt-3 space-y-1 border-t border-leaf/20 pt-3">
           <p className="flex justify-between"><span>{t.subtotal}</span><span className="tabular-nums">{formatRM(price.itemsSen)}</span></p>
-          {isDelivery && (
+          {cart.areaId && (
             <p className="flex justify-between"><span>{t.deliveryFee}</span><span className="tabular-nums">{price.deliverySen === null ? t.feeTbc : formatRM(price.deliverySen)}</span></p>
           )}
           <p className="flex justify-between text-2xl font-extrabold text-chili">
@@ -236,7 +218,7 @@ export function OrderForm() {
 
       {/* 6. PAY + SEND */}
       <section className={card}>
-        <h2 className={h2}>{t.s6}</h2>
+        <StepTitle n={6}>{t.s6}</StepTitle>
         {price.feeToBeConfirmed ? (
           <p className="mt-3 rounded-2xl bg-gold/20 p-4">{t.payLater}</p>
         ) : (
@@ -269,6 +251,7 @@ export function OrderForm() {
         </a>
         {!price.feeToBeConfirmed && <p className="mt-2 text-center text-sm">{t.attachNote}</p>}
       </section>
+      </div>
     </main>
   );
 }

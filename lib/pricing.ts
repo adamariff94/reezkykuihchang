@@ -1,18 +1,16 @@
 import type { Shop } from "./shop";
 import { toSen } from "./money";
 
-export type Fulfilment = { type: "delivery"; areaId: string } | { type: "pickup" } | null;
-
 export type Cart = {
   chang: Record<string, number>;
   addons: Record<string, number>; // number of chang pieces that get this add-on
   duckRice: Record<string, number>;
-  fulfilment: Fulfilment;
+  areaId: string; // delivery area ("" = not chosen yet)
 };
 
 export type Line = { id: string; name: string; qty: number; unitSen: number; totalSen: number; kind: "chang" | "addon" | "duck" };
 
-export type PriceProblem = "noItems" | "minChang" | "addonTooMany" | "noFulfilment";
+export type PriceProblem = "noItems" | "minChang" | "addonTooMany" | "noArea";
 
 export type PriceResult = {
   lines: Line[];
@@ -56,13 +54,9 @@ export function calculate(cart: Cart, shop: Shop): PriceResult {
   else if (changCount < shop.minChang) problems.push("minChang");
 
   let deliverySen: number | null = 0;
-  if (!cart.fulfilment) problems.push("noFulfilment");
-  else if (cart.fulfilment.type === "delivery") {
-    const areaId = cart.fulfilment.areaId;
-    const area = shop.delivery.areas.find((a) => a.id === areaId);
-    if (!area) problems.push("noFulfilment");
-    else deliverySen = area.fee === null ? null : toSen(area.fee);
-  }
+  const area = shop.delivery.areas.find((a) => a.id === cart.areaId);
+  if (!area) problems.push("noArea");
+  else deliverySen = area.fee === null ? null : toSen(area.fee);
 
   const itemsSen = lines.reduce((s, l) => s + l.totalSen, 0);
   return {

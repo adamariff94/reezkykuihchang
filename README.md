@@ -14,8 +14,7 @@ On GitHub, open `lib/shop.ts`, click the pencil, change it, then **Commit change
 | Open-order dates | `openDates`: `{ date: "2026-12-18", cutoff: "2026-12-16 21:00" }` |
 | Mark a date sold out | Add `soldOut: true` to that date |
 | Cut-off rule | Leave out `cutoff` to use `defaultCutoff` (e.g. 9pm, 2 days before) |
-| Delivery areas and fees | `delivery.areas`. Use `fee: null` for "confirmed on WhatsApp" (Miri/Bintulu). With that, no QR is shown and the customer pays later |
-| Pickup | `pickup.enabled`, `location`, `time` |
+| Delivery areas and fees | `delivery.areas`. Delivery only (no self-pickup). Use `fee: null` for "confirmed on WhatsApp" (Miri/Bintulu). With that, no QR is shown and the customer pays later |
 | QR image | Put the file in `public/images/` and set `qrImage: "/images/duitnow-qr.png"` |
 | Story and reviews | `story` and `reviews`. **Real reviews only.** Empty ones are hidden on the live site |
 
@@ -29,6 +28,7 @@ Search for `TODO` to find every placeholder that still needs real info.
 |---|---|
 | Hero photo | `public/images/hero.jpg`, then update the `src` in `components/HomeContent.tsx` |
 | Menu photos | `public/images/…`, then set `image:` for each item in `lib/shop.ts` |
+| Logo | `components/Brand.tsx` → `ChangMark` is a placeholder drawing; swap in their real logo |
 | Favicon | Replace `app/icon.svg`, or add `app/icon.png` (512×512) |
 | Share preview (WhatsApp/Facebook) | Add `app/opengraph-image.jpg` (1200×630) and delete `app/opengraph-image.tsx` |
 
