@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Reezky Kuih Chang website
 
-## Getting Started
+Halal bakchang from Kuching. Home page, an order page that ends on WhatsApp with DuitNow QR, and a privacy page.
+Built with Next.js, TypeScript and Tailwind. Every page is static. The order form runs in the customer's browser and nothing is stored.
 
-First, run the development server:
+## Weekly changes: edit `lib/shop.ts` only
+
+On GitHub, open `lib/shop.ts`, click the pencil, change it, then **Commit changes**. Vercel puts it live in about a minute.
+
+| To change… | Edit this in `lib/shop.ts` |
+|---|---|
+| A price | `price: 7` in `chang`, `addons` or `duckRice` |
+| Something not ready yet | `price: null` shows "coming soon" and it can't be ordered |
+| Open-order dates | `openDates`: `{ date: "2026-12-18", cutoff: "2026-12-16 21:00" }` |
+| Mark a date sold out | Add `soldOut: true` to that date |
+| Cut-off rule | Leave out `cutoff` to use `defaultCutoff` (e.g. 9pm, 2 days before) |
+| Delivery areas and fees | `delivery.areas`. Use `fee: null` for "confirmed on WhatsApp" (Miri/Bintulu). With that, no QR is shown and the customer pays later |
+| Pickup | `pickup.enabled`, `location`, `time` |
+| QR image | Put the file in `public/images/` and set `qrImage: "/images/duitnow-qr.png"` |
+| Story and reviews | `story` and `reviews`. **Real reviews only.** Empty ones are hidden on the live site |
+
+Dates hide by themselves once their cut-off passes, in Kuching time. This happens in the visitor's browser, so you don't need to redeploy.
+
+Search for `TODO` to find every placeholder that still needs real info.
+
+## Photos and logo
+
+| What | Where |
+|---|---|
+| Hero photo | `public/images/hero.jpg`, then update the `src` in `components/HomeContent.tsx` |
+| Menu photos | `public/images/…`, then set `image:` for each item in `lib/shop.ts` |
+| Favicon | Replace `app/icon.svg`, or add `app/icon.png` (512×512) |
+| Share preview (WhatsApp/Facebook) | Add `app/opengraph-image.jpg` (1200×630) and delete `app/opengraph-image.tsx` |
+
+Export JPGs at about 2000px on the long side. Next.js shrinks them and serves WebP/AVIF automatically.
+
+## Wording
+
+All fixed text, in BM and English, is in `lib/i18n.ts`. The WhatsApp message wording is in `lib/whatsapp.ts`.
+
+## Run it on your computer
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000 (placeholders for story/reviews show here only)
+npm test        # price calculator + WhatsApp message tests
+npm run build   # same build Vercel runs
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploy to Vercel
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Go to vercel.com/new and import the `reezkykuihchang` GitHub repo.
+2. Keep the defaults (Framework: Next.js) and click **Deploy**.
+3. From then on, every push to `main` goes live automatically, and other branches get preview links.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Connect a Hostinger domain
 
-## Learn More
+1. In Vercel, open the project, then **Settings → Domains**. Add `yourdomain.com` and `www.yourdomain.com`.
+2. In Hostinger, open **hPanel → Domains → (domain) → DNS / Nameservers**:
 
-To learn more about Next.js, take a look at the following resources:
+| Type | Name | Value |
+|---|---|---|
+| A | `@` | `76.76.21.21` |
+| CNAME | `www` | `cname.vercel-dns.com` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   Delete any old `A` record on `@` and any old `CNAME` on `www` first, such as Hostinger's parking page.
+   If Vercel shows different values on its Domains page, use Vercel's.
+3. Wait from a few minutes up to a few hours. Vercel adds HTTPS on its own.
+4. Update `siteUrl` in `lib/shop.ts` to the real domain (used for SEO and the sitemap).
