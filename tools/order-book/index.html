@@ -26,15 +26,16 @@ button{cursor:pointer}
 .top{background:var(--leafd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='2'%3E%3Cpath d='M0 120L120 0M-30 120L90 0M30 120L150 0'/%3E%3C/g%3E%3C/svg%3E");color:#fff8e8;padding:14px max(4vw,14px) 0}
 .bar{display:flex;align-items:center;gap:12px;max-width:1240px;margin:auto;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.brand b{display:block;font:800 21px/1 "Baloo 2",sans-serif;white-space:nowrap}
+.brand h1{display:block;font:800 21px/1 "Baloo 2",sans-serif;white-space:nowrap}
 .brand small{display:block;color:var(--gold);font-weight:800;font-size:13px}
 .btn{min-height:44px;border-radius:12px;border:2px solid transparent;padding:8px 16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
 .gold{background:var(--gold);color:#33261a}
 .green{background:var(--leaf);color:#fff8e8}
 .ghost{background:transparent;border-color:var(--line);color:var(--ink)}
-.wa{background:#1f8b4c;color:#fff}
+.wa{background:transparent;border-color:#1f8b4c;color:light-dark(#17703c,#7ddba0)}
+.wa svg{flex:none}
 .danger{background:transparent;border-color:var(--chili);color:var(--chili)}
-.dates{display:flex;gap:8px;overflow-x:auto;max-width:1240px;margin:14px auto 0;padding-bottom:12px;scrollbar-width:none}
+.dates{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);display:flex;gap:8px;overflow-x:auto;max-width:1240px;margin:14px auto 0;padding-bottom:12px;scrollbar-width:none}
 .chip{flex:none;border:2px solid rgba(255,248,232,.3);background:transparent;color:#fff8e8;border-radius:999px;padding:6px 14px;min-height:44px;font-weight:800}
 .chip span{font-weight:600;opacity:.8}
 .chip[aria-pressed=true]{background:#fff8e8;color:var(--leafd);border-color:#fff8e8}
@@ -69,6 +70,16 @@ main{max-width:1240px;margin:auto;padding:18px max(4vw,14px) 90px}
 .tbc{color:var(--chili);font-weight:800;font-size:14px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .acts .btn{flex:1 1 auto}
+.acts .main{flex:1 1 100%}
+.acts .sm{min-height:44px;padding:6px 12px;font-size:15px}
+.lead{display:flex;align-items:end;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:12px}
+.lead p{margin:4px 0 0;font-weight:800}
+.lead .ok{color:var(--ok)}.lead .todo{color:var(--chili)}
+.fig.link{cursor:pointer;text-align:start;font:inherit;color:inherit}
+.fig.link:hover{border-color:var(--chili)}
+.hist{font-size:14px;color:var(--mute)}
+.split{font-size:14px;color:var(--mute);font-weight:700}
+textarea.copy{width:100%;min-height:160px;margin-top:8px}
 .tag{font-size:12px;font-weight:800;border:1px dashed var(--mute);border-radius:6px;padding:0 6px;color:var(--mute)}
 details.more{margin-top:8px;font-size:15px}
 details.more summary{cursor:pointer;font-weight:800;color:var(--leaf);min-height:32px}
@@ -107,7 +118,8 @@ textarea.in{min-height:90px;resize:vertical}
 .toast[hidden]{display:none}
 .toast button{background:var(--gold);color:#33261a;border:0;border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.brand b{font-size:19px}.top .gold{padding:8px 12px}.line{grid-template-columns:minmax(0,1fr) 58px 84px 40px}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.brand h1{font-size:19px}.bar{flex-wrap:nowrap}.brand svg{width:34px;height:34px}.top .gold{padding:8px 12px}.line{grid-template-columns:minmax(0,1fr) 58px 84px 40px}}
+@media(max-width:400px){.brand h1{font-size:17px}.top .gold .long{display:none}}
 @media(prefers-reduced-motion:no-preference){.slip{transition:transform .15s}.slip.bump{transform:translateY(-3px)}}
 </style>
 </head>
@@ -116,9 +128,9 @@ textarea.in{min-height:90px;resize:vertical}
   <div class="bar">
     <div class="brand">
       <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 L7 50 L36 57 Z" fill="#3f8a3c"/><path d="M32 7 L36 57 L58 45 Z" fill="#2a5e2b"/><path d="M32 7 L16 52 M32 7 L26 54.5 M32 7 L44 52.5 M32 7 L51 48.5" stroke="#7cbf68" stroke-width="1" opacity=".55"/><path d="M12 41 L35.5 47 L55 38" fill="none" stroke="#f2b632" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 25 L33.8 28.5 L45 22.5" fill="none" stroke="#f2b632" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 7 C29 3 30 1 32 1 C34 1 35 3 32 7" fill="none" stroke="#f2b632" stroke-width="2"/></svg>
-      <div><b>Reezky Kuih Chang</b><small>Order book</small></div>
+      <div><h1>Reezky Kuih Chang</h1><small>Order book</small></div>
     </div>
-    <button class="btn gold" id="newBtn" type="button">+ New order</button>
+    <button class="btn gold" id="newBtn" type="button">+ New<span class="long"> order</span></button>
   </div>
   <div class="dates" id="dates" aria-label="Delivery day"></div>
   <div class="tabs" role="tablist">
@@ -205,6 +217,8 @@ const totalSen = (o)=>itemsSen(o)+(o.deliverySen??0);
 const changCount = (o)=>(o.items||[]).filter((i)=>i.kind==="chang").reduce((s,i)=>s+i.qty,0);
 const itemText = (o)=>(o.items||[]).map((i)=>i.kind==="addon"?`+ ${i.name} (${i.qty} pcs)`:`${i.name} × ${i.qty}`).join(", ");
 const waNumber = (p)=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="6"+d;else if(!d.startsWith("6")&&d.length<=10)d="60"+d;return d};
+const WA_ICON='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3z"/></svg>';
+const stamp=(iso)=>{const d=new Date(iso);if(isNaN(d))return "";let h=d.getHours(),ap=h<12?"am":"pm";h=h%12||12;return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}, ${h}:${String(d.getMinutes()).padStart(2,"0")}${ap}`};
 const REF_CHARS="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const makeRef = (iso)=>{let c="";for(let i=0;i<4;i++)c+=REF_CHARS[Math.floor(Math.random()*REF_CHARS.length)];return `RKC-${iso.slice(8,10)}${iso.slice(5,7)}-${c}`};
 const safeId = (ref)=>/^[A-Za-z0-9_\-]{3,60}$/.test(ref)?ref:"o-"+Math.random().toString(36).slice(2,10);
@@ -214,7 +228,8 @@ function update(o){
   const first = String(o.name||"").trim().split(/\s+/)[0]||"there";
   const day = o.date?dayLong(o.date):"your delivery day";
   const ref = o.ref?` ${o.ref}`:"";
-  if(o.status==="new"&&o.deliverySen==null) return `Hi ${first}, thank you for ordering from Reezky Kuih Chang! The delivery fee to ${o.area} is RM___, so your total for order${ref} comes to RM___. Please pay with our DuitNow QR and send the receipt here. Terima kasih!`;
+  if(o.status==="new"&&o.deliverySen==null) return "";
+  if(o.status==="new"&&o.payAfterFee) return `Hi ${first}, thank you for ordering from Reezky Kuih Chang! The delivery fee for ${o.area} is ${rm(o.deliverySen)}, so your total for order${ref} is ${rm(totalSen(o))}. Please pay with our DuitNow QR and send the receipt here. Terima kasih!`;
   return ({
     new:`Hi ${first}, thank you for ordering from Reezky Kuih Chang! We've received your order${ref} for ${day} and we're checking your payment now. We'll confirm shortly.`,
     paid:`Hi ${first}, payment received, terima kasih! Your order${ref} is confirmed for delivery on ${day}, from ${START}.`,
@@ -255,6 +270,11 @@ function datesList(){
   const set=new Set(orders.map((o)=>o.date).filter(Boolean));
   return [...set].sort();
 }
+function recentDates(){
+  const t=dObj(todayIso()); t.setDate(t.getDate()-7);
+  const cut=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+  return datesList().filter((d)=>d>=cut||d===sel);
+}
 function pickDefaultDate(){
   const ds=datesList(), t=todayIso();
   return ds.find((d)=>d>=t)||ds[ds.length-1]||null;
@@ -262,12 +282,18 @@ function pickDefaultDate(){
 const inDay=(o)=>!sel||sel==="all"||o.date===sel;
 
 function renderDates(){
-  const ds=datesList();
+  const ds=recentDates();
   const count=(d)=>orders.filter((o)=>o.date===d&&o.status!=="cancelled").length;
   $("dates").innerHTML=ds.map((d)=>`<button class="chip" type="button" data-d="${esc(d)}" aria-pressed="${sel===d}">${esc(dayShort(d))} <span>· ${count(d)}</span></button>`).join("")
     +(ds.length?`<button class="chip" type="button" data-d="all" aria-pressed="${sel==="all"}">All days</button>`:"");
 }
 
+function needs(list){
+  const n=list.filter((o)=>o.status==="new");
+  const fee=n.filter((o)=>o.deliverySen==null).length, pay=n.length-fee;
+  const bits=[pay&&`${pay} payment${pay>1?"s":""} to check`,fee&&`${fee} delivery fee${fee>1?"s":""} to set`].filter(Boolean);
+  return bits.length?`<p class="todo">Needs you: ${bits.join(" · ")}</p>`:list.length?`<p class="ok">All payments checked</p>`:"";
+}
 function figures(list){
   const live=list.filter((o)=>o.status!=="cancelled");
   const paid=live.filter((o)=>o.status!=="new").reduce((s,o)=>s+totalSen(o),0);
@@ -276,9 +302,9 @@ function figures(list){
   const tbc=owe.some((o)=>o.deliverySen==null);
   return `<section class="figs" aria-label="Summary">
     <div class="fig"><div class="num">${live.length}</div><small>orders</small></div>
-    <div class="fig"><div class="num">${live.reduce((s,o)=>s+changCount(o),0)}</div><small>chang to wrap</small></div>
+    <div class="fig"><div class="num">${live.filter((o)=>o.status==="new"||o.status==="paid").reduce((s,o)=>s+changCount(o),0)}</div><small>chang still to wrap</small></div>
     <div class="fig"><div class="num">${rm(paid)}</div><small>paid</small></div>
-    <div class="fig owe"><div class="num">${rm(oweSen)}</div><small>still to check${tbc?" + fees to confirm":""}</small></div></section>`;
+    <button type="button" class="fig owe link" data-f="new"><div class="num">${rm(oweSen)}</div><small>waiting on payment${tbc?" (+ fees to set)":""}</small></button></section>`;
 }
 
 function slip(o){
@@ -295,13 +321,14 @@ function slip(o){
     ${o.notes?`<div class="meta">Note: ${esc(o.notes)}</div>`:""}
     <div class="tot"><span class="meta">Total</span><span class="num">${rm(totalSen(o))}${tbc?'<span class="tbc"> + fee</span>':""}</span></div>
     <div class="acts">
-      ${nextLabel?`<button class="btn green" type="button" data-act="${nextLabel==="Set delivery fee"?"edit":"next"}">${esc(nextLabel)}</button>`:""}
-      ${wa.length>=10&&msg?`<a class="btn wa" href="https://wa.me/${esc(wa)}?text=${esc(encodeURIComponent(msg))}" target="_blank" rel="noopener">WhatsApp update</a>`:""}
-      <button class="btn ghost" type="button" data-act="edit">Edit</button>
+      ${nextLabel?`<button class="btn green main" type="button" data-act="${nextLabel==="Set delivery fee"?"edit":"next"}">${esc(nextLabel)}</button>`:""}
+      ${wa.length>=10&&msg?`<a class="btn wa sm" href="https://wa.me/${esc(wa)}?text=${esc(encodeURIComponent(msg))}" target="_blank" rel="noopener">${WA_ICON}Send update</a>`:""}
+      <button class="btn ghost sm" type="button" data-act="edit">Edit</button>
     </div>
     <details class="more"><summary>Details</summary><dl class="kv">
       <dt>Phone</dt><dd>${esc(o.phone)}</dd><dt>Address</dt><dd>${esc(o.address).replace(/\n/g,"<br>")}</dd>
       <dt>Day</dt><dd>${o.date?esc(dayLong(o.date)):""}</dd>
+      ${(o.history||[]).length?`<dt>History</dt><dd class="hist">${o.history.slice(-5).map((h)=>`${esc(ST[h.s]?.label||h.s)}, ${esc(stamp(h.at))}`).join("<br>")}</dd>`:""}
       ${s.k!=="cancelled"&&s.k!=="delivered"?`<dt>Change</dt><dd><button class="btn ghost" type="button" data-act="back" ${s.i===0?"disabled":""}>Step back</button> <button class="btn ghost" type="button" data-act="cancel">Cancel order</button></dd>`:""}
     </dl></details>
   </article>`;
@@ -314,7 +341,8 @@ function renderOrders(){
   const list=day.filter((o)=>(filter==="all"||o.status===filter)&&(!qq||[o.name,o.phone,o.ref,o.area].join(" ").toLowerCase().includes(qq)))
     .sort((a,b)=>(ST[a.status]?.i??0)-(ST[b.status]?.i??0)||String(a.createdAt).localeCompare(String(b.createdAt)));
   const pills=[["all","All",day.length],...STATUS.filter((s)=>counts[s.k]).map((s)=>[s.k,s.label,counts[s.k]])];
-  return figures(day)+`<div class="tools">${pills.map(([k,l,n])=>`<button class="pill" type="button" data-f="${k}" aria-pressed="${filter===k}">${esc(l)} ${n}</button>`).join("")}
+  const title=sel&&sel!=="all"?dayLong(sel):"All days";
+  return `<div class="lead"><div><h2>${esc(title)}</h2>${needs(day)}</div></div>`+figures(day)+`<div class="tools">${pills.map(([k,l,n])=>`<button class="pill" type="button" data-f="${k}" aria-pressed="${filter===k}">${esc(l)} ${n}</button>`).join("")}
     <label class="sr" for="q">Search orders</label><input class="search" id="q" type="search" placeholder="Search name, phone or ref" value="${esc(q)}"></div>`
     +(list.length?`<div class="slips">${list.map(slip).join("")}</div>`:`<p class="empty"><b>${day.length?"No orders match":"No orders for this day yet"}</b>${day.length?"Try another filter.":"Tap + New order and paste one from WhatsApp."}</p>`);
 }
@@ -323,8 +351,8 @@ function renderKitchen(){
   const day=orders.filter(inDay).filter((o)=>o.status!=="cancelled");
   const tally=new Map();
   for(const o of day) for(const i of o.items||[]){
-    const t=tally.get(i.name)||{name:i.name,kind:i.kind,qty:0,ready:0};
-    t.qty+=i.qty; if(["packed","out","delivered"].includes(o.status)) t.ready+=i.qty; tally.set(i.name,t);
+    const t=tally.get(i.name)||{name:i.name,kind:i.kind,qty:0,ready:0,unpaid:0};
+    t.qty+=i.qty; if(o.status==="new") t.unpaid+=i.qty; if(["packed","out","delivered"].includes(o.status)) t.ready+=i.qty; tally.set(i.name,t);
   }
   const order={chang:0,other:1,addon:2};
   const rows=[...tally.values()].sort((a,b)=>order[a.kind]-order[b.kind]||b.qty-a.qty);
@@ -332,7 +360,7 @@ function renderKitchen(){
   const title=sel&&sel!=="all"?dayLong(sel):"All days";
   if(!rows.length) return `<p class="empty"><b>Nothing to make yet</b>Orders for ${esc(title)} will add up here.</p>`;
   return `<div class="cols"><section><h2>To make: ${esc(title)}</h2><svg class="string" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6 C 20 1, 30 9, 50 5 S 85 1, 100 5 S 115 8, 118 4" fill="none" stroke="#f2b632" stroke-width="3" stroke-linecap="round"/></svg>
-    ${rows.map((r)=>`<div class="krow"><div><b>${esc(r.name)}</b><div class="meta">${r.kind==="addon"?"pieces with this add-on · ":""}${r.ready} of ${r.qty} packed</div></div><div class="num">${r.qty}</div><div class="meter"><i style="width:${r.qty?Math.round(r.ready/r.qty*100):0}%"></i></div></div>`).join("")}
+    ${rows.map((r)=>`<div class="krow"><div><b>${esc(r.name)}</b><div class="meta">${r.kind==="addon"?"pieces with this add-on · ":""}${r.ready} of ${r.qty} packed</div>${r.unpaid?`<div class="split">${r.unpaid} still waiting on payment</div>`:""}</div><div class="num">${r.qty}</div><div class="meter"><i style="width:${r.qty?Math.round(r.ready/r.qty*100):0}%"></i></div></div>`).join("")}
   </section><section><h2>Special requests</h2><svg class="string" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6 C 20 1, 30 9, 50 5 S 85 1, 100 5 S 115 8, 118 4" fill="none" stroke="#f2b632" stroke-width="3" stroke-linecap="round"/></svg>
     ${notes.length?notes.map((o)=>`<div class="krow"><div><b>${esc(o.name)}</b><div>${esc(o.notes)}</div><div class="meta">${esc(itemText(o))}</div></div></div>`).join(""):'<p class="meta">No notes on these orders.</p>'}
   </section></div>`;
@@ -359,7 +387,8 @@ function renderRun(){
       <div class="meta">${esc(itemText(o))}</div>
       ${o.status==="new"?`<div class="tbc">Not paid yet: ${rm(totalSen(o))}${o.deliverySen==null?" + fee":""}</div>`:""}
       <div class="acts">${o.status==="out"?'<button class="btn green" type="button" data-act="next">Delivered</button>':o.status==="packed"?'<button class="btn green" type="button" data-act="next">Send out</button>':""}
-      <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${esc(encodeURIComponent(String(o.address).replace(/\n/g,", ")))}" target="_blank" rel="noopener">Map</a></div>
+      ${waNumber(o.phone).length>=10&&!/send-out/i.test(o.area)?`<a class="btn wa sm" href="https://wa.me/${esc(waNumber(o.phone))}?text=${esc(encodeURIComponent(`Hi ${String(o.name).split(/\s+/)[0]}, this is Reezky Kuih Chang. I'm outside with your order${o.ref?" "+o.ref:""}!`))}" target="_blank" rel="noopener">${WA_ICON}I'm here</a>`:""}
+      <a class="btn ghost sm" href="https://www.google.com/maps/search/?api=1&query=${esc(encodeURIComponent(String(o.address).replace(/\n/g,", ")))}" target="_blank" rel="noopener">Map</a></div>
     </div></div>`).join("")}</section>`).join("")}</div>`;
 }
 
@@ -449,6 +478,7 @@ $("form").addEventListener("submit",async(e)=>{
     name:$("fName").value.trim(),phone:$("fPhone").value.trim(),address:$("fAddr").value.trim(),notes:$("fNotes").value.trim(),status,
     createdAt:existing?.createdAt||now,updatedAt:now,history:existing&&existing.status===status?(existing.history||[]):[...(existing?.history||[]).slice(-19),{s:status,at:now}]};
   if(existing?.demo) o.demo=true;
+  if(existing?.payAfterFee||(!existing&&o.deliverySen==null)||(existing&&existing.deliverySen==null)) o.payAfterFee=true;
   $("saveBtn").disabled=true;
   const ok=await save(o,existing?{...existing}:null,existing?`Saved ${o.name}'s order`:`Added ${o.name}'s order`);
   $("saveBtn").disabled=false;
@@ -473,7 +503,7 @@ main.addEventListener("click",async(e)=>{
   }
   if(e.target.id==="copyRun"){
     const text=`Reezky Kuih Chang deliveries: ${sel&&sel!=="all"?dayLong(sel):"all days"}\n\n`+runSheet(runGroups());
-    try{await navigator.clipboard.writeText(text);$("copyMsg").className="msg good";$("copyMsg").textContent="Copied. Paste it into WhatsApp for the driver."}catch{$("copyMsg").className="msg bad";$("copyMsg").textContent="Copy was blocked here. Select the stops below and copy them by hand."}
+    try{await navigator.clipboard.writeText(text);$("copyMsg").className="msg good";$("copyMsg").textContent="Copied. Paste it into WhatsApp for the driver."}catch{$("copyMsg").className="msg bad";$("copyMsg").textContent="Copy was blocked here. Select the text below and copy it.";const t=document.createElement("textarea");t.className="in copy";t.readOnly=true;t.value=text;$("copyMsg").after(t);t.select()}
     return;
   }
   const a=e.target.closest("[data-act]"); if(!a) return;
