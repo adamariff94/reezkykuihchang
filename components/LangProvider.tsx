@@ -12,10 +12,20 @@ function subscribe(cb: () => void) {
     window.removeEventListener("storage", cb);
   };
 }
-const getLang = (): Lang => (localStorage.getItem("lang") === "en" ? "en" : "bm");
+let memoryLang: Lang = "bm"; // fallback when the browser blocks storage
+const getLang = (): Lang => {
+  try {
+    return localStorage.getItem("lang") === "en" ? "en" : "bm";
+  } catch {
+    return memoryLang;
+  }
+};
 
 function setLang(l: Lang) {
-  localStorage.setItem("lang", l);
+  memoryLang = l;
+  try {
+    localStorage.setItem("lang", l);
+  } catch {}
   document.documentElement.lang = l === "bm" ? "ms" : "en";
   listeners.forEach((f) => f());
 }
