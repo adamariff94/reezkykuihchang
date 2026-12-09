@@ -36,7 +36,7 @@ Export JPGs at about 2000px on the long side. Next.js shrinks them and serves We
 
 ## Wording
 
-All fixed text, in BM and English, is in `lib/i18n.ts`. The WhatsApp message wording is in `lib/whatsapp.ts`.
+The site is in English, and product names stay in the local language (Chang Daging, Chang Ayam, Nasi Itik). Fixed text is in `lib/copy.ts`. The WhatsApp message wording is in `lib/whatsapp.ts`.
 
 ## Run it on your computer
 

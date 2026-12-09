@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useLang } from "./LangProvider";
+import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { Stepper } from "./Stepper";
 import { shop } from "@/lib/shop";
@@ -14,7 +14,6 @@ const h2 = "font-display text-2xl font-extrabold text-leaf-dark";
 const input = "mt-1 w-full rounded-2xl border-2 border-leaf/30 bg-cream px-4 py-3 text-lg focus:border-leaf focus:outline-none";
 
 export function OrderForm() {
-  const { lang, t } = useLang();
   const dates = useOpenDates();
 
   const [date, setDate] = useState("");
@@ -45,7 +44,7 @@ export function OrderForm() {
     });
 
   const message = ready
-    ? buildMessage({ shop, lang, date, cart, price, customer })
+    ? buildMessage({ shop, date, cart, price, customer })
     : "";
 
   return (
@@ -74,8 +73,8 @@ export function OrderForm() {
                 <span className="flex items-center gap-3">
                   <input type="radio" name="date" className="h-5 w-5 accent-chili" disabled={d.soldOut} checked={date === d.date} onChange={() => setDate(d.date)} />
                   <span>
-                    <span className="block text-lg font-extrabold text-chili">{formatDay(d.date, lang)}</span>
-                    {!d.soldOut && <span className="text-sm">{t.cutoffAt}: {formatCutoff(d.cutoffAt, lang)}</span>}
+                    <span className="block text-lg font-extrabold text-chili">{formatDay(d.date)}</span>
+                    {!d.soldOut && <span className="text-sm">{t.cutoffAt}: {formatCutoff(d.cutoffAt)}</span>}
                   </span>
                 </span>
                 {d.soldOut && <span className="rounded bg-ink px-2 py-1 text-sm font-bold text-white">{t.soldOut}</span>}
@@ -94,10 +93,10 @@ export function OrderForm() {
           {shop.chang.map((c) => (
             <div key={c.id} className="flex items-center justify-between gap-3 py-3">
               <div>
-                <p className="text-lg font-extrabold">{c.name[lang]}</p>
+                <p className="text-lg font-extrabold">{c.name}</p>
                 <p className="text-lg font-extrabold text-chili">{formatRM(toSen(c.price))}</p>
               </div>
-              <Stepper label={c.name[lang]} value={cart.chang[c.id] ?? 0} onChange={(n) => set("chang", c.id, n)} />
+              <Stepper label={c.name} value={cart.chang[c.id] ?? 0} onChange={(n) => set("chang", c.id, n)} />
             </div>
           ))}
         </div>
@@ -108,11 +107,11 @@ export function OrderForm() {
           {shop.addons.map((a) => (
             <div key={a.id} className="flex items-center justify-between gap-3 py-2">
               <div>
-                <p className="font-bold">{a.name[lang]}</p>
+                <p className="font-bold">{a.name}</p>
                 <p className="font-bold text-chili">{a.price === null ? <span className="text-ink/60">{t.comingSoon}</span> : `+${formatRM(toSen(a.price))}`}</p>
               </div>
               {a.price !== null && (
-                <Stepper label={a.name[lang]} value={cart.addons[a.id] ?? 0} max={price.changCount} onChange={(n) => set("addons", a.id, n)} />
+                <Stepper label={a.name} value={cart.addons[a.id] ?? 0} max={price.changCount} onChange={(n) => set("addons", a.id, n)} />
               )}
             </div>
           ))}
@@ -122,11 +121,11 @@ export function OrderForm() {
           {shop.duckRice.map((d) => (
             <div key={d.id} className="flex items-center justify-between gap-3 py-2">
               <div>
-                <p className="text-lg font-extrabold">{d.name[lang]}</p>
-                <p className="text-sm">{d.desc[lang]}</p>
+                <p className="text-lg font-extrabold">{d.name}</p>
+                <p className="text-sm">{d.desc}</p>
                 <p className="font-bold text-chili">{d.price === null ? <span className="text-ink/60">{t.comingSoon}</span> : formatRM(toSen(d.price))}</p>
               </div>
-              {d.price !== null && <Stepper label={d.name[lang]} value={cart.duckRice[d.id] ?? 0} onChange={(n) => set("duckRice", d.id, n)} />}
+              {d.price !== null && <Stepper label={d.name} value={cart.duckRice[d.id] ?? 0} onChange={(n) => set("duckRice", d.id, n)} />}
             </div>
           ))}
         </div>
@@ -167,7 +166,7 @@ export function OrderForm() {
               <option value="">-</option>
               {shop.delivery.areas.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.name[lang]}: {a.fee === null ? t.feeTbc : formatRM(toSen(a.fee))}
+                  {a.name}: {a.fee === null ? t.feeTbc : formatRM(toSen(a.fee))}
                 </option>
               ))}
             </select>
@@ -175,9 +174,9 @@ export function OrderForm() {
         )}
         {cart.fulfilment?.type === "pickup" && (
           <p className="mt-4 rounded-2xl bg-cream p-4">
-            {shop.pickup.location[lang]}
+            {shop.pickup.location}
             <br />
-            {shop.pickup.time[lang]}
+            {shop.pickup.time}
           </p>
         )}
       </section>
@@ -210,14 +209,14 @@ export function OrderForm() {
       {/* 5. SUMMARY */}
       <section className={card}>
         <h2 className={h2}>{t.s5}</h2>
-        {chosenDate && <p className="mt-2 font-extrabold text-chili">{formatDay(chosenDate.date, lang)}</p>}
+        {chosenDate && <p className="mt-2 font-extrabold text-chili">{formatDay(chosenDate.date)}</p>}
         {price.lines.length === 0 ? (
           <p className="mt-2 text-ink/60">{t.empty}</p>
         ) : (
           <ul className="mt-2 space-y-1">
             {price.lines.map((l) => (
               <li key={l.id} className="flex justify-between gap-3">
-                <span>{l.kind === "addon" ? "+ " : ""}{l.name[lang]} × {l.qty}</span>
+                <span>{l.kind === "addon" ? "+ " : ""}{l.name} × {l.qty}</span>
                 <span className="tabular-nums">{formatRM(l.totalSen)}</span>
               </li>
             ))}

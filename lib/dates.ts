@@ -26,18 +26,16 @@ export function visibleDates(shop: Shop, now: Date): DateOption[] {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-const locale = (lang: "bm" | "en") => (lang === "bm" ? "ms-MY" : "en-MY");
-
-/** "Jumaat, 11 Disember 2026" / "Friday, 11 December 2026" */
-export function formatDay(date: string, lang: "bm" | "en"): string {
-  return new Intl.DateTimeFormat(locale(lang), {
+/** "Friday, 11 December 2026" */
+export function formatDay(date: string): string {
+  return new Intl.DateTimeFormat("en-MY", {
     timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric",
   }).format(parseKuching(date));
 }
 
-/** "Khamis 10 Dis, 9:00 PTG" style, for cut-off notes */
-export function formatCutoff(d: Date, lang: "bm" | "en"): string {
-  return new Intl.DateTimeFormat(locale(lang), {
+/** "Thu, 10 Dec, 9:00 pm", for cut-off notes */
+export function formatCutoff(d: Date): string {
+  return new Intl.DateTimeFormat("en-MY", {
     timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
   }).format(d);
 }

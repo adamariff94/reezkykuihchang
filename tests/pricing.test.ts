@@ -6,13 +6,13 @@ import { visibleDates, cutoffFor } from "../lib/dates";
 // Test copy with every price filled, so tests don't depend on TODOs in shop.ts
 const s = structuredClone(shop);
 s.addons = [
-  { id: "peanut", name: { bm: "Kacang", en: "Peanuts" }, price: 0.5 },
-  { id: "saltedEgg", name: { bm: "Telur masin", en: "Salted egg" }, price: 1.5 },
+  { id: "peanut", name: "Peanuts", price: 0.5 },
+  { id: "saltedEgg", name: "Salted egg", price: 1.5 },
 ];
 s.duckRice = [{ ...shop.duckRice[0], price: 12 }];
 s.delivery.areas = [
-  { id: "near", name: { bm: "Dekat", en: "Near" }, fee: 5 },
-  { id: "miri", name: { bm: "Miri", en: "Miri" }, fee: null },
+  { id: "near", name: "Near", fee: 5 },
+  { id: "miri", name: "Miri", fee: null },
 ];
 
 const cart = (p: Partial<Cart>): Cart => ({ chang: {}, addons: {}, duckRice: {}, fulfilment: { type: "pickup" }, ...p });

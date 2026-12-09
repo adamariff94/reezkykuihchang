@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito, Baloo_2 } from "next/font/google";
 import "./globals.css";
-import { LangProvider } from "@/components/LangProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { shop } from "@/lib/shop";
@@ -13,14 +12,14 @@ const body = Nunito({ subsets: ["latin"], variable: "--font-body", display: "swa
 const heading = Baloo_2({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-heading", display: "swap" });
 
 const description =
-  "Bakchang halal buatan sendiri di Kuching. Chang daging & ayam, nasi itik. Open order setiap minggu, hantar sekitar Kuching, Miri & Bintulu. Homemade halal bakchang (kuih chang) in Kuching, Sarawak.";
+  "Homemade halal bakchang (kuih chang) in Kuching, Sarawak. Chang Daging, Chang Ayam and Nasi Itik. Weekly open orders, delivery around Kuching plus send-outs to Miri & Bintulu.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(shop.siteUrl),
-  title: { default: "Reezky Kuih Chang | Bakchang Halal Kuching", template: "%s | Reezky Kuih Chang" },
+  title: { default: "Reezky Kuih Chang | Halal Bakchang in Kuching", template: "%s | Reezky Kuih Chang" },
   description,
   keywords: ["bakchang halal Kuching", "kuih chang Kuching", "bakchang halal", "chang daging", "chang ayam", "nasi itik Kuching", "Reezky Kuih Chang"],
-  openGraph: { type: "website", locale: "ms_MY", alternateLocale: "en_MY", siteName: shop.name, title: "Reezky Kuih Chang | Bakchang Halal Kuching", description },
+  openGraph: { type: "website", locale: "en_MY", siteName: shop.name, title: "Reezky Kuih Chang | Halal Bakchang in Kuching", description },
   alternates: { canonical: "/" },
 };
 
@@ -28,13 +27,11 @@ export const viewport: Viewport = { themeColor: "#2e6b30" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ms" className={`${body.variable} ${heading.variable}`}>
+    <html lang="en" className={`${body.variable} ${heading.variable}`}>
       <body className="min-h-screen font-sans antialiased">
-        <LangProvider>
-          <Header />
-          {children}
-          <Footer />
-        </LangProvider>
+        <Header />
+        {children}
+        <Footer />
       </body>
     </html>
   );

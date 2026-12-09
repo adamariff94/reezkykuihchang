@@ -1,4 +1,4 @@
-import type { Shop, Text } from "./shop";
+import type { Shop } from "./shop";
 import { toSen } from "./money";
 
 export type Fulfilment = { type: "delivery"; areaId: string } | { type: "pickup" } | null;
@@ -10,7 +10,7 @@ export type Cart = {
   fulfilment: Fulfilment;
 };
 
-export type Line = { id: string; name: Text; qty: number; unitSen: number; totalSen: number; kind: "chang" | "addon" | "duck" };
+export type Line = { id: string; name: string; qty: number; unitSen: number; totalSen: number; kind: "chang" | "addon" | "duck" };
 
 export type PriceProblem = "noItems" | "minChang" | "addonTooMany" | "noFulfilment";
 

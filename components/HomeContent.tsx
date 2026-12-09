@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useLang } from "./LangProvider";
+import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { shop } from "@/lib/shop";
 import { formatDay, formatCutoff } from "@/lib/dates";
@@ -14,7 +14,6 @@ function Placeholder({ children }: { children: React.ReactNode }) {
 }
 
 export function HomeContent() {
-  const { lang, t } = useLang();
   const dates = useOpenDates();
   const next = dates?.find((d) => !d.soldOut);
   const menu = [...shop.chang, ...shop.duckRice];
@@ -27,7 +26,7 @@ export function HomeContent() {
           {/* TODO: real hero photo → /public/images/hero.jpg */}
           <Image src="/images/hero-placeholder.svg" alt="Bakchang Reezky Kuih Chang" fill priority className="object-cover" />
         </div>
-        <span className="mt-4 inline-block rounded-full bg-leaf px-3 py-1 text-sm font-bold text-white">{shop.halalLabel[lang]}</span>
+        <span className="mt-4 inline-block rounded-full bg-leaf px-3 py-1 text-sm font-bold text-white">{shop.halalLabel}</span>
         <h1 className="mt-3 font-display text-4xl leading-tight font-extrabold text-leaf-dark">{t.heroTitle}</h1>
         <p className="mt-2 text-lg">{t.heroSub}</p>
 
@@ -40,11 +39,11 @@ export function HomeContent() {
               <ul className="mt-1 space-y-1">
                 {dates.map((d) => (
                   <li key={d.date} className="text-xl font-extrabold text-chili">
-                    {formatDay(d.date, lang)} {d.soldOut && <span className="ml-1 rounded bg-ink px-2 text-sm text-white">{t.soldOut}</span>}
+                    {formatDay(d.date)} {d.soldOut && <span className="ml-1 rounded bg-ink px-2 text-sm text-white">{t.soldOut}</span>}
                   </li>
                 ))}
               </ul>
-              <p className="mt-1 text-sm">{t.orderBy}: {formatCutoff(next.cutoffAt, lang)}</p>
+              <p className="mt-1 text-sm">{t.orderBy}: {formatCutoff(next.cutoffAt)}</p>
             </>
           ) : (
             <p>{t.noOpen}</p>
@@ -62,11 +61,11 @@ export function HomeContent() {
           {menu.map((m) => (
             <article key={m.id} className="overflow-hidden rounded-3xl bg-white shadow-sm">
               <div className="relative aspect-square bg-leaf/10">
-                <Image src={m.image} alt={m.name[lang]} fill className="object-cover" sizes="(min-width:640px) 33vw, 100vw" />
+                <Image src={m.image} alt={m.name} fill className="object-cover" sizes="(min-width:640px) 33vw, 100vw" />
               </div>
               <div className="p-4">
-                <h3 className="font-display text-xl font-extrabold">{m.name[lang]}</h3>
-                <p className="text-sm">{m.desc[lang]}</p>
+                <h3 className="font-display text-xl font-extrabold">{m.name}</h3>
+                <p className="text-sm">{m.desc}</p>
                 <p className="mt-2 text-2xl font-extrabold text-chili">
                   {m.price === null ? <span className="text-base text-ink/60">{t.comingSoon}</span> : <>{formatRM(toSen(m.price))} <span className="text-sm font-bold text-ink/60">{t.perPiece}</span></>}
                 </p>
@@ -78,7 +77,7 @@ export function HomeContent() {
           <p className="font-bold">{t.addonsTitle}</p>
           <ul className="mt-1">
             {shop.addons.map((a) => (
-              <li key={a.id}>{a.name[lang]}: <b className="text-chili">{a.price === null ? t.comingSoon : `+${formatRM(toSen(a.price))}`}</b></li>
+              <li key={a.id}>{a.name}: <b className="text-chili">{a.price === null ? t.comingSoon : `+${formatRM(toSen(a.price))}`}</b></li>
             ))}
           </ul>
           <p className="mt-2 text-sm">{t.minNote(shop.minChang)}</p>
@@ -111,10 +110,10 @@ export function HomeContent() {
       </section>
 
       {/* STORY: hidden on the live site until the text is filled in */}
-      {(shop.story[lang] || isDev) && (
+      {(shop.story || isDev) && (
         <section className="mx-auto mt-12 max-w-3xl px-4">
           <h2 className="font-display text-3xl font-extrabold text-leaf-dark">{t.storyTitle}</h2>
-          {shop.story[lang] ? <p className="mt-3 text-lg whitespace-pre-line">{shop.story[lang]}</p> : <Placeholder>TODO: family story goes in lib/shop.ts → story. Hidden on the live site until filled.</Placeholder>}
+          {shop.story ? <p className="mt-3 text-lg whitespace-pre-line">{shop.story}</p> : <Placeholder>TODO: family story goes in lib/shop.ts → story. Hidden on the live site until filled.</Placeholder>}
         </section>
       )}
 
@@ -126,7 +125,7 @@ export function HomeContent() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {shop.reviews.map((r) => (
                 <blockquote key={r.name} className="rounded-2xl bg-white p-4">
-                  <p>“{r.quote[lang]}”</p>
+                  <p>“{r.quote}”</p>
                   <footer className="mt-2 text-sm font-bold text-leaf">{r.name}</footer>
                 </blockquote>
               ))}
