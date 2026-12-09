@@ -6,9 +6,19 @@ import { formatDay } from "./dates";
 export type Customer = { name: string; phone: string; address: string; notes: string };
 
 /** The pre-filled WhatsApp order message the owners receive. */
-export function buildMessage(args: { shop: Shop; date: string; cart: Cart; price: PriceResult; customer: Customer }): string {
-  const { shop, date, cart, price, customer } = args;
-  const out: string[] = ["Hi Reezky Kuih Chang! I'd like to order:", "", `*Date:* ${formatDay(date)}`, "", "*Order:*"];
+export function buildMessage(args: {
+  shop: Shop;
+  date: string;
+  cart: Cart;
+  price: PriceResult;
+  customer: Customer;
+  /** Order reference, e.g. RKC-1112-7KQ4. Lets the owners and the customer refer to one order. */
+  orderRef?: string;
+}): string {
+  const { shop, date, cart, price, customer, orderRef } = args;
+  const out: string[] = ["Hi Reezky Kuih Chang! I'd like to order:", ""];
+  if (orderRef) out.push(`*Order ref:* ${orderRef}`);
+  out.push(`*Date:* ${formatDay(date)}`, "", "*Order:*");
 
   for (const l of price.lines) {
     const label = l.kind === "addon" ? `+ Add-on: ${l.name} (${l.qty} pcs)` : `${l.name} x ${l.qty}`;
@@ -30,6 +40,15 @@ export function buildMessage(args: { shop: Shop; date: string; cart: Cart; price
   if (customer.notes.trim()) out.push(`*Notes:* ${customer.notes.trim()}`);
   out.push("", price.feeToBeConfirmed ? "I'll pay once the delivery fee is confirmed." : "Receipt attached below.");
   return out.join("\n");
+}
+
+/** RKC-DDMM-XXXX: delivery day and month, then 4 easy-to-read characters (no 0/O, 1/I). */
+const REF_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+export function makeOrderRef(date: string, rand: () => number = Math.random): string {
+  const [, m, d] = date.split("-");
+  let code = "";
+  for (let i = 0; i < 4; i++) code += REF_CHARS[Math.floor(rand() * REF_CHARS.length)];
+  return `RKC-${d}${m}-${code}`;
 }
 
 export const whatsappLink = (number: string, message: string) =>

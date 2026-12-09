@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reezky Kuih Chang order book</title>
+<meta name="claude:search" content="A private order book for a home kuih chang (bakchang) kitchen. Paste a WhatsApp order to log it, move each order from payment check to packed, out for delivery and delivered, and send the customer a ready-made WhatsApp update. A kitchen tab totals what to wrap per day and a delivery tab lists stops by area. Leaf-green and gold, like a stack of tied order slips.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a warm family kitchen that runs tight on order days; plain words, big numbers.
+   IDEA: the order spike: each order is a paper slip tied with gold string, moved along the line.
+   PICTURE: the working board itself, opening on what to wrap for the next delivery day.
+   COLOUR and TYPE: leaf green bands, cream slips, gold string, chili for money still owed; Baloo 2 + Nunito, same as the website.
+   LAYOUT: header band, date chips, three tabs; one column of slips on phones, two on wide screens. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8e8,#0f1d11);--slip:light-dark(#fffdf6,#17291a);--ink:light-dark(#33261a,#f6efdd);--mute:light-dark(#6e5b45,#b9c7b2);
+--leaf:#2e6b30;--leafd:#1d4a21;--gold:#f2b632;--chili:light-dark(#c62828,#ff8a80);--line:light-dark(#eadcbc,#2c4630);--ok:light-dark(#2e6b30,#8fd18a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{background:var(--leafd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='2'%3E%3Cpath d='M0 120L120 0M-30 120L90 0M30 120L150 0'/%3E%3C/g%3E%3C/svg%3E");color:#fff8e8;padding:14px max(4vw,14px) 0}
+.bar{display:flex;align-items:center;gap:12px;max-width:1240px;margin:auto;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{display:block;font:800 21px/1 "Baloo 2",sans-serif;white-space:nowrap}
+.brand small{display:block;color:var(--gold);font-weight:800;font-size:13px}
+.btn{min-height:44px;border-radius:12px;border:2px solid transparent;padding:8px 16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.gold{background:var(--gold);color:#33261a}
+.green{background:var(--leaf);color:#fff8e8}
+.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.wa{background:#1f8b4c;color:#fff}
+.danger{background:transparent;border-color:var(--chili);color:var(--chili)}
+.dates{display:flex;gap:8px;overflow-x:auto;max-width:1240px;margin:14px auto 0;padding-bottom:12px;scrollbar-width:none}
+.chip{flex:none;border:2px solid rgba(255,248,232,.3);background:transparent;color:#fff8e8;border-radius:999px;padding:6px 14px;min-height:44px;font-weight:800}
+.chip span{font-weight:600;opacity:.8}
+.chip[aria-pressed=true]{background:#fff8e8;color:var(--leafd);border-color:#fff8e8}
+.tabs{display:flex;gap:4px;max-width:1240px;margin:auto}
+.tab{flex:1;max-width:200px;border:0;background:transparent;color:#fff8e8;padding:10px 6px 12px;font-weight:800;border-radius:12px 12px 0 0;min-height:44px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:18px max(4vw,14px) 90px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.fig{background:var(--slip);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fig .num{font-size:clamp(26px,5vw,38px);font-weight:800;white-space:nowrap}
+.fig small{color:var(--mute);font-weight:700}
+.fig.owe .num{color:var(--chili)}
+.note{background:light-dark(#fdf0c8,#2b2a12);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note p{margin:0;flex:1 1 240px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.pill{border:2px solid var(--line);background:var(--slip);border-radius:999px;padding:4px 12px;min-height:40px;font-weight:800;font-size:14px}
+.pill[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff8e8}
+.search{flex:1 1 200px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--slip);padding:8px 12px;font-size:16px}
+.slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px}
+.slip{position:relative;background:var(--slip);border:1px solid var(--line);border-radius:6px 16px 16px 6px;padding:14px 16px 14px 22px;box-shadow:0 2px 0 var(--line)}
+.slip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:6px 0 0 6px;background:var(--st)}
+.slip::after{content:"";position:absolute;left:-3px;top:22px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.slip.cancelled{opacity:.6}
+.sh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sh h3{font-size:21px;margin-right:auto}
+.ref{font-size:13px;color:var(--mute);font-weight:800;white-space:nowrap}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;background:var(--st);color:#fff;white-space:nowrap}
+.items{margin:8px 0 6px;font-weight:700}
+.meta{color:var(--mute);font-size:14px}
+.tot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:2px dashed var(--line)}
+.tot .num{font-size:24px;white-space:nowrap}
+.tbc{color:var(--chili);font-weight:800;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts .btn{flex:1 1 auto}
+.tag{font-size:12px;font-weight:800;border:1px dashed var(--mute);border-radius:6px;padding:0 6px;color:var(--mute)}
+details.more{margin-top:8px;font-size:15px}
+details.more summary{cursor:pointer;font-weight:800;color:var(--leaf);min-height:32px}
+:root[data-theme=dark] details.more summary{color:var(--ok)}
+.kv{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:2px 10px;margin-top:6px}
+.kv dt{color:var(--mute);font-weight:700}.kv dd{margin:0;overflow-wrap:anywhere}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800}
+.string{display:block;width:110px;height:10px;margin:2px 0 14px}
+.krow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.krow b{font-size:19px}.krow .num{font-size:40px;font-weight:800;text-align:right}
+.meter{grid-column:1/-1;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 32px}
+.stop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.stop .n{width:34px;height:34px;border-radius:50%;background:var(--leaf);color:#fff8e8;display:grid;place-items:center;font-weight:800}
+.stop.done .n{background:var(--gold);color:#33261a}
+.stop.done .who{text-decoration:line-through}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:20px;font-family:"Baloo 2",sans-serif}
+dialog{border:0;padding:0;border-radius:18px;width:min(640px,96vw);max-height:92vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(15,29,17,.6)}
+.dh{background:var(--leafd);color:#fff8e8;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:1}
+.dh h2{font-size:24px;margin-right:auto}
+.db{padding:16px 18px 20px}
+label{display:block;font-weight:800;font-size:15px;margin:12px 0 4px}
+.in{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--slip);padding:8px 10px;font-size:16px}
+textarea.in{min-height:90px;resize:vertical}
+.paste{background:light-dark(#eef6e8,#1b3220);border:2px dashed var(--leaf);border-radius:14px;padding:12px}
+.paste p{margin:4px 0 8px;font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 70px 96px 44px;gap:6px;margin-bottom:6px}
+.x{border:0;background:transparent;font-size:22px;color:var(--mute);min-height:44px}
+.msg{font-weight:800;margin:8px 0 0}
+.msg.bad{color:var(--chili)}.msg.good{color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--leafd);color:#fff8e8;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:94vw;z-index:9}
+.toast[hidden]{display:none}
+.toast button{background:var(--gold);color:#33261a;border:0;border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.brand b{font-size:19px}.top .gold{padding:8px 12px}.line{grid-template-columns:minmax(0,1fr) 58px 84px 40px}}
+@media(prefers-reduced-motion:no-preference){.slip{transition:transform .15s}.slip.bump{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 L7 50 L36 57 Z" fill="#3f8a3c"/><path d="M32 7 L36 57 L58 45 Z" fill="#2a5e2b"/><path d="M32 7 L16 52 M32 7 L26 54.5 M32 7 L44 52.5 M32 7 L51 48.5" stroke="#7cbf68" stroke-width="1" opacity=".55"/><path d="M12 41 L35.5 47 L55 38" fill="none" stroke="#f2b632" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 25 L33.8 28.5 L45 22.5" fill="none" stroke="#f2b632" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 7 C29 3 30 1 32 1 C34 1 35 3 32 7" fill="none" stroke="#f2b632" stroke-width="2"/></svg>
+      <div><b>Reezky Kuih Chang</b><small>Order book</small></div>
+    </div>
+    <button class="btn gold" id="newBtn" type="button">+ New order</button>
+  </div>
+  <div class="dates" id="dates" aria-label="Delivery day"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-v="orders" aria-selected="true">Orders</button>
+    <button class="tab" role="tab" data-v="kitchen" aria-selected="false">Kitchen</button>
+    <button class="tab" role="tab" data-v="run" aria-selected="false">Delivery run</button>
+  </div>
+</header>
+<main id="main"><p class="empty"><b>Opening the order book…</b>Loading your orders.</p></main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="form" method="dialog">
+    <div class="dh"><h2 id="dlgTitle">New order</h2><button class="btn ghost" style="color:#fff8e8;border-color:rgba(255,248,232,.4)" type="button" id="closeDlg">Close</button></div>
+    <div class="db">
+      <div class="paste" id="pasteBox">
+        <label for="pasteIn" style="margin-top:0">Paste the WhatsApp order</label>
+        <p>Long-press the customer's order message in WhatsApp, tap Copy, then paste it here. Everything below fills in by itself.</p>
+        <textarea class="in" id="pasteIn" placeholder="Hi Reezky Kuih Chang! I'd like to order:"></textarea>
+        <p class="msg" id="pasteMsg" aria-live="polite"></p>
+      </div>
+      <div class="grid2">
+        <div><label for="fDate">Delivery day</label><input class="in" type="date" id="fDate" required></div>
+        <div><label for="fRef">Order ref</label><input class="in" id="fRef" placeholder="Made for you if blank"></div>
+      </div>
+      <label>Items</label>
+      <div id="lines"></div>
+      <button class="btn ghost" type="button" id="addLine">+ Add item</button>
+      <div class="grid2">
+        <div><label for="fArea">Delivery area</label><input class="in" id="fArea" list="areas" required></div>
+        <div><label for="fFee">Delivery fee (RM)</label><input class="in" id="fFee" inputmode="decimal" placeholder="Blank = still to confirm"></div>
+      </div>
+      <datalist id="areas"></datalist>
+      <div class="grid2">
+        <div><label for="fName">Customer name</label><input class="in" id="fName" required autocomplete="off"></div>
+        <div><label for="fPhone">Phone</label><input class="in" id="fPhone" inputmode="tel" required autocomplete="off"></div>
+      </div>
+      <label for="fAddr">Address</label><textarea class="in" id="fAddr" required></textarea>
+      <label for="fNotes">Notes</label><input class="in" id="fNotes">
+      <label for="fStatus">Status</label><select class="in" id="fStatus"></select>
+      <p class="msg" id="formMsg" aria-live="polite"></p>
+      <div class="acts" style="margin-top:16px">
+        <button class="btn green" type="submit" id="saveBtn">Save order</button>
+        <button class="btn danger" type="button" id="delBtn" hidden>Delete order</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="undoBtn">Undo</button></div>
+<script>
+{
+/* ---- Shop settings (mirror of lib/shop.ts on the website; update both when prices change) ---- */
+const MENU = [
+  {name:"Chang Daging", price:7, kind:"chang"},
+  {name:"Chang Ayam", price:6, kind:"chang"},
+  {name:"Ground peanuts", price:0.5, kind:"addon"},
+  {name:"Salted egg yolk", price:null, kind:"addon"},
+  {name:"Nasi Itik", price:null, kind:"other"},
+];
+const AREAS = [["Kuching: Area A (TODO)",5],["Kuching: Area B (TODO)",8],["Send-out to Miri",null],["Send-out to Bintulu",null]];
+const START = "10am";
+const STATUS = [
+  {k:"new", label:"Check payment", c:"#c62828", next:"Mark paid"},
+  {k:"paid", label:"Paid", c:"#2e6b30", next:"Mark packed"},
+  {k:"packed", label:"Packed", c:"#b7791f", next:"Send out"},
+  {k:"out", label:"Out for delivery", c:"#1565c0", next:"Delivered"},
+  {k:"delivered", label:"Delivered", c:"#6d5a45", next:""},
+  {k:"cancelled", label:"Cancelled", c:"#8a8a8a", next:""},
+];
+const ST = Object.fromEntries(STATUS.map((s,i)=>[s.k,{...s,i}]));
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+const $ = (id)=>document.getElementById(id);
+const esc = (v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rm = (sen)=>"RM"+(sen/100).toFixed(2);
+const toSen = (v)=>{const n=parseFloat(String(v).replace(/[^\d.]/g,""));return isFinite(n)?Math.round(n*100):null};
+const dObj = (iso)=>{const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d)};
+const dayLong = (iso)=>{const d=dObj(iso);return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`};
+const dayShort = (iso)=>{const d=dObj(iso);return `${DAYS[d.getDay()].slice(0,3)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`};
+const todayIso = ()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
+const kindOf = (name)=>(MENU.find((m)=>m.name.toLowerCase()===String(name).toLowerCase())||{}).kind||(/chang/i.test(name)?"chang":"other");
+const itemsSen = (o)=>(o.items||[]).reduce((s,i)=>s+(i.sen||0),0);
+const totalSen = (o)=>itemsSen(o)+(o.deliverySen??0);
+const changCount = (o)=>(o.items||[]).filter((i)=>i.kind==="chang").reduce((s,i)=>s+i.qty,0);
+const itemText = (o)=>(o.items||[]).map((i)=>i.kind==="addon"?`+ ${i.name} (${i.qty} pcs)`:`${i.name} × ${i.qty}`).join(", ");
+const waNumber = (p)=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="6"+d;else if(!d.startsWith("6")&&d.length<=10)d="60"+d;return d};
+const REF_CHARS="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const makeRef = (iso)=>{let c="";for(let i=0;i<4;i++)c+=REF_CHARS[Math.floor(Math.random()*REF_CHARS.length)];return `RKC-${iso.slice(8,10)}${iso.slice(5,7)}-${c}`};
+const safeId = (ref)=>/^[A-Za-z0-9_\-]{3,60}$/.test(ref)?ref:"o-"+Math.random().toString(36).slice(2,10);
+
+/* ---- Customer update messages, one per status ---- */
+function update(o){
+  const first = String(o.name||"").trim().split(/\s+/)[0]||"there";
+  const day = o.date?dayLong(o.date):"your delivery day";
+  const ref = o.ref?` ${o.ref}`:"";
+  if(o.status==="new"&&o.deliverySen==null) return `Hi ${first}, thank you for ordering from Reezky Kuih Chang! The delivery fee to ${o.area} is RM___, so your total for order${ref} comes to RM___. Please pay with our DuitNow QR and send the receipt here. Terima kasih!`;
+  return ({
+    new:`Hi ${first}, thank you for ordering from Reezky Kuih Chang! We've received your order${ref} for ${day} and we're checking your payment now. We'll confirm shortly.`,
+    paid:`Hi ${first}, payment received, terima kasih! Your order${ref} is confirmed for delivery on ${day}, from ${START}.`,
+    packed:`Hi ${first}, your chang is wrapped and packed! Order${ref} goes out on ${day}, from ${START}.`,
+    out:`Hi ${first}, your Reezky Kuih Chang order${ref} is on the way to you now.`,
+    delivered:`Hi ${first}, your order${ref} has been delivered. Thank you for ordering from Reezky Kuih Chang. Selamat menikmati!`,
+    cancelled:`Hi ${first}, your order${ref} has been cancelled. Please WhatsApp us if you have any questions.`,
+  })[o.status]||"";
+}
+
+/* ---- Read a pasted WhatsApp order (the website's message format) ---- */
+function parseOrder(txt){
+  const out={items:[]};
+  const lines=String(txt).replace(/\r/g,"").split("\n").map((l)=>l.replace(/^\[[^\]]{4,40}\][^:]{0,40}:\s*/,"").replace(/[*_]/g,"").trim());
+  let field=null;
+  for(const l of lines){
+    let m;
+    if(!l){field=null;continue}
+    if((m=l.match(/^Order ref:\s*([A-Za-z0-9-]+)/i))){out.ref=m[1].toUpperCase();field=null}
+    else if((m=l.match(/^Date:\s*(?:[A-Za-z]+,\s*)?(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i))){const mi=MONTHS.findIndex((x)=>x.toLowerCase().startsWith(m[2].toLowerCase().slice(0,3)));if(mi>=0)out.date=`${m[3]}-${String(mi+1).padStart(2,"0")}-${m[1].padStart(2,"0")}`;field=null}
+    else if((m=l.match(/^-\s*\+\s*Add-on:\s*(.+?)\s*\((\d+)\s*pcs?\)\s*=\s*RM\s*([\d.,]+)/i))){out.items.push({name:m[1],qty:+m[2],sen:toSen(m[3]),kind:"addon"});field=null}
+    else if((m=l.match(/^-\s*(.+?)\s+x\s*(\d+)\s*=\s*RM\s*([\d.,]+)/i))){out.items.push({name:m[1],qty:+m[2],sen:toSen(m[3]),kind:kindOf(m[1])});field=null}
+    else if((m=l.match(/^Delivery fee:\s*(.+)/i))){out.deliverySen=/confirm/i.test(m[1])?null:toSen(m[1]);field=null}
+    else if((m=l.match(/^Delivery:\s*(.+)/i))){out.area=m[1];field=null}
+    else if(/^TOTAL:/i.test(l)){field=null}
+    else if((m=l.match(/^(Name|Phone|Address|Notes):\s*(.*)/i))){field=m[1].toLowerCase();out[field]=m[2]}
+    else if(/^(Receipt attached|I'll pay once)/i.test(l)){field=null}
+    else if(field==="address"||field==="notes"){out[field]+="\n"+l}
+  }
+  return out;
+}
+
+/* ---- State ---- */
+let db=null, orders=[], loaded=false, stale=false, view="orders", sel=null, filter="all", q="", editing=null, undo=null, toastTimer=0;
+const main=$("main");
+
+function datesList(){
+  const set=new Set(orders.map((o)=>o.date).filter(Boolean));
+  return [...set].sort();
+}
+function pickDefaultDate(){
+  const ds=datesList(), t=todayIso();
+  return ds.find((d)=>d>=t)||ds[ds.length-1]||null;
+}
+const inDay=(o)=>!sel||sel==="all"||o.date===sel;
+
+function renderDates(){
+  const ds=datesList();
+  const count=(d)=>orders.filter((o)=>o.date===d&&o.status!=="cancelled").length;
+  $("dates").innerHTML=ds.map((d)=>`<button class="chip" type="button" data-d="${esc(d)}" aria-pressed="${sel===d}">${esc(dayShort(d))} <span>· ${count(d)}</span></button>`).join("")
+    +(ds.length?`<button class="chip" type="button" data-d="all" aria-pressed="${sel==="all"}">All days</button>`:"");
+}
+
+function figures(list){
+  const live=list.filter((o)=>o.status!=="cancelled");
+  const paid=live.filter((o)=>o.status!=="new").reduce((s,o)=>s+totalSen(o),0);
+  const owe=live.filter((o)=>o.status==="new");
+  const oweSen=owe.reduce((s,o)=>s+totalSen(o),0);
+  const tbc=owe.some((o)=>o.deliverySen==null);
+  return `<section class="figs" aria-label="Summary">
+    <div class="fig"><div class="num">${live.length}</div><small>orders</small></div>
+    <div class="fig"><div class="num">${live.reduce((s,o)=>s+changCount(o),0)}</div><small>chang to wrap</small></div>
+    <div class="fig"><div class="num">${rm(paid)}</div><small>paid</small></div>
+    <div class="fig owe"><div class="num">${rm(oweSen)}</div><small>still to check${tbc?" + fees to confirm":""}</small></div></section>`;
+}
+
+function slip(o){
+  const s=ST[o.status]||ST.new;
+  const tbc=o.deliverySen==null;
+  const nextLabel=s.k==="new"&&tbc?"Set delivery fee":s.next;
+  const msg=update(o);
+  const wa=waNumber(o.phone);
+  return `<article class="slip ${s.k}" style="--st:${s.c}" data-id="${esc(o.id)}">
+    <div class="sh"><h3>${esc(o.name||"No name")}</h3><span class="st">${esc(s.label)}</span></div>
+    <div class="ref">${esc(o.ref||"")}${sel==="all"&&o.date?" · "+esc(dayShort(o.date)):""} ${o.demo?'<span class="tag">Sample</span>':""}</div>
+    <div class="items">${esc(itemText(o))||"No items yet"}</div>
+    <div class="meta">${esc(o.area||"No area")} · ${tbc?'<span class="tbc">fee to confirm</span>':"delivery "+rm(o.deliverySen)}</div>
+    ${o.notes?`<div class="meta">Note: ${esc(o.notes)}</div>`:""}
+    <div class="tot"><span class="meta">Total</span><span class="num">${rm(totalSen(o))}${tbc?'<span class="tbc"> + fee</span>':""}</span></div>
+    <div class="acts">
+      ${nextLabel?`<button class="btn green" type="button" data-act="${nextLabel==="Set delivery fee"?"edit":"next"}">${esc(nextLabel)}</button>`:""}
+      ${wa.length>=10&&msg?`<a class="btn wa" href="https://wa.me/${esc(wa)}?text=${esc(encodeURIComponent(msg))}" target="_blank" rel="noopener">WhatsApp update</a>`:""}
+      <button class="btn ghost" type="button" data-act="edit">Edit</button>
+    </div>
+    <details class="more"><summary>Details</summary><dl class="kv">
+      <dt>Phone</dt><dd>${esc(o.phone)}</dd><dt>Address</dt><dd>${esc(o.address).replace(/\n/g,"<br>")}</dd>
+      <dt>Day</dt><dd>${o.date?esc(dayLong(o.date)):""}</dd>
+      ${s.k!=="cancelled"&&s.k!=="delivered"?`<dt>Change</dt><dd><button class="btn ghost" type="button" data-act="back" ${s.i===0?"disabled":""}>Step back</button> <button class="btn ghost" type="button" data-act="cancel">Cancel order</button></dd>`:""}
+    </dl></details>
+  </article>`;
+}
+
+function renderOrders(){
+  const day=orders.filter(inDay);
+  const counts=Object.fromEntries(STATUS.map((s)=>[s.k,day.filter((o)=>o.status===s.k).length]));
+  const qq=q.trim().toLowerCase();
+  const list=day.filter((o)=>(filter==="all"||o.status===filter)&&(!qq||[o.name,o.phone,o.ref,o.area].join(" ").toLowerCase().includes(qq)))
+    .sort((a,b)=>(ST[a.status]?.i??0)-(ST[b.status]?.i??0)||String(a.createdAt).localeCompare(String(b.createdAt)));
+  const pills=[["all","All",day.length],...STATUS.filter((s)=>counts[s.k]).map((s)=>[s.k,s.label,counts[s.k]])];
+  return figures(day)+`<div class="tools">${pills.map(([k,l,n])=>`<button class="pill" type="button" data-f="${k}" aria-pressed="${filter===k}">${esc(l)} ${n}</button>`).join("")}
+    <label class="sr" for="q">Search orders</label><input class="search" id="q" type="search" placeholder="Search name, phone or ref" value="${esc(q)}"></div>`
+    +(list.length?`<div class="slips">${list.map(slip).join("")}</div>`:`<p class="empty"><b>${day.length?"No orders match":"No orders for this day yet"}</b>${day.length?"Try another filter.":"Tap + New order and paste one from WhatsApp."}</p>`);
+}
+
+function renderKitchen(){
+  const day=orders.filter(inDay).filter((o)=>o.status!=="cancelled");
+  const tally=new Map();
+  for(const o of day) for(const i of o.items||[]){
+    const t=tally.get(i.name)||{name:i.name,kind:i.kind,qty:0,ready:0};
+    t.qty+=i.qty; if(["packed","out","delivered"].includes(o.status)) t.ready+=i.qty; tally.set(i.name,t);
+  }
+  const order={chang:0,other:1,addon:2};
+  const rows=[...tally.values()].sort((a,b)=>order[a.kind]-order[b.kind]||b.qty-a.qty);
+  const notes=day.filter((o)=>o.notes);
+  const title=sel&&sel!=="all"?dayLong(sel):"All days";
+  if(!rows.length) return `<p class="empty"><b>Nothing to make yet</b>Orders for ${esc(title)} will add up here.</p>`;
+  return `<div class="cols"><section><h2>To make: ${esc(title)}</h2><svg class="string" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6 C 20 1, 30 9, 50 5 S 85 1, 100 5 S 115 8, 118 4" fill="none" stroke="#f2b632" stroke-width="3" stroke-linecap="round"/></svg>
+    ${rows.map((r)=>`<div class="krow"><div><b>${esc(r.name)}</b><div class="meta">${r.kind==="addon"?"pieces with this add-on · ":""}${r.ready} of ${r.qty} packed</div></div><div class="num">${r.qty}</div><div class="meter"><i style="width:${r.qty?Math.round(r.ready/r.qty*100):0}%"></i></div></div>`).join("")}
+  </section><section><h2>Special requests</h2><svg class="string" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6 C 20 1, 30 9, 50 5 S 85 1, 100 5 S 115 8, 118 4" fill="none" stroke="#f2b632" stroke-width="3" stroke-linecap="round"/></svg>
+    ${notes.length?notes.map((o)=>`<div class="krow"><div><b>${esc(o.name)}</b><div>${esc(o.notes)}</div><div class="meta">${esc(itemText(o))}</div></div></div>`).join(""):'<p class="meta">No notes on these orders.</p>'}
+  </section></div>`;
+}
+
+function runSheet(groups){
+  return groups.map(([area,list])=>`${area}\n`+list.map((o,i)=>`${i+1}. ${o.name} (${o.phone})\n   ${String(o.address).replace(/\n/g,", ")}\n   ${itemText(o)}\n   ${o.status==="new"?"NOT PAID YET: "+rm(totalSen(o)):"Paid"}`).join("\n")).join("\n\n");
+}
+function runGroups(){
+  const day=orders.filter(inDay).filter((o)=>o.status!=="cancelled");
+  const g=new Map();
+  for(const o of day){const k=o.area||"No area";if(!g.has(k))g.set(k,[]);g.get(k).push(o)}
+  return [...g.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+}
+function renderRun(){
+  const groups=runGroups();
+  if(!groups.length) return `<p class="empty"><b>No deliveries yet</b>Stops show here, grouped by area.</p>`;
+  const done=groups.flatMap((g)=>g[1]).filter((o)=>o.status==="delivered").length, all=groups.flatMap((g)=>g[1]).length;
+  return `<div class="tools"><span style="font-weight:800;margin-right:auto">${done} of ${all} delivered</span><button class="btn gold" type="button" id="copyRun">Copy run sheet</button></div><p class="msg" id="copyMsg" aria-live="polite"></p>
+  <div class="cols">${groups.map(([area,list])=>`<section><h2>${esc(area)}</h2><svg class="string" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6 C 20 1, 30 9, 50 5 S 85 1, 100 5 S 115 8, 118 4" fill="none" stroke="#f2b632" stroke-width="3" stroke-linecap="round"/></svg>
+    ${list.map((o,i)=>`<div class="stop ${o.status==="delivered"?"done":""}" data-id="${esc(o.id)}"><span class="n">${i+1}</span><div>
+      <b class="who">${esc(o.name)}</b> <span class="meta">${esc(o.phone)}</span>
+      <div>${esc(o.address).replace(/\n/g,"<br>")}</div>
+      <div class="meta">${esc(itemText(o))}</div>
+      ${o.status==="new"?`<div class="tbc">Not paid yet: ${rm(totalSen(o))}${o.deliverySen==null?" + fee":""}</div>`:""}
+      <div class="acts">${o.status==="out"?'<button class="btn green" type="button" data-act="next">Delivered</button>':o.status==="packed"?'<button class="btn green" type="button" data-act="next">Send out</button>':""}
+      <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${esc(encodeURIComponent(String(o.address).replace(/\n/g,", ")))}" target="_blank" rel="noopener">Map</a></div>
+    </div></div>`).join("")}</section>`).join("")}</div>`;
+}
+
+function render(){
+  document.querySelectorAll(".tab").forEach((t)=>t.setAttribute("aria-selected",String(t.dataset.v===view)));
+  if(!db){main.innerHTML=`<p class="empty"><b>${loaded?"The order book can't open here":"Opening the order book…"}</b>${loaded?"Open this page signed in to Claude, with edit access from Adam.":"Loading your orders."}</p>`;return}
+  if(!loaded){main.innerHTML=`<p class="empty"><b>Opening the order book…</b>${stale?"Still trying to reach your orders. Check your connection.":"Loading your orders."}</p>`;return}
+  renderDates();
+  const demo=orders.filter((o)=>o.demo).length;
+  const top=(stale?`<div class="note"><p>Couldn't reach the latest orders. What you see may be out of date.</p></div>`:"")
+    +(demo?`<div class="note"><p><b>${demo} sample order${demo>1?"s":""}</b> are here so you can try everything. Clear them before real orders start.</p><button class="btn ghost" type="button" id="clearDemo">Clear samples</button></div>`:"");
+  main.innerHTML=top+(view==="orders"?renderOrders():view==="kitchen"?renderKitchen():renderRun());
+}
+
+/* ---- Writes ---- */
+async function save(o,prevForUndo,text){
+  try{
+    const {id,...data}=o;
+    await db.collection("orders").doc(id).set(data);
+    if(text) toast(text,prevForUndo);
+    return true;
+  }catch(e){toast(e&&e.code==="quota_exceeded"?"The order book is full. Delete old orders, then try again.":"Couldn't save. Check your connection and try again.");return false}
+}
+function toast(text,prev){
+  $("toastText").textContent=text; undo=prev||null; $("undoBtn").hidden=!prev; $("toast").hidden=false;
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{$("toast").hidden=true;undo=null},6000);
+}
+function setStatus(o,k){
+  const prev={...o};
+  const nu={...o,status:k,updatedAt:new Date().toISOString(),history:[...(o.history||[]).slice(-19),{s:k,at:new Date().toISOString()}]};
+  return save(nu,prev,`${o.name}: ${ST[k].label}`);
+}
+
+/* ---- Order form ---- */
+$("fStatus").innerHTML=STATUS.map((s)=>`<option value="${s.k}">${esc(s.label)}</option>`).join("");
+$("areas").innerHTML=AREAS.map(([a])=>`<option value="${esc(a)}"></option>`).join("");
+function lineRow(it={name:"",qty:1,sen:null}){
+  const opts=MENU.map((m)=>`<option ${m.name===it.name?"selected":""}>${esc(m.name)}</option>`).join("")+(it.name&&!MENU.some((m)=>m.name===it.name)?`<option selected>${esc(it.name)}</option>`:"");
+  return `<div class="line"><select class="in" aria-label="Item">${opts}</select><input class="in" aria-label="Quantity" inputmode="numeric" value="${esc(it.qty)}"><input class="in" aria-label="Line total RM" inputmode="decimal" placeholder="RM" value="${it.sen==null?"":(it.sen/100).toFixed(2)}"><button class="x" type="button" aria-label="Remove item">×</button></div>`;
+}
+function autoPrice(row){
+  const [s,qn,p]=row.querySelectorAll("select,input"); const m=MENU.find((x)=>x.name===s.value);
+  if(m&&m.price!=null) p.value=((parseInt(qn.value)||0)*m.price).toFixed(2);
+}
+function fill(o){
+  $("fDate").value=o.date||""; $("fRef").value=o.ref||""; $("fArea").value=o.area||"";
+  $("fFee").value=o.deliverySen==null?"":(o.deliverySen/100).toFixed(2);
+  $("fName").value=o.name||""; $("fPhone").value=o.phone||""; $("fAddr").value=o.address||""; $("fNotes").value=o.notes||"";
+  $("fStatus").value=o.status||"new";
+  $("lines").innerHTML=(o.items&&o.items.length?o.items:[{name:MENU[0].name,qty:1,sen:null}]).map(lineRow).join("");
+  if(!(o.items&&o.items.length)) autoPrice($("lines").firstElementChild);
+}
+function openForm(o){
+  editing=o||null;
+  $("dlgTitle").textContent=o?"Edit order":"New order";
+  $("pasteBox").hidden=!!o; $("pasteIn").value=""; $("pasteMsg").textContent=""; $("formMsg").textContent="";
+  $("delBtn").hidden=!o; $("delBtn").textContent="Delete order"; delete $("delBtn").dataset.sure;
+  fill(o||{date:sel&&sel!=="all"?sel:"",status:"new"});
+  $("dlg").showModal();
+  (o?$("fFee"):$("pasteIn")).focus();
+}
+$("newBtn").onclick=()=>openForm(null);
+$("closeDlg").onclick=()=>$("dlg").close();
+$("addLine").onclick=()=>{$("lines").insertAdjacentHTML("beforeend",lineRow({name:MENU[0].name,qty:1,sen:null}));autoPrice($("lines").lastElementChild)};
+$("lines").addEventListener("input",(e)=>{const row=e.target.closest(".line");if(row&&e.target.getAttribute("aria-label")!=="Line total RM")autoPrice(row)});
+$("lines").addEventListener("click",(e)=>{if(e.target.classList.contains("x"))e.target.closest(".line").remove()});
+$("pasteIn").addEventListener("input",()=>{
+  const p=parseOrder($("pasteIn").value), m=$("pasteMsg");
+  if(!p.items.length&&!p.name){m.className="msg bad";m.textContent=$("pasteIn").value.trim()?"Couldn't read this as a website order. Fill in the form below instead.":"";return}
+  const dup=p.ref&&orders.find((o)=>o.ref===p.ref);
+  fill({status:"new",...p,date:p.date||(sel&&sel!=="all"?sel:"")});
+  m.className=dup?"msg bad":"msg good";
+  m.textContent=dup?`Order ${p.ref} is already in the book (${dup.name}). Saving will update it.`:`Read ${p.items.length} item line${p.items.length===1?"":"s"} for ${p.name||"this customer"}. Check, then save.`;
+});
+$("form").addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  const items=[...$("lines").querySelectorAll(".line")].map((r)=>{const [s,qn,p]=r.querySelectorAll("select,input");return {name:s.value,qty:parseInt(qn.value)||0,sen:toSen(p.value),kind:kindOf(s.value)}}).filter((i)=>i.qty>0);
+  const date=$("fDate").value, msg=$("formMsg");
+  const missing=[!date&&"delivery day",!items.length&&"at least one item",!$("fName").value.trim()&&"name",!$("fPhone").value.trim()&&"phone",!$("fAddr").value.trim()&&"address",!$("fArea").value.trim()&&"area"].filter(Boolean);
+  if(missing.length){msg.className="msg bad";msg.textContent="Still needed: "+missing.join(", ")+".";return}
+  if(items.some((i)=>i.sen==null)){msg.className="msg bad";msg.textContent="Add the RM amount for every item.";return}
+  const ref=$("fRef").value.trim().toUpperCase()||editing?.ref||makeRef(date);
+  const existing=editing||orders.find((o)=>o.ref===ref);
+  const now=new Date().toISOString();
+  const status=$("fStatus").value;
+  const o={id:existing?.id||safeId(ref),ref,date,items,area:$("fArea").value.trim(),deliverySen:$("fFee").value.trim()?toSen($("fFee").value):null,
+    name:$("fName").value.trim(),phone:$("fPhone").value.trim(),address:$("fAddr").value.trim(),notes:$("fNotes").value.trim(),status,
+    createdAt:existing?.createdAt||now,updatedAt:now,history:existing&&existing.status===status?(existing.history||[]):[...(existing?.history||[]).slice(-19),{s:status,at:now}]};
+  if(existing?.demo) o.demo=true;
+  $("saveBtn").disabled=true;
+  const ok=await save(o,existing?{...existing}:null,existing?`Saved ${o.name}'s order`:`Added ${o.name}'s order`);
+  $("saveBtn").disabled=false;
+  if(ok){ $("dlg").close(); if(sel!=="all") sel=date; render(); }
+});
+$("delBtn").onclick=async()=>{
+  const b=$("delBtn");
+  if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Tap again to delete";return}
+  try{await db.collection("orders").doc(editing.id).delete();const prev={...editing};$("dlg").close();toast(`Deleted ${prev.name}'s order`,prev)}catch{toast("Couldn't delete. Try again.")}
+};
+$("undoBtn").onclick=async()=>{if(!undo)return;const p=undo;undo=null;$("toast").hidden=true;await save(p,null,"Undone")};
+
+/* ---- Clicks on the board ---- */
+document.querySelector(".tabs").addEventListener("click",(e)=>{const t=e.target.closest(".tab");if(t){view=t.dataset.v;try{location.hash=view==="orders"?"":view}catch{}render()}});
+$("dates").addEventListener("click",(e)=>{const c=e.target.closest(".chip");if(c){sel=c.dataset.d;filter="all";render()}});
+main.addEventListener("input",(e)=>{if(e.target.id==="q"){q=e.target.value;const pos=e.target.selectionStart;render();const n=$("q");n.focus();n.setSelectionRange(pos,pos)}});
+main.addEventListener("click",async(e)=>{
+  const f=e.target.closest("[data-f]"); if(f){filter=f.dataset.f;render();return}
+  if(e.target.id==="clearDemo"){
+    const b=e.target; if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Tap again to clear";return}
+    b.disabled=true; for(const o of orders.filter((x)=>x.demo)){try{await db.collection("orders").doc(o.id).delete()}catch{}} toast("Samples cleared"); return;
+  }
+  if(e.target.id==="copyRun"){
+    const text=`Reezky Kuih Chang deliveries: ${sel&&sel!=="all"?dayLong(sel):"all days"}\n\n`+runSheet(runGroups());
+    try{await navigator.clipboard.writeText(text);$("copyMsg").className="msg good";$("copyMsg").textContent="Copied. Paste it into WhatsApp for the driver."}catch{$("copyMsg").className="msg bad";$("copyMsg").textContent="Copy was blocked here. Select the stops below and copy them by hand."}
+    return;
+  }
+  const a=e.target.closest("[data-act]"); if(!a) return;
+  const card=a.closest("[data-id]"); const o=orders.find((x)=>x.id===card?.dataset.id); if(!o) return;
+  const i=ST[o.status]?.i??0;
+  if(a.dataset.act==="edit") openForm(o);
+  else if(a.dataset.act==="next"&&STATUS[i+1]) {a.disabled=true; await setStatus(o,STATUS[i+1].k)}
+  else if(a.dataset.act==="back"&&i>0) await setStatus(o,STATUS[i-1].k);
+  else if(a.dataset.act==="cancel") await setStatus(o,"cancelled");
+});
+const fromHash=()=>{const h=location.hash.slice(1);view=["kitchen","run"].includes(h)?h:"orders"};
+fromHash(); window.addEventListener("hashchange",()=>{fromHash();render()});
+
+/* ---- Connect to the order book ---- */
+(async()=>{
+  try{db=await window.claude?.use?.("db")}catch{db=null}
+  if(!db){loaded=true;render();return}
+  render();
+  const timer=setTimeout(()=>{stale=true;render()},10000);
+  db.collection("orders").onSnapshot((snap)=>{
+    orders=snap.docs.map((d)=>({id:d.id,...d.data()}));
+    if(!snap.metadata.fromCache){clearTimeout(timer);stale=false}
+    if(!loaded||sel==null||(sel!=="all"&&!datesList().includes(sel))) sel=pickDefaultDate();
+    loaded=true;
+    render();
+  },(err)=>{clearTimeout(timer);loaded=true;stale=true;render()});
+})();
+}
+</script>
+</body>
+</html>

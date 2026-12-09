@@ -68,3 +68,15 @@ npm run build   # same build Vercel runs
    If Vercel shows different values on its Domains page, use Vercel's.
 3. Wait from a few minutes up to a few hours. Vercel adds HTTPS on its own.
 4. Update `siteUrl` in `lib/shop.ts` to the real domain (used for SEO and the sitemap).
+
+## Order book (for the owners)
+
+A private order tracker lives at https://claude.ai/artifact/2t7kQhTykcxEvddtqTbxtU (source: `tools/order-book/index.html`).
+
+- **Add an order:** tap **+ New order**, paste the customer's WhatsApp order message, check, save.
+- **Move it along:** Check payment → Paid → Packed → Out for delivery → Delivered. Each order has a **WhatsApp update** button with a ready-made message for its current step.
+- **Kitchen** tab: how many of each chang to wrap for the day, plus special requests.
+- **Delivery run** tab: stops grouped by area, map links, and **Copy run sheet** for the driver.
+- Every website order carries a ref like `RKC-1112-7KQ4` (delivery day + month + 4 characters), so you can find it fast.
+- Prices and areas in the order book are copied from `lib/shop.ts`. Change them in both places.
+- Only people Adam shares the page with (as Contributor or above) can see or change orders.

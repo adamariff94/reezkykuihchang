@@ -8,7 +8,7 @@ import { shop } from "@/lib/shop";
 import { calculate, type Cart } from "@/lib/pricing";
 import { formatDay, formatCutoff } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
-import { buildMessage, whatsappLink } from "@/lib/whatsapp";
+import { buildMessage, makeOrderRef, whatsappLink } from "@/lib/whatsapp";
 import { SectionTitle } from "./Brand";
 
 /* Guided checkout: 1 Date → 2 Order → 3 Delivery → 4 Review & pay.
@@ -75,6 +75,8 @@ export function OrderForm() {
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", notes: "" });
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Made once, when the customer reaches Review & pay (never during render)
+  const [refCode, setRefCode] = useState("");
 
   const price = useMemo(() => calculate(cart, shop), [cart]);
   const chosenDate = dates?.find((d) => d.date === date && !d.soldOut);
@@ -96,6 +98,7 @@ export function OrderForm() {
 
   // Step changes go into browser history, so the phone's back button steps back
   const go = (s: Step) => {
+    if (s === 4 && !refCode) setRefCode(makeOrderRef("2000-01-01").slice(-4));
     setStep(s);
     try {
       history.pushState({ orderStep: s }, "");
@@ -126,7 +129,9 @@ export function OrderForm() {
       return next;
     });
 
-  const message = ready ? buildMessage({ shop, date, cart, price, customer }) : "";
+  // Ref follows the chosen date: RKC-DDMM-XXXX
+  const orderRef = refCode && date ? `RKC-${date.slice(8, 10)}${date.slice(5, 7)}-${refCode}` : undefined;
+  const message = ready ? buildMessage({ shop, date, cart, price, customer, orderRef }) : "";
   const blockers = shown < 4 ? need[shown as 1 | 2 | 3] : [];
 
   const copyAmount = async () => {

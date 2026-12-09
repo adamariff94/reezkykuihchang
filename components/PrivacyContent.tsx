@@ -1,7 +1,8 @@
 const body = [
   "This website doesn't store any of your details. No accounts, no database.",
   "The name, phone, address and notes you type are only used to prepare your WhatsApp order message. They only reach us when you press send in WhatsApp yourself.",
-  "We use those details only to prepare and deliver your order.",
+  "Once your order reaches us on WhatsApp, we note it in our private order book (name, phone, address and what you ordered) so we can prepare it, deliver it and update you on it. Only we can see it.",
+  "We use those details only to prepare and deliver your order. Want your details removed? WhatsApp us and we'll delete them.",
   "Questions? WhatsApp us.",
 ];
 
