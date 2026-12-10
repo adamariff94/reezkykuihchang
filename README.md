@@ -71,12 +71,20 @@ npm run build   # same build Vercel runs
 
 ## Order book (for the owners)
 
-A private order tracker lives at https://claude.ai/artifact/2t7kQhTykcxEvddtqTbxtU (source: `tools/order-book/index.html`).
+A private order tracker at **yoursite.com/orders**, protected by one shared passcode. No accounts needed.
+Code: `public/orders/index.html` (the page) and `app/api/` + `lib/orderBook.ts` (saving orders).
 
-- **Add an order:** tap **+ New order**, paste the customer's WhatsApp order message, check, save.
-- **Move it along:** Check payment → Paid → Packed → Out for delivery → Delivered. Each order has a **WhatsApp update** button with a ready-made message for its current step.
-- **Kitchen** tab: how many of each chang to wrap for the day, plus special requests.
-- **Delivery run** tab: stops grouped by area, map links, and **Copy run sheet** for the driver.
-- Every website order carries a ref like `RKC-1112-7KQ4` (delivery day + month + 4 characters), so you can find it fast.
-- Prices and areas in the order book are copied from `lib/shop.ts`. Change them in both places.
-- Only people Adam shares the page with (as Contributor or above) can see or change orders.
+**One-time setup on Vercel** (after the first deploy):
+1. Project → **Storage** → **Create Database** → **Upstash for Redis** (free plan) → connect it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` by itself.
+2. Project → **Settings → Environment Variables** → add `ORDER_BOOK_PASSCODE` (at least 6 characters). Give it to the family by phone, not in writing.
+3. **Deployments** → latest → **Redeploy**, so the new settings are used.
+
+Changing `ORDER_BOOK_PASSCODE` (then redeploying) signs every phone out.
+
+**Using it**
+- **+ New order:** paste the customer's WhatsApp order message, check, save.
+- **Move it along:** Check payment → Paid → Packed → Out for delivery → Delivered. **Send update** opens WhatsApp with a ready-made message for that step.
+- **Kitchen** tab: how many of each chang to wrap per day, plus special requests.
+- **Delivery run** tab: stops by area, map links, an "I'm here" message, and **Copy run sheet** for the driver.
+- Website orders carry a ref like `RKC-1112-7KQ4` (delivery day + month + 4 characters).
+- Prices and areas in the order book are copied from `lib/shop.ts` (top of the script in `public/orders/index.html`). Change both.

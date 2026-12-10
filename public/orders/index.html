@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reezky Kuih Chang order book</title>
-<meta name="claude:search" content="A private order book for a home kuih chang (bakchang) kitchen. Paste a WhatsApp order to log it, move each order from payment check to packed, out for delivery and delivered, and send the customer a ready-made WhatsApp update. A kitchen tab totals what to wrap per day and a delivery tab lists stops by area. Leaf-green and gold, like a stack of tied order slips.">
+<title>Order book · Reezky Kuih Chang</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -117,6 +118,14 @@ textarea.in{min-height:90px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--leafd);color:#fff8e8;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:94vw;z-index:9}
 .toast[hidden]{display:none}
 .toast button{background:var(--gold);color:#33261a;border:0;border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px}
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--leafd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='2'%3E%3Cpath d='M0 120L120 0M-30 120L90 0M30 120L150 0'/%3E%3C/g%3E%3C/svg%3E")}
+.gate[hidden]{display:none}
+.card{position:relative;width:min(420px,100%);background:var(--slip);border-radius:8px 20px 20px 8px;padding:28px 24px 24px 30px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;border-radius:8px 0 0 8px;background:var(--gold)}
+.card h1{font:800 30px/1.05 "Baloo 2",sans-serif;margin:10px 0 2px}
+.card p{margin:4px 0 0;color:var(--mute)}
+.card .btn{width:100%;margin-top:14px}
+.signout{display:block;margin:32px auto 0;background:none;border:0;color:var(--mute);font-weight:800;text-decoration:underline;min-height:44px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.brand h1{font-size:19px}.bar{flex-wrap:nowrap}.brand svg{width:34px;height:34px}.top .gold{padding:8px 12px}.line{grid-template-columns:minmax(0,1fr) 58px 84px 40px}}
 @media(max-width:400px){.brand h1{font-size:17px}.top .gold .long{display:none}}
@@ -124,6 +133,19 @@ textarea.in{min-height:90px;resize:vertical}
 </style>
 </head>
 <body>
+<section class="gate" id="gate" hidden>
+  <form class="card" id="gateForm">
+    <svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 L7 50 L36 57 Z" fill="#3f8a3c"/><path d="M32 7 L36 57 L58 45 Z" fill="#2a5e2b"/><path d="M12 41 L35.5 47 L55 38" fill="none" stroke="#f2b632" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 25 L33.8 28.5 L45 22.5" fill="none" stroke="#f2b632" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 7 C29 3 30 1 32 1 C34 1 35 3 32 7" fill="none" stroke="#f2b632" stroke-width="2"/></svg>
+    <h1>Reezky Kuih Chang</h1>
+    <p>Order book. For the family kitchen only.</p>
+    <label for="pass">Passcode</label>
+    <input class="in" id="pass" type="password" autocomplete="current-password" required>
+    <p class="msg bad" id="gateMsg" aria-live="polite"></p>
+    <button class="btn green" type="submit" id="gateBtn">Open order book</button>
+    <p style="font-size:14px;margin-top:12px">This phone stays signed in for 6 months.</p>
+  </form>
+</section>
+<div id="app" hidden>
 <header class="top">
   <div class="bar">
     <div class="brand">
@@ -178,6 +200,7 @@ textarea.in{min-height:90px;resize:vertical}
     </div>
   </form>
 </dialog>
+</div>
 <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="undoBtn">Undo</button></div>
 <script>
 {
@@ -263,7 +286,7 @@ function parseOrder(txt){
 }
 
 /* ---- State ---- */
-let db=null, orders=[], loaded=false, stale=false, view="orders", sel=null, filter="all", q="", editing=null, undo=null, toastTimer=0;
+let authed=false, orders=[], loaded=false, stale=false, view="orders", sel=null, filter="all", q="", editing=null, undo=null, toastTimer=0;
 const main=$("main");
 
 function datesList(){
@@ -394,24 +417,50 @@ function renderRun(){
 
 function render(){
   document.querySelectorAll(".tab").forEach((t)=>t.setAttribute("aria-selected",String(t.dataset.v===view)));
-  if(!db){main.innerHTML=`<p class="empty"><b>${loaded?"The order book can't open here":"Opening the order book…"}</b>${loaded?"Open this page signed in to Claude, with edit access from Adam.":"Loading your orders."}</p>`;return}
   if(!loaded){main.innerHTML=`<p class="empty"><b>Opening the order book…</b>${stale?"Still trying to reach your orders. Check your connection.":"Loading your orders."}</p>`;return}
   renderDates();
   const demo=orders.filter((o)=>o.demo).length;
   const top=(stale?`<div class="note"><p>Couldn't reach the latest orders. What you see may be out of date.</p></div>`:"")
     +(demo?`<div class="note"><p><b>${demo} sample order${demo>1?"s":""}</b> are here so you can try everything. Clear them before real orders start.</p><button class="btn ghost" type="button" id="clearDemo">Clear samples</button></div>`:"");
-  main.innerHTML=top+(view==="orders"?renderOrders():view==="kitchen"?renderKitchen():renderRun());
+  main.innerHTML=top+(view==="orders"?renderOrders():view==="kitchen"?renderKitchen():renderRun())+'<button class="signout" type="button" id="signOut">Sign out on this phone</button>';
 }
 
-/* ---- Writes ---- */
+/* ---- Talking to the website ---- */
+const SETUP={"no-passcode":"The order book isn't switched on yet. Adam needs to set the passcode in Vercel.","no-storage":"The order book has no database yet. Adam needs to connect Upstash in Vercel."};
+async function call(method,path,body){
+  const r=await fetch(path,{method,headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin",cache:"no-store"});
+  let j={}; try{j=await r.json()}catch{}
+  if(r.status===401&&path!=="/api/session"){signedOut();throw {code:"signed-out"}}
+  if(!r.ok) throw {code:j.error||"http-"+r.status};
+  return j;
+}
+function upsertLocal(o){orders=[...orders.filter((x)=>x.id!==o.id),o]}
 async function save(o,prevForUndo,text){
   try{
-    const {id,...data}=o;
-    await db.collection("orders").doc(id).set(data);
+    await call("PUT","/api/orders/"+encodeURIComponent(o.id),o);
+    upsertLocal(o); render(); refresh();
     if(text) toast(text,prevForUndo);
     return true;
-  }catch(e){toast(e&&e.code==="quota_exceeded"?"The order book is full. Delete old orders, then try again.":"Couldn't save. Check your connection and try again.");return false}
+  }catch(e){if(e.code!=="signed-out")toast(e.code==="full"?"The order book is full. Delete old orders, then try again.":SETUP[e.code]||"Couldn't save. Check your connection and try again.");return false}
 }
+async function remove(id){
+  await call("DELETE","/api/orders/"+encodeURIComponent(id));
+  orders=orders.filter((x)=>x.id!==id); render(); refresh();
+}
+let busy=false;
+async function refresh(){
+  if(busy||!authed) return; busy=true;
+  try{
+    const j=await call("GET","/api/orders");
+    orders=Array.isArray(j.orders)?j.orders:[]; stale=false;
+    if(!loaded||sel==null||(sel!=="all"&&!datesList().includes(sel))) sel=pickDefaultDate();
+    loaded=true;
+  }catch(e){if(e.code==="signed-out"){busy=false;return} stale=true; loaded=true; if(SETUP[e.code]){main.innerHTML=`<p class="empty"><b>Almost ready</b>${esc(SETUP[e.code])}</p>`;busy=false;return}}
+  busy=false;
+  if(!$("dlg").open) render(); else renderDates();
+}
+function signedOut(){authed=false;$("app").hidden=true;$("gate").hidden=false;$("pass").value="";setTimeout(()=>$("pass").focus(),50)}
+function signedIn(){authed=true;$("gate").hidden=true;$("app").hidden=false;render();refresh()}
 function toast(text,prev){
   $("toastText").textContent=text; undo=prev||null; $("undoBtn").hidden=!prev; $("toast").hidden=false;
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>{$("toast").hidden=true;undo=null},6000);
@@ -487,7 +536,7 @@ $("form").addEventListener("submit",async(e)=>{
 $("delBtn").onclick=async()=>{
   const b=$("delBtn");
   if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Tap again to delete";return}
-  try{await db.collection("orders").doc(editing.id).delete();const prev={...editing};$("dlg").close();toast(`Deleted ${prev.name}'s order`,prev)}catch{toast("Couldn't delete. Try again.")}
+  try{const prev={...editing};await remove(editing.id);$("dlg").close();toast(`Deleted ${prev.name}'s order`,prev)}catch(e){if(e.code!=="signed-out")toast("Couldn't delete. Try again.")}
 };
 $("undoBtn").onclick=async()=>{if(!undo)return;const p=undo;undo=null;$("toast").hidden=true;await save(p,null,"Undone")};
 
@@ -497,9 +546,10 @@ $("dates").addEventListener("click",(e)=>{const c=e.target.closest(".chip");if(c
 main.addEventListener("input",(e)=>{if(e.target.id==="q"){q=e.target.value;const pos=e.target.selectionStart;render();const n=$("q");n.focus();n.setSelectionRange(pos,pos)}});
 main.addEventListener("click",async(e)=>{
   const f=e.target.closest("[data-f]"); if(f){filter=f.dataset.f;render();return}
+  if(e.target.id==="signOut"){try{await call("DELETE","/api/session")}catch{} signedOut(); return}
   if(e.target.id==="clearDemo"){
     const b=e.target; if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Tap again to clear";return}
-    b.disabled=true; for(const o of orders.filter((x)=>x.demo)){try{await db.collection("orders").doc(o.id).delete()}catch{}} toast("Samples cleared"); return;
+    b.disabled=true; for(const o of orders.filter((x)=>x.demo)){try{await remove(o.id)}catch{}} toast("Samples cleared"); return;
   }
   if(e.target.id==="copyRun"){
     const text=`Reezky Kuih Chang deliveries: ${sel&&sel!=="all"?dayLong(sel):"all days"}\n\n`+runSheet(runGroups());
@@ -517,20 +567,19 @@ main.addEventListener("click",async(e)=>{
 const fromHash=()=>{const h=location.hash.slice(1);view=["kitchen","run"].includes(h)?h:"orders"};
 fromHash(); window.addEventListener("hashchange",()=>{fromHash();render()});
 
-/* ---- Connect to the order book ---- */
+/* ---- Sign in, then keep the list fresh ---- */
+$("gateForm").addEventListener("submit",async(e)=>{
+  e.preventDefault(); const m=$("gateMsg"); m.textContent=""; $("gateBtn").disabled=true;
+  try{await call("POST","/api/session",{passcode:$("pass").value});signedIn()}
+  catch(err){m.textContent=err.code==="wrong"?"That passcode isn't right. Try again.":err.code==="too-many"?"Too many tries. Wait 10 minutes, then try again.":SETUP[err.code]||"Couldn't reach the website. Check your connection."}
+  $("gateBtn").disabled=false;
+});
 (async()=>{
-  try{db=await window.claude?.use?.("db")}catch{db=null}
-  if(!db){loaded=true;render();return}
-  render();
-  const timer=setTimeout(()=>{stale=true;render()},10000);
-  db.collection("orders").onSnapshot((snap)=>{
-    orders=snap.docs.map((d)=>({id:d.id,...d.data()}));
-    if(!snap.metadata.fromCache){clearTimeout(timer);stale=false}
-    if(!loaded||sel==null||(sel!=="all"&&!datesList().includes(sel))) sel=pickDefaultDate();
-    loaded=true;
-    render();
-  },(err)=>{clearTimeout(timer);loaded=true;stale=true;render()});
+  try{const j=await call("GET","/api/orders");orders=j.orders||[];sel=pickDefaultDate();loaded=true;signedIn()}
+  catch(e){if(SETUP[e.code]){$("gate").hidden=false;$("gateMsg").textContent=SETUP[e.code]}else if(e.code!=="signed-out"){$("gate").hidden=false;$("gateMsg").textContent="Couldn't reach the website. Check your connection."}}
 })();
+setInterval(()=>{if(document.visibilityState==="visible")refresh()},20000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
 }
 </script>
 </body>
