@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { shop } from "../lib/shop";
 import { calculate, type Cart } from "../lib/pricing";
-import { visibleDates, cutoffFor } from "../lib/dates";
+import { visibleDates, cutoffFor, upcomingWeekends } from "../lib/dates";
 
 // Test copy with every price filled, so tests don't depend on TODOs in shop.ts
 const s = structuredClone(shop);
@@ -74,6 +74,7 @@ describe("open-order dates", () => {
     { date: "2026-12-19" }, // default: 9pm, 2 days before
   ];
   d.defaultCutoff = { daysBefore: 2, time: "21:00" };
+  d.weekends = { on: false, weeksAhead: 4 };
 
   it("uses Kuching time for cut-offs", () => {
     expect(cutoffFor(d.openDates[0], d).toISOString()).toBe("2026-12-09T13:00:00.000Z");
@@ -85,5 +86,35 @@ describe("open-order dates", () => {
     expect(before.map((x) => [x.date, x.soldOut])).toEqual([["2026-12-11", false], ["2026-12-12", true], ["2026-12-19", false]]);
     const after = visibleDates(d, new Date("2026-12-09T13:01:00Z"));
     expect(after.map((x) => x.date)).toEqual(["2026-12-19"]);
+  });
+});
+
+describe("weekend pre-orders", () => {
+  const w = structuredClone(shop);
+  w.weekends = { on: true, weeksAhead: 2 };
+  w.openDates = [];
+  w.closedDates = [];
+  w.defaultCutoff = { daysBefore: 2, time: "21:00" };
+
+  it("lists every Saturday and Sunday ahead, in Kuching time", () => {
+    // Thu 10 Dec 2026, 10:30pm in Kuching (14:30 UTC)
+    expect(upcomingWeekends(new Date("2026-12-10T14:30:00Z"), 2)).toEqual(["2026-12-12", "2026-12-13", "2026-12-19", "2026-12-20"]);
+    // 11pm UTC Sat 12 Dec is already Sun 13 Dec in Kuching
+    expect(upcomingWeekends(new Date("2026-12-12T23:00:00Z"), 1)).toEqual(["2026-12-13", "2026-12-19"]);
+  });
+
+  it("hides weekends past their cut-off, so the next ones show", () => {
+    // Thu 10 Dec 10:30pm: Sat 12 closed at Thu 9pm; Sun 13 closes Fri 9pm
+    expect(visibleDates(w, new Date("2026-12-10T14:30:00Z")).map((x) => x.date)).toEqual(["2026-12-13", "2026-12-19", "2026-12-20"]);
+  });
+
+  it("skips closed dates, adds extra dates, and lets a listed date mark a weekend sold out", () => {
+    const c = structuredClone(w);
+    c.closedDates = ["2026-12-19"];
+    c.openDates = [{ date: "2026-12-17" }, { date: "2026-12-20", soldOut: true }];
+    const v = visibleDates(c, new Date("2026-12-10T10:00:00Z"));
+    expect(v.map((x) => [x.date, x.soldOut])).toEqual([
+      ["2026-12-12", false], ["2026-12-13", false], ["2026-12-17", false], ["2026-12-20", true],
+    ]);
   });
 });

@@ -10,6 +10,7 @@ import { ChangMark, HalalStamp, SectionTitle, StepBadge } from "./Brand";
 
 const isDev = process.env.NODE_ENV === "development";
 const wrap = "mx-auto max-w-5xl px-4";
+const TAG_DATES = 4; // dates listed on the homepage tag; the rest are on the order page
 
 function Placeholder({ children }: { children: React.ReactNode }) {
   return <div className="mt-4 rounded-2xl border-2 border-dashed border-chili/50 bg-white p-4 text-sm text-chili">{children}</div>;
@@ -22,21 +23,22 @@ function OpenOrderTag() {
   return (
     <div className="tag-card relative rounded-3xl bg-cream p-5 text-ink shadow-[0_6px_0_#1d4a21]" aria-live="polite">
       {dates === null ? (
-        <div className="animate-pulse space-y-2" style={{ minHeight: 34 + shop.openDates.length * 36 }}>
+        <div className="animate-pulse space-y-2" style={{ minHeight: 34 + TAG_DATES * 36 + 24 }}>
           <div className="h-4 w-40 rounded bg-leaf/10" />
-          {shop.openDates.map((d) => <div key={d.date} className="h-7 w-56 rounded bg-leaf/10" />)}
+          {Array.from({ length: TAG_DATES }, (_, i) => <div key={i} className="h-7 w-56 rounded bg-leaf/10" />)}
         </div>
       ) : next ? (
         <>
           <p className="text-sm font-extrabold tracking-wide text-leaf uppercase">{t.nextOpen}</p>
           <ul className="mt-1 space-y-0.5">
-            {dates.map((d) => (
+            {dates.slice(0, TAG_DATES).map((d) => (
               <li key={d.date} className={`font-display text-2xl font-extrabold ${d.soldOut ? "text-ink/50 line-through" : "text-chili"}`}>
                 {formatDayShort(d.date)}
                 {d.soldOut && <span className="ml-2 rounded bg-ink px-2 align-middle text-xs text-white no-underline">{t.soldOut}</span>}
               </li>
             ))}
           </ul>
+          {dates.length > TAG_DATES && <p className="text-sm font-bold text-leaf">{t.moreDates(dates.length - TAG_DATES)}</p>}
           <p className="mt-1 text-sm">{t.orderBy}: <b>{formatCutoff(next.cutoffAt)}</b></p>
         </>
       ) : (

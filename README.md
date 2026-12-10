@@ -11,8 +11,10 @@ On GitHub, open `lib/shop.ts`, click the pencil, change it, then **Commit change
 |---|---|
 | A price | `price: 7` in `chang`, `addons` or `duckRice` |
 | Something not ready yet | `price: null` shows "coming soon" and it can't be ordered |
-| Open-order dates | `openDates`: `{ date: "2026-12-18", cutoff: "2026-12-16 21:00" }` |
-| Mark a date sold out | Add `soldOut: true` to that date |
+| Weekend pre-orders | Automatic: every Sat and Sun for the next `weekends.weeksAhead` weeks (default 4) |
+| Not open one weekend day | Add it to `closedDates`: `["2026-12-26"]` |
+| Extra date (e.g. a weekday) | `openDates`: `{ date: "2027-02-05" }` (add `cutoff: "2027-02-03 21:00"` for its own cut-off) |
+| Mark a date sold out | `openDates`: `{ date: "2026-12-19", soldOut: true }` (weekend dates too) |
 | Cut-off rule | Leave out `cutoff` to use `defaultCutoff` (e.g. 9pm, 2 days before) |
 | Delivery areas and fees | `delivery.areas`. Delivery only (no self-pickup). Use `fee: null` for "confirmed on WhatsApp" (Miri/Bintulu). With that, no QR is shown and the customer pays later |
 | QR image | Put the file in `public/images/` and set `qrImage: "/images/duitnow-qr.png"` |

@@ -169,7 +169,7 @@ export function OrderForm() {
             <StepHeading>{t.s1}</StepHeading>
             {dates === null ? (
               <div className="mt-3 grid gap-3" aria-hidden="true">
-                {shop.openDates.map((d) => <div key={d.date} className="h-[86px] animate-pulse rounded-2xl bg-cream" />)}
+                {[0, 1, 2, 3].map((i) => <div key={i} className="h-[86px] animate-pulse rounded-2xl bg-cream" />)}
                 <div className="h-5" />
               </div>
             ) : dates.length === 0 ? (
@@ -178,7 +178,7 @@ export function OrderForm() {
                 <a className="font-bold text-leaf underline" href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noopener">@{shop.instagram}</a>
               </p>
             ) : (
-              <div className="mt-3 grid gap-3">
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {dates.map((d) => (
                   <button
                     key={d.date}
@@ -204,7 +204,7 @@ export function OrderForm() {
                     )}
                   </button>
                 ))}
-                <p className="text-sm">{t.deliveryFrom(shop.delivery.startTime)}</p>
+                <p className="text-sm sm:col-span-2">{t.deliveryFrom(shop.delivery.startTime)}</p>
               </div>
             )}
           </section>

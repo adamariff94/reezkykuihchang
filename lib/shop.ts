@@ -63,12 +63,22 @@ export const shop = {
   ] as MenuItem[],
 
   // ---------------- OPEN ORDER DATES ----------------
-  // Only dates listed here show. They hide by themselves after the cut-off.
+  // Every Saturday and Sunday for the next few weeks opens by itself, so customers can pre-order.
+  //   weeksAhead: how far ahead to show weekends.  on: false → only the dates listed below.
+  weekends: { on: true, weeksAhead: 4 },
+
+  // Weekend days you're NOT taking orders (holidays, a break). Format "YYYY-MM-DD".
+  closedDates: [] as string[],
+
+  // Extra dates (e.g. a weekday before Raya), or a weekend date with its own cut-off or sold out.
+  // They hide by themselves after the cut-off.
   //   cutoff: leave out to use defaultCutoff.
-  //   soldOut: true → shows "Habis / Sold out", can't be picked.
+  //   soldOut: true → shows "Sold out", can't be picked (works on weekend dates too).
   openDates: [
-    { date: "2026-12-11", cutoff: "2026-12-10 21:00", soldOut: false }, // TODO: confirm cut-off
-    { date: "2026-12-12", cutoff: "2026-12-10 21:00", soldOut: false }, // TODO: confirm cut-off
+    // Examples:
+    // { date: "2027-02-05" },                            // a Friday before CNY, default cut-off
+    // { date: "2026-12-19", soldOut: true },             // weekend fully booked
+    // { date: "2026-12-20", cutoff: "2026-12-17 21:00" }, // weekend with its own cut-off
   ] as OpenDate[],
 
   // Used when a date has no cutoff: 9pm, 2 days before.
