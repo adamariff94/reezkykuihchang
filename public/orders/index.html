@@ -426,7 +426,7 @@ function render(){
 }
 
 /* ---- Talking to the website ---- */
-const SETUP={"no-passcode":"The order book isn't switched on yet. Adam needs to set the passcode in Vercel.","no-storage":"The order book can't reach its storage right now. Try again in a minute."};
+const SETUP={"no-passcode":"The order book isn't ready yet. Please try again shortly.","no-storage":"The order book can't reach its storage right now. Try again in a minute."};
 async function call(method,path,body){
   const r=await fetch(path,{method,headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin",cache:"no-store"});
   let j={}; try{j=await r.json()}catch{}

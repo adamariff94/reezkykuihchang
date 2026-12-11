@@ -1,6 +1,6 @@
 /* Brand pieces used across the site: the chang mark, wordmark, section titles and halal stamp.
    The mark is a placeholder drawing of a leaf-wrapped chang tied with gold string.
-   TODO: swap ChangMark for their real logo once Adam sends it. */
+   TODO: swap ChangMark for their real logo once we have the file. */
 
 export function ChangMark({ className = "h-10 w-10" }: { className?: string }) {
   return (
