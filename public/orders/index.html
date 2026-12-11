@@ -367,7 +367,7 @@ function renderOrders(){
   const title=sel&&sel!=="all"?dayLong(sel):"All days";
   return `<div class="lead"><div><h2>${esc(title)}</h2>${needs(day)}</div></div>`+figures(day)+`<div class="tools">${pills.map(([k,l,n])=>`<button class="pill" type="button" data-f="${k}" aria-pressed="${filter===k}">${esc(l)} ${n}</button>`).join("")}
     <label class="sr" for="q">Search orders</label><input class="search" id="q" type="search" placeholder="Search name, phone or ref" value="${esc(q)}"></div>`
-    +(list.length?`<div class="slips">${list.map(slip).join("")}</div>`:`<p class="empty"><b>${day.length?"No orders match":"No orders for this day yet"}</b>${day.length?"Try another filter.":"Tap + New order and paste one from WhatsApp."}</p>`);
+    +(list.length?`<div class="slips">${list.map(slip).join("")}</div>`:`<p class="empty"><b>${day.length?"No orders match":"No orders for this day yet"}</b>${day.length?"Try another filter.":"Tap + New order and paste one from WhatsApp."}</p>${orders.length?"":'<p style="text-align:center"><button class="btn gold" type="button" id="addDemo">Add sample orders to try it</button></p>'}`);
 }
 
 function renderKitchen(){
@@ -547,6 +547,26 @@ main.addEventListener("input",(e)=>{if(e.target.id==="q"){q=e.target.value;const
 main.addEventListener("click",async(e)=>{
   const f=e.target.closest("[data-f]"); if(f){filter=f.dataset.f;render();return}
   if(e.target.id==="signOut"){try{await call("DELETE","/api/session")}catch{} signedOut(); return}
+  if(e.target.id==="addDemo"){
+    e.target.disabled=true;
+    const now=new Date(), iso=(d)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const sat=new Date(now); sat.setDate(now.getDate()+((6-now.getDay()+7)%7||7)); const sun=new Date(sat); sun.setDate(sat.getDate()+1);
+    const [d1,d2]=[iso(sat),iso(sun)], ts=now.toISOString(), [a1,a2]=[AREAS[0][0],AREAS[1][0]];
+    const S=[
+      ["SMP1",d1,"Aina",[["Chang Daging",4,2800,"chang"],["Chang Ayam",2,1200,"chang"],["Ground peanuts",4,200,"addon"]],a1,500,"new","Extra sambal if you have"],
+      ["SMP2",d1,"Hafiz",[["Chang Daging",10,7000,"chang"]],a2,800,"paid",""],
+      ["SMP3",d1,"Mei Ling",[["Chang Ayam",6,3600,"chang"]],a1,500,"packed",""],
+      ["SMP4",d1,"Rahman",[["Chang Daging",5,3500,"chang"],["Chang Ayam",5,3000,"chang"]],"Send-out to Miri",null,"new",""],
+      ["SMP5",d2,"Siti",[["Chang Daging",2,1400,"chang"]],a2,800,"paid","Deliver after 2pm"],
+    ];
+    for(const [k,date,name,items,area,fee,status,notes] of S){
+      const ref=`RKC-${date.slice(8,10)}${date.slice(5,7)}-${k}`;
+      const o={id:ref,ref,date,name,items:items.map(([n,q,sen,kind])=>({name:n,qty:q,sen,kind})),area,deliverySen:fee,status,notes,
+        phone:"012-585 0767",address:`Sample address, ${area.includes("Miri")?"Miri":"Kuching"}`,createdAt:ts,updatedAt:ts,history:[{s:status,at:ts}],demo:true,...(fee==null?{payAfterFee:true}:{})};
+      try{await call("PUT","/api/orders/"+ref,o);upsertLocal(o)}catch(err){toast(SETUP[err.code]||"Couldn't add samples. Try again.");break}
+    }
+    sel=d1; render(); refresh(); return;
+  }
   if(e.target.id==="clearDemo"){
     const b=e.target; if(!b.dataset.sure){b.dataset.sure="1";b.textContent="Tap again to clear";return}
     b.disabled=true; for(const o of orders.filter((x)=>x.demo)){try{await remove(o.id)}catch{}} toast("Samples cleared"); return;
