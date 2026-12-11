@@ -1,12 +1,11 @@
 import type { NextRequest } from "next/server";
-import { COOKIE, checkPasscode, passcodeSet, sessionToken, store } from "@/lib/orderBook";
+import { COOKIE, checkPasscode, passcodeSet, sessionToken, tooMany } from "@/lib/orderBook";
 
 // Sign in to the order book with the shared passcode
 export async function POST(request: NextRequest) {
   if (!passcodeSet()) return Response.json({ error: "no-passcode" }, { status: 503 });
-  const s = store();
   const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  if (s && (await s.hit(`login:${ip}`, 600)) > 10) return Response.json({ error: "too-many" }, { status: 429 });
+  if (tooMany(`login:${ip}`, 10, 600)) return Response.json({ error: "too-many" }, { status: 429 });
 
   const body = await request.json().catch(() => ({}));
   if (!checkPasscode(String(body?.passcode ?? ""))) return Response.json({ error: "wrong" }, { status: 401 });

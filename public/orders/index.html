@@ -426,7 +426,7 @@ function render(){
 }
 
 /* ---- Talking to the website ---- */
-const SETUP={"no-passcode":"The order book isn't switched on yet. Adam needs to set the passcode in Vercel.","no-storage":"The order book has no database yet. Adam needs to connect Upstash in Vercel."};
+const SETUP={"no-passcode":"The order book isn't switched on yet. Adam needs to set the passcode in Vercel.","no-storage":"The order book can't reach its storage right now. Try again in a minute."};
 async function call(method,path,body){
   const r=await fetch(path,{method,headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin",cache:"no-store"});
   let j={}; try{j=await r.json()}catch{}
@@ -596,9 +596,9 @@ $("gateForm").addEventListener("submit",async(e)=>{
 });
 (async()=>{
   try{const j=await call("GET","/api/orders");orders=j.orders||[];sel=pickDefaultDate();loaded=true;signedIn()}
-  catch(e){if(SETUP[e.code]){$("gate").hidden=false;$("gateMsg").textContent=SETUP[e.code]}else if(e.code!=="signed-out"){$("gate").hidden=false;$("gateMsg").textContent="Couldn't reach the website. Check your connection."}}
+  catch(e){if(e.code==="no-storage"){signedIn()}else if(e.code==="no-passcode"){$("gate").hidden=false;$("gateMsg").textContent=SETUP[e.code]}else if(e.code!=="signed-out"){$("gate").hidden=false;$("gateMsg").textContent="Couldn't reach the website. Check your connection."}}
 })();
-setInterval(()=>{if(document.visibilityState==="visible")refresh()},20000);
+setInterval(()=>{if(document.visibilityState==="visible")refresh()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
 }
 </script>

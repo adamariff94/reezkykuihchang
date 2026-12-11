@@ -1,16 +1,15 @@
 /* =====================================================================
    ORDER BOOK: server side (storage, passcode, checks)
    ---------------------------------------------------------------------
-   Orders are kept in Upstash Redis (added from the Vercel Marketplace,
-   which sets KV_REST_API_URL and KV_REST_API_TOKEN by itself).
+   Orders are kept in Vercel Blob (private store connected to the project,
+   which sets BLOB_READ_WRITE_TOKEN by itself). Website orders land here automatically.
    The owners sign in with one shared passcode: ORDER_BOOK_PASSCODE.
    Change the passcode in Vercel and every signed-in phone is signed out.
    ===================================================================== */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { Redis } from "@upstash/redis";
+import { del, get, list, put } from "@vercel/blob";
 
 export const COOKIE = "rkc_orders";
-const KEY = "orders";
 const MAX_ORDERS = 5000;
 
 const STATUSES = ["new", "paid", "packed", "out", "delivered", "cancelled"] as const;
@@ -61,43 +60,71 @@ export function isSignedIn(cookieValue: string | undefined) {
 }
 
 /* ---------------- storage ---------------- */
+// One private JSON file per order in Vercel Blob: orders/<id>.json
 
 type Store = {
   all(): Promise<Order[]>;
+  exists(id: string): Promise<boolean>;
   put(o: Order): Promise<"ok" | "full">;
   remove(id: string): Promise<void>;
-  hit(key: string, windowSec: number): Promise<number>;
+  seeded(): Promise<boolean>;
+  markSeeded(): Promise<void>;
 };
 
-function redisStore(r: Redis): Store {
+const pathFor = (id: string) => `orders/${id}.json`;
+const SEEDED = "meta/samples-added.json";
+
+function blobStore(): Store {
+  const opts = { access: "private" as const, addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" };
+  const listAll = async () => {
+    const out: { pathname: string }[] = [];
+    let cursor: string | undefined;
+    do {
+      const r = await list({ prefix: "orders/", limit: 1000, cursor });
+      out.push(...r.blobs);
+      cursor = r.hasMore ? r.cursor : undefined;
+    } while (cursor);
+    return out;
+  };
+  const read = async (pathname: string) => {
+    const r = await get(pathname, { access: "private", useCache: false });
+    if (!r || r.statusCode !== 200) return null;
+    return JSON.parse(await new Response(r.stream).text()) as Order;
+  };
   return {
     async all() {
-      const h = (await r.hgetall<Record<string, Order | string>>(KEY)) ?? {};
-      return Object.values(h).map((v) => (typeof v === "string" ? (JSON.parse(v) as Order) : v));
+      const blobs = await listAll();
+      const orders = await Promise.all(blobs.map((b) => read(b.pathname).catch(() => null)));
+      return orders.filter((o): o is Order => !!o);
+    },
+    async exists(id) {
+      return !!(await get(pathFor(id), { access: "private", useCache: false }).catch(() => null));
     },
     async put(o) {
-      const exists = await r.hexists(KEY, o.id);
-      if (!exists && (await r.hlen(KEY)) >= MAX_ORDERS) return "full";
-      await r.hset(KEY, { [o.id]: JSON.stringify(o) });
+      await put(pathFor(o.id), JSON.stringify(o), opts);
       return "ok";
     },
     async remove(id) {
-      await r.hdel(KEY, id);
+      await del(pathFor(id));
     },
-    async hit(key, windowSec) {
-      const n = await r.incr(key);
-      if (n === 1) await r.expire(key, windowSec);
-      return n;
+    async seeded() {
+      return !!(await get(SEEDED, { access: "private", useCache: false }).catch(() => null));
+    },
+    async markSeeded() {
+      await put(SEEDED, "{}", opts);
     },
   };
 }
 
-// Only for running on a laptop without Redis. Never used on the live site.
+// Only for running on a laptop without Blob. Never used on the live site.
 const mem = new Map<string, Order>();
-const hits = new Map<string, { n: number; until: number }>();
+let memSeeded = false;
 const memoryStore: Store = {
   async all() {
     return [...mem.values()];
+  },
+  async exists(id) {
+    return mem.has(id);
   },
   async put(o) {
     if (!mem.has(o.id) && mem.size >= MAX_ORDERS) return "full";
@@ -107,19 +134,59 @@ const memoryStore: Store = {
   async remove(id) {
     mem.delete(id);
   },
-  async hit(key, windowSec) {
-    const now = Date.now(), h = hits.get(key);
-    const next = h && h.until > now ? { n: h.n + 1, until: h.until } : { n: 1, until: now + windowSec * 1000 };
-    hits.set(key, next);
-    return next.n;
+  async seeded() {
+    return memSeeded;
+  },
+  async markSeeded() {
+    memSeeded = true;
   },
 };
 
 export function store(): Store | null {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (url && token) return redisStore(new Redis({ url, token }));
+  if (process.env.BLOB_READ_WRITE_TOKEN) return blobStore();
   return process.env.NODE_ENV === "production" ? null : memoryStore;
+}
+
+/** Simple per-server-instance limiter (sign-in tries, website orders) */
+const hits = new Map<string, { n: number; until: number }>();
+export function tooMany(key: string, max: number, windowSec: number) {
+  const now = Date.now(), h = hits.get(key);
+  const next = h && h.until > now ? { n: h.n + 1, until: h.until } : { n: 1, until: now + windowSec * 1000 };
+  hits.set(key, next);
+  return next.n > max;
+}
+
+/* ---------------- sample orders ---------------- */
+// Shown the first time the book opens, so the family can see how it works. "Clear samples" removes them for good.
+
+export function sampleOrders(now: Date): Order[] {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).format(now);
+  const [y, m, d] = today.split("-").map(Number);
+  const base = new Date(Date.UTC(y, m - 1, d));
+  const sat = new Date(base);
+  sat.setUTCDate(base.getUTCDate() + ((6 - base.getUTCDay() + 7) % 7 || 7));
+  const sun = new Date(sat);
+  sun.setUTCDate(sat.getUTCDate() + 1);
+  const [d1, d2] = [sat, sun].map((x) => x.toISOString().slice(0, 10));
+  const ts = now.toISOString();
+  const A = "Kuching: Area A (TODO)", B = "Kuching: Area B (TODO)";
+  const rows: [string, string, string, [string, number, number, Item["kind"]][], string, number | null, Order["status"], string][] = [
+    ["SMP1", d1, "Aina", [["Chang Daging", 4, 2800, "chang"], ["Chang Ayam", 2, 1200, "chang"], ["Ground peanuts", 4, 200, "addon"]], A, 500, "new", "Extra sambal if you have"],
+    ["SMP2", d1, "Hafiz", [["Chang Daging", 10, 7000, "chang"]], B, 800, "paid", ""],
+    ["SMP3", d1, "Mei Ling", [["Chang Ayam", 6, 3600, "chang"]], A, 500, "packed", ""],
+    ["SMP4", d1, "Rahman", [["Chang Daging", 5, 3500, "chang"], ["Chang Ayam", 5, 3000, "chang"]], "Send-out to Miri", null, "new", ""],
+    ["SMP5", d2, "Siti", [["Chang Daging", 2, 1400, "chang"]], B, 800, "paid", "Deliver after 2pm"],
+  ];
+  return rows.map(([k, date, name, items, area, fee, status, notes]) => {
+    const ref = `RKC-${date.slice(8, 10)}${date.slice(5, 7)}-${k}`;
+    return {
+      id: ref, ref, date, name, area, deliverySen: fee, status, notes,
+      items: items.map(([n, qty, sen, kind]) => ({ name: n, qty, sen, kind })),
+      phone: "012-585 0767", address: `Sample address, ${area.includes("Miri") ? "Miri" : "Kuching"}`,
+      createdAt: ts, updatedAt: ts, history: [{ s: status, at: ts }], demo: true,
+      ...(fee === null ? { payAfterFee: true } : {}),
+    };
+  });
 }
 
 /* ---------------- checking what phones send ---------------- */

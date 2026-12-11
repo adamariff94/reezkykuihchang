@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { shop } from "../lib/shop";
 import { calculate, type Cart } from "../lib/pricing";
-import { buildMessage, makeOrderRef, whatsappLink } from "../lib/whatsapp";
+import { bookEntry, buildMessage, makeOrderRef, whatsappLink } from "../lib/whatsapp";
 
 const s = structuredClone(shop);
 s.delivery.areas = [
@@ -50,6 +50,18 @@ describe("WhatsApp message", () => {
   it("makes refs as RKC-DDMM-XXXX with easy-to-read characters", () => {
     expect(makeOrderRef("2026-12-11", () => 0)).toBe("RKC-1112-2222");
     for (let i = 0; i < 50; i++) expect(makeOrderRef("2026-12-12")).toMatch(/^RKC-1212-[2-9A-HJ-NP-Z]{4}$/);
+  });
+
+  it("turns the order into an order-book entry", () => {
+    const e = bookEntry({ shop: s, date: "2026-12-12", cart: delivery, price: calculate(delivery, s), customer, orderRef: "RKC-1212-7KQ4" });
+    expect(e).toMatchObject({ ref: "RKC-1212-7KQ4", date: "2026-12-12", area: "Kuching Near", deliverySen: 500, name: "Ana", phone: "012-345 6789" });
+    expect(e.items).toEqual([
+      { name: "Chang Daging", qty: 3, sen: 2100, kind: "chang" },
+      { name: "Chang Ayam", qty: 2, sen: 1200, kind: "chang" },
+      { name: "Ground peanuts", qty: 2, sen: 100, kind: "addon" },
+    ]);
+    const miri = { ...delivery, areaId: "miri" };
+    expect(bookEntry({ shop: s, date: "2026-12-12", cart: miri, price: calculate(miri, s), customer, orderRef: "RKC-1212-7KQ4" }).deliverySen).toBeNull();
   });
 
   it("builds a wa.me link with the text encoded", () => {

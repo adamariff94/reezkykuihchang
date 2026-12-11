@@ -53,3 +53,19 @@ export function makeOrderRef(date: string, rand: () => number = Math.random): st
 
 export const whatsappLink = (number: string, message: string) =>
   `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+
+/** The same order, as the owners' order book stores it. Sent when the customer taps "Send on WhatsApp". */
+export function bookEntry(args: { shop: Shop; date: string; cart: Cart; price: PriceResult; customer: Customer; orderRef: string }) {
+  const { shop, date, cart, price, customer, orderRef } = args;
+  return {
+    ref: orderRef,
+    date,
+    items: price.lines.map((l) => ({ name: l.name, qty: l.qty, sen: l.totalSen, kind: l.kind === "duck" ? "other" : l.kind })),
+    area: shop.delivery.areas.find((a) => a.id === cart.areaId)?.name ?? "",
+    deliverySen: price.deliverySen,
+    name: customer.name.trim(),
+    phone: customer.phone.trim(),
+    address: customer.address.trim(),
+    notes: customer.notes.trim(),
+  };
+}

@@ -8,7 +8,7 @@ import { shop } from "@/lib/shop";
 import { calculate, type Cart } from "@/lib/pricing";
 import { formatDay, formatCutoff } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
-import { buildMessage, makeOrderRef, whatsappLink } from "@/lib/whatsapp";
+import { bookEntry, buildMessage, makeOrderRef, whatsappLink } from "@/lib/whatsapp";
 import { SectionTitle } from "./Brand";
 
 /* Guided checkout: 1 Date → 2 Order → 3 Delivery → 4 Review & pay.
@@ -132,6 +132,21 @@ export function OrderForm() {
   // Ref follows the chosen date: RKC-DDMM-XXXX
   const orderRef = refCode && date ? `RKC-${date.slice(8, 10)}${date.slice(5, 7)}-${refCode}` : undefined;
   const message = ready ? buildMessage({ shop, date, cart, price, customer, orderRef }) : "";
+
+  // Tapping "Send on WhatsApp" also notes the order in the owners' order book (as "Check payment").
+  // Runs in the background, so WhatsApp opens straight away. Tapping twice doesn't add it twice.
+  const send = () => {
+    setSent(true);
+    if (!orderRef) return;
+    try {
+      fetch("/api/orders/new", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bookEntry({ shop, date, cart, price, customer, orderRef })),
+      }).catch(() => {});
+    } catch {}
+  };
   const blockers = shown < 4 ? need[shown as 1 | 2 | 3] : [];
 
   const copyAmount = async () => {
@@ -346,7 +361,7 @@ export function OrderForm() {
                   href={whatsappLink(shop.whatsapp, message)}
                   target="_blank"
                   rel="noopener"
-                  onClick={() => setSent(true)}
+                  onClick={send}
                   className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#1fa855] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#127a3c]"
                 >
                   {t.send}
@@ -369,7 +384,7 @@ export function OrderForm() {
                     href={whatsappLink(shop.whatsapp, message)}
                     target="_blank"
                     rel="noopener"
-                    onClick={() => setSent(true)}
+                    onClick={send}
                     className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#1fa855] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#127a3c]"
                   >
                     {t.send}
@@ -412,7 +427,7 @@ export function OrderForm() {
               href={whatsappLink(shop.whatsapp, message)}
               target="_blank"
               rel="noopener"
-              onClick={() => setSent(true)}
+              onClick={send}
               className="flex h-12 shrink-0 items-center rounded-full bg-[#1fa855] px-5 font-extrabold text-white shadow-[0_3px_0_#127a3c]"
             >
               {t.sendShort}

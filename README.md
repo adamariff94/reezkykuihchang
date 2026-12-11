@@ -77,7 +77,7 @@ A private order tracker at **yoursite.com/orders**, protected by one shared pass
 Code: `public/orders/index.html` (the page) and `app/api/` + `lib/orderBook.ts` (saving orders).
 
 **One-time setup on Vercel** (after the first deploy):
-1. Project → **Storage** → **Create Database** → **Upstash for Redis** (free plan) → connect it to this project. This adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` by itself.
+1. Project → **Storage** → **Create** → **Blob** (private) → connect it to this project. This adds `BLOB_READ_WRITE_TOKEN` by itself. (Already done.)
 2. Project → **Settings → Environment Variables** → add `ORDER_BOOK_PASSCODE` (at least 6 characters). Give it to the family by phone, not in writing.
 3. **Deployments** → latest → **Redeploy**, so the new settings are used.
 
@@ -89,4 +89,5 @@ Changing `ORDER_BOOK_PASSCODE` (then redeploying) signs every phone out.
 - **Kitchen** tab: how many of each chang to wrap per day, plus special requests.
 - **Delivery run** tab: stops by area, map links, an "I'm here" message, and **Copy run sheet** for the driver.
 - Website orders carry a ref like `RKC-1112-7KQ4` (delivery day + month + 4 characters).
+- Website orders land in the book by themselves (status Check payment) when the customer taps Send on WhatsApp. Storage is Vercel Blob (private store connected to the project; sets BLOB_READ_WRITE_TOKEN). 5 sample orders show the first time; Clear samples removes them for good.
 - Prices and areas in the order book are copied from `lib/shop.ts` (top of the script in `public/orders/index.html`). Change both.
