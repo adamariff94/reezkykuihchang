@@ -112,6 +112,14 @@ export const shop = {
     { src: "/images/gift-03.jpg", caption: "Traditional recipe, authentic taste" },
   ],
 
+  // "Gatherings & events" photos (shown in full, never cropped, because some have text on them)
+  events: [
+    { src: "/images/event-favourite.jpg", w: 1100, h: 1143, alt: "Beef and chicken bak chang, which one is your favourite?" },
+    { src: "/images/event-kiosk.jpg", w: 1200, h: 800, alt: "Reezky Kuih Chang kiosk with hanging chang, for events" },
+    { src: "/images/event-poster.jpg", w: 900, h: 1350, alt: "Reezky Kuih Chang poster: especially for events and gatherings" },
+    { src: "/images/event-process.jpg", w: 1200, h: 800, alt: "Our traditional process: prepare, wrap and fill, fold and tie, cook slowly" },
+  ],
+
   // ---------------- HOMEPAGE TEXT ----------------
   // The family story. One blank line between paragraphs. Leave "" to hide the section.
   story: `It all began 10 years ago, with a simple passion to keep alive our family's traditional Kuih Chang recipe, handed down through generations.

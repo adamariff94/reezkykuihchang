@@ -217,6 +217,27 @@ export function HomeContent() {
         </div>
       </section>
 
+      {/* GATHERINGS & EVENTS: logo, 4 photos shown in full, custom-order line + WhatsApp */}
+      <section id="events" className={`${wrap} my-14 scroll-mt-24`}>
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <SectionTitle>{t.eventsTitle}</SectionTitle>
+          <Image src={shop.logoMain} alt="" width={600} height={400} sizes="176px" className="h-auto w-36 sm:w-44" />
+        </div>
+        <div className="mt-5 columns-2 gap-3 md:columns-4 [&>*]:mb-3">
+          {shop.events.map((e) => (
+            <div key={e.src} className="break-inside-avoid overflow-hidden rounded-2xl border-4 border-white bg-white shadow-[0_4px_0_#e7d2a8]">
+              <Image src={e.src} alt={e.alt} width={e.w} height={e.h} sizes="(min-width:768px) 250px, 50vw" className="h-auto w-full" />
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-col items-center gap-4 rounded-3xl border-2 border-gold bg-white p-5 text-center sm:flex-row sm:justify-between sm:text-left">
+          <p className="font-display text-xl leading-snug font-extrabold text-maroon-dark">{t.eventsText}</p>
+          <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener" className="flex h-14 shrink-0 items-center justify-center rounded-full bg-[#117a41] px-6 font-extrabold text-white shadow-[0_4px_0_#0b5a2f]">
+            {t.enquiryCta}
+          </a>
+        </div>
+      </section>
+
       {/* REVIEWS: real ones only; hidden on the live site while empty */}
       {(shop.reviews.length > 0 || isDev) && (
         <section className={`${wrap} my-14`}>

@@ -15,7 +15,7 @@ export function Footer() {
             Instagram @{shop.instagram}
           </a>
           <a className="flex h-11 items-center rounded-full border-2 border-maroon/40 text-maroon px-4 font-bold" href={shop.facebook} target="_blank" rel="noopener">
-            Facebook
+            Facebook: {shop.facebookName}
           </a>
           <a className="flex h-11 items-center rounded-full border-2 border-maroon/40 text-maroon px-4 font-bold" href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener">
             WhatsApp {shop.whatsappDisplay}

@@ -1,6 +1,6 @@
 /* All fixed website wording. Edit freely. */
 export const t = {
-  navOrder: "Order", nav: [["Our story", "/#story"], ["Menu", "/#menu"], ["Delivery", "/#delivery"], ["Gifts", "/#gifts"]] as [string, string][],
+  navOrder: "Order", nav: [["Our story", "/#story"], ["Menu", "/#menu"], ["Delivery", "/#delivery"], ["Gifts", "/#gifts"], ["Events", "/#events"]] as [string, string][],
   heroTitle: "Halal Kuih Chang, made in Kuching",
   heroSub: "Traditional recipe, authentic taste. Homemade beef & chicken chang for family, festivals and gatherings.",
   nextOpen: "Open for pre-order", noOpen: "No open order right now. Follow our Instagram for the next dates.",
@@ -14,6 +14,8 @@ export const t = {
   galleryText: "Birthdays, gatherings, corporate gifts and the festive season, beautifully presented in premium boxes and traditional baskets.",
   enquiryTitle: "For enquiries, WhatsApp us for more details",
   enquiryCta: "WhatsApp us",
+  eventsTitle: "Gatherings & Events",
+  eventsText: "For more information on custom-made gifts and orders, WhatsApp us.",
   followUs: "More on", qrTitle: "Pay with DuitNow QR",
   storyTitle: "Our story", reviewsTitle: "What customers say",
   deliveryTitle: "Delivery areas & fees",
