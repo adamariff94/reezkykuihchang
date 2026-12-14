@@ -1,8 +1,8 @@
 /* All fixed website wording. Edit freely. */
 export const t = {
   navOrder: "Order", nav: [["Our story", "/#story"], ["Menu", "/#menu"], ["Delivery", "/#delivery"], ["Gifts", "/#gifts"]] as [string, string][],
-  heroTitle: "Halal Bakchang, made in Kuching",
-  heroSub: "Homemade beef & chicken chang from Kuching. Perfect for family, parties and gatherings.",
+  heroTitle: "Halal Kuih Chang, made in Kuching",
+  heroSub: "Traditional recipe, authentic taste. Homemade beef & chicken chang for family, festivals and gatherings.",
   nextOpen: "Open for pre-order", noOpen: "No open order right now. Follow our Instagram for the next dates.",
   orderNow: "Order now", orderBy: "Next orders close", cutoffRule: "Orders close 5pm, one day before.",
   moreDates: (n: number) => `+ ${n} more dates on the order page`,

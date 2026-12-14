@@ -71,7 +71,7 @@ export function HomeContent() {
             </div>
           </div>
           <div className="-order-1 md:order-1">
-            <Image src={shop.logoMain} alt="Reezky Kuih Chang logo" width={600} height={400} priority className="h-auto w-44 sm:w-64 md:w-72" />
+            <Image src={shop.logoMain} alt="Reezky Kuih Chang logo" width={600} height={400} loading="eager" sizes="(min-width:768px) 288px, (min-width:640px) 256px, 176px" className="h-auto w-44 sm:w-64 md:w-72" />
             <HalalStamp label={shop.halalLabel} className="mt-4" />
             <h1 className="mt-4 font-display text-[2.4rem] leading-[1.05] font-extrabold text-balance text-maroon-dark sm:text-5xl lg:text-6xl">{t.heroTitle}</h1>
             <p className="mt-3 max-w-xl text-lg text-ink/85">{t.heroSub}</p>
@@ -130,7 +130,7 @@ export function HomeContent() {
           })}
         </div>
         <div className="mt-5 flex flex-col items-center gap-4 rounded-3xl border-2 border-gold bg-white p-4 sm:flex-row sm:items-center">
-          <Image src={shop.logoMain} alt="" width={600} height={400} className="h-auto w-40 shrink-0" />
+          <Image src={shop.logoMain} alt="" width={600} height={400} sizes="160px" className="h-auto w-40 shrink-0" />
           <div className="text-center sm:text-left">
             <p className="font-display text-lg font-extrabold text-maroon-dark">{t.addonsTitle}</p>
             <ul>
@@ -197,7 +197,7 @@ export function HomeContent() {
         <div className="mx-auto mt-10 grid max-w-5xl items-center gap-6 rounded-3xl border-2 border-gold bg-white p-5 md:grid-cols-[1.3fr_1fr] md:p-8">
           <div>
             <p className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{t.enquiryTitle}</p>
-            <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener" className="mt-4 flex h-14 items-center justify-center rounded-full bg-[#1fa855] px-6 font-extrabold text-white shadow-[0_4px_0_#127a3c] md:inline-flex">
+            <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener" className="mt-4 flex h-14 items-center justify-center rounded-full bg-[#117a41] px-6 font-extrabold text-white shadow-[0_4px_0_#0b5a2f] md:inline-flex">
               {t.enquiryCta} {shop.whatsappDisplay}
             </a>
             <div className="mt-5 flex flex-wrap gap-3">
@@ -212,7 +212,7 @@ export function HomeContent() {
           <div className="text-center">
             <p className="text-xs font-extrabold tracking-wide text-maroon uppercase">{t.qrTitle}</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- plain img so long-press "save image" works on phones */}
-            <img src={shop.qrImage} alt="DuitNow QR for Reezky Kuih Chang" width={588} height={894} loading="lazy" className="mx-auto mt-2 h-auto w-full max-w-[220px] rounded-2xl border-4 border-[#ED2C67] bg-white" />
+            <img src={shop.qrImage} alt="DuitNow QR for Reezky Kuih Chang" width={572} height={669} loading="lazy" className="mx-auto mt-2 h-auto w-full max-w-[240px] rounded-2xl border-4 border-[#ED2C67] bg-white" />
           </div>
         </div>
       </section>

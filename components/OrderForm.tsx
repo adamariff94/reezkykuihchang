@@ -264,10 +264,15 @@ export function OrderForm() {
             <div className="mt-2">
               {shop.duckRice.map((d) => (
                 <div key={d.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border-2 border-gold/60 bg-champagne min-[400px]:h-14 min-[400px]:w-14">
+                    <Image src={d.image} alt="" fill className="object-contain p-1" sizes="64px" />
+                  </span>
                   <div>
-                    <p className="font-display text-xl font-extrabold">{d.name}</p>
+                    <p className="font-display text-lg leading-tight font-extrabold">{d.name}</p>
                     <p className="text-sm">{d.desc}</p>
                     <p className="font-bold text-chili">{d.price === null ? <span className="text-ink/75">{t.comingSoon}</span> : formatRM(toSen(d.price))}</p>
+                  </div>
                   </div>
                   {d.price !== null && <Stepper label={d.name} value={cart.duckRice[d.id] ?? 0} onChange={(n) => set("duckRice", d.id, n)} />}
                 </div>
@@ -317,7 +322,7 @@ export function OrderForm() {
         {shown === 4 && (
           <>
             {sent && (
-              <div className="rounded-3xl border-2 border-[#1fa855] bg-[#1fa855]/10 p-5" role="status">
+              <div className="rounded-3xl border-2 border-[#1fa855] bg-[#117a41]/10 p-5" role="status">
                 <p className="font-display text-xl font-extrabold text-maroon-dark">{t.sentTitle}</p>
                 <p className="mt-1">{t.sentText}</p>
                 <p className="mt-2 text-sm text-ink/75">{t.sentAgain}</p>
@@ -362,7 +367,7 @@ export function OrderForm() {
                   target="_blank"
                   rel="noopener"
                   onClick={send}
-                  className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#1fa855] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#127a3c]"
+                  className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#117a41] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]"
                 >
                   {t.send}
                 </a>
@@ -385,7 +390,7 @@ export function OrderForm() {
                     target="_blank"
                     rel="noopener"
                     onClick={send}
-                    className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#1fa855] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#127a3c]"
+                    className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#117a41] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]"
                   >
                     {t.send}
                   </a>
@@ -428,7 +433,7 @@ export function OrderForm() {
               target="_blank"
               rel="noopener"
               onClick={send}
-              className="flex h-12 shrink-0 items-center rounded-full bg-[#1fa855] px-5 font-extrabold text-white shadow-[0_3px_0_#127a3c]"
+              className="flex h-12 shrink-0 items-center rounded-full bg-[#117a41] px-5 font-extrabold text-white shadow-[0_3px_0_#0b5a2f]"
             >
               {t.sendShort}
             </a>
