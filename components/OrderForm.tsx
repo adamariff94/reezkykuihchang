@@ -16,11 +16,11 @@ import { SectionTitle } from "./Brand";
    The phone's back button goes to the previous step. Nothing is saved anywhere. */
 
 type Step = 1 | 2 | 3 | 4;
-const card = "rounded-3xl border-2 border-leaf/15 bg-white p-4 min-[400px]:p-5";
-const input = "mt-1 w-full rounded-2xl border-2 border-leaf/30 bg-cream px-4 py-3 text-lg focus:border-leaf focus:outline-none";
+const card = "rounded-3xl border-2 border-maroon/15 bg-white p-4 min-[400px]:p-5";
+const input = "mt-1 w-full rounded-2xl border-2 border-maroon/30 bg-cream px-4 py-3 text-lg focus:border-maroon focus:outline-none";
 
 function StepHeading({ children }: { children: React.ReactNode }) {
-  return <h2 className="font-display text-2xl font-extrabold text-leaf-dark">{children}</h2>;
+  return <h2 className="font-display text-2xl font-extrabold text-maroon-dark">{children}</h2>;
 }
 
 function Progress({ step, reachable, go }: { step: Step; reachable: number; go: (s: Step) => void }) {
@@ -33,19 +33,19 @@ function Progress({ step, reachable, go }: { step: Step; reachable: number; go: 
         const canGo = n <= reachable && !current;
         return (
           <li key={name} className="relative flex flex-col items-center">
-            {i > 0 && <span className={`absolute top-5 right-1/2 h-0.5 w-full ${n <= step ? "bg-gold" : "bg-cream/30"}`} aria-hidden="true" />}
+            {i > 0 && <span className={`absolute top-5 right-1/2 h-0.5 w-full ${n <= step ? "bg-gold" : "bg-maroon/15"}`} aria-hidden="true" />}
             <button
               type="button"
               disabled={!canGo}
               onClick={() => go(n)}
               aria-current={current ? "step" : undefined}
               className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 font-display text-lg font-extrabold transition ${
-                current ? "scale-110 border-gold bg-gold text-leaf-dark" : done ? "border-gold bg-leaf-dark text-gold" : "border-cream/40 bg-leaf text-cream/60"
+                current ? "scale-110 border-gold bg-gold text-maroon-dark" : done ? "border-gold bg-maroon-dark text-gold" : "border-maroon/20 bg-white text-ink/50"
               }`}
             >
               {done ? "✓" : n}
             </button>
-            <span className={`mt-1 text-xs font-bold ${current ? "text-gold" : "text-cream/80"}`}>{name}</span>
+            <span className={`mt-1 text-xs font-bold ${current ? "text-maroon" : "text-ink/70"}`}>{name}</span>
           </li>
         );
       })}
@@ -55,12 +55,12 @@ function Progress({ step, reachable, go }: { step: Step; reachable: number; go: 
 
 function Row({ label, onEdit, children }: { label: string; onEdit: () => void; children: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-leaf/10 py-3 last:border-0">
+    <div className="flex items-start justify-between gap-3 border-b border-maroon/10 py-3 last:border-0">
       <div className="min-w-0">
-        <p className="text-xs font-extrabold tracking-wide text-leaf uppercase">{label}</p>
+        <p className="text-xs font-extrabold tracking-wide text-maroon uppercase">{label}</p>
         <div className="mt-0.5">{children}</div>
       </div>
-      <button type="button" onClick={onEdit} className="h-10 shrink-0 rounded-full border-2 border-leaf/30 px-4 text-sm font-bold text-leaf">
+      <button type="button" onClick={onEdit} className="h-10 shrink-0 rounded-full border-2 border-maroon/30 px-4 text-sm font-bold text-maroon">
         {t.edit}
       </button>
     </div>
@@ -160,10 +160,10 @@ export function OrderForm() {
   return (
     <main>
       {/* Brand header with progress */}
-      <div className="leaf-bg px-4 pt-6 pb-6 text-cream">
+      <div className="champagne-bg px-4 pt-6 pb-6 text-ink">
         <div className="mx-auto max-w-2xl">
-          <SectionTitle as="h1" light>{t.orderTitle}</SectionTitle>
-          <p className="mt-2 text-cream/90">{t.orderSub}</p>
+          <SectionTitle as="h1">{t.orderTitle}</SectionTitle>
+          <p className="mt-2 text-ink/85">{t.orderSub}</p>
           <Progress step={shown} reachable={reachable} go={go} />
         </div>
       </div>
@@ -174,7 +174,7 @@ export function OrderForm() {
           <button type="button" onClick={() => go(1)} className="flex w-full items-center gap-2 rounded-full border-2 border-chili/30 bg-white px-4 py-2 text-left">
             <span className="h-2.5 w-2.5 rounded-full bg-chili" />
             <span className="font-extrabold text-chili">{formatDay(chosenDate.date)}</span>
-            <span className="ml-auto text-sm font-bold text-leaf">{t.edit}</span>
+            <span className="ml-auto text-sm font-bold text-maroon">{t.edit}</span>
           </button>
         )}
 
@@ -190,7 +190,7 @@ export function OrderForm() {
             ) : dates.length === 0 ? (
               <p className="mt-3">
                 {t.noOpen}{" "}
-                <a className="font-bold text-leaf underline" href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noopener">@{shop.instagram}</a>
+                <a className="font-bold text-maroon underline" href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noopener">@{shop.instagram}</a>
               </p>
             ) : (
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -205,7 +205,7 @@ export function OrderForm() {
                     }}
                     aria-pressed={date === d.date}
                     className={`flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 p-4 text-left transition ${
-                      d.soldOut ? "cursor-not-allowed border-ink/10 opacity-50" : date === d.date ? "border-chili bg-chili/5" : "border-leaf/20 active:scale-[.98]"
+                      d.soldOut ? "cursor-not-allowed border-ink/10 opacity-50" : date === d.date ? "border-chili bg-chili/5" : "border-maroon/20 active:scale-[.98]"
                     }`}
                   >
                     <span>
@@ -215,7 +215,7 @@ export function OrderForm() {
                     {d.soldOut ? (
                       <span className="rounded bg-ink px-2 py-1 text-sm font-bold text-white">{t.soldOut}</span>
                     ) : (
-                      <span className="text-2xl text-leaf" aria-hidden="true">›</span>
+                      <span className="text-2xl text-maroon" aria-hidden="true">›</span>
                     )}
                   </button>
                 ))}
@@ -230,7 +230,7 @@ export function OrderForm() {
           <section className={card}>
             <StepHeading>{t.s2}</StepHeading>
             <p className="text-sm">{t.minNote(shop.minChang)}</p>
-            <div className="mt-2 divide-y divide-leaf/10">
+            <div className="mt-2 divide-y divide-maroon/10">
               {shop.chang.map((c) => (
                 <div key={c.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -248,7 +248,7 @@ export function OrderForm() {
             </div>
 
             <div className="mt-3 rounded-2xl border-2 border-gold/60 bg-gold/15 p-4">
-              <p className="font-display text-lg font-extrabold text-leaf-dark">{t.addonsTitle}</p>
+              <p className="font-display text-lg font-extrabold text-maroon-dark">{t.addonsTitle}</p>
               <p className="text-sm">{price.changCount ? t.addonHelp : t.minNote(shop.minChang)}</p>
               {shop.addons.map((a) => (
                 <div key={a.id} className="flex items-center justify-between gap-3 py-2">
@@ -264,10 +264,15 @@ export function OrderForm() {
             <div className="mt-2">
               {shop.duckRice.map((d) => (
                 <div key={d.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border-2 border-gold/60 bg-champagne min-[400px]:h-14 min-[400px]:w-14">
+                    <Image src={d.image} alt="" fill className="object-contain p-1" sizes="64px" />
+                  </span>
                   <div>
-                    <p className="font-display text-xl font-extrabold">{d.name}</p>
+                    <p className="font-display text-lg leading-tight font-extrabold">{d.name}</p>
                     <p className="text-sm">{d.desc}</p>
                     <p className="font-bold text-chili">{d.price === null ? <span className="text-ink/75">{t.comingSoon}</span> : formatRM(toSen(d.price))}</p>
+                  </div>
                   </div>
                   {d.price !== null && <Stepper label={d.name} value={cart.duckRice[d.id] ?? 0} onChange={(n) => set("duckRice", d.id, n)} />}
                 </div>
@@ -317,8 +322,8 @@ export function OrderForm() {
         {shown === 4 && (
           <>
             {sent && (
-              <div className="rounded-3xl border-2 border-[#1fa855] bg-[#1fa855]/10 p-5" role="status">
-                <p className="font-display text-xl font-extrabold text-leaf-dark">{t.sentTitle}</p>
+              <div className="rounded-3xl border-2 border-[#1fa855] bg-[#117a41]/10 p-5" role="status">
+                <p className="font-display text-xl font-extrabold text-maroon-dark">{t.sentTitle}</p>
                 <p className="mt-1">{t.sentText}</p>
                 <p className="mt-2 text-sm text-ink/75">{t.sentAgain}</p>
               </div>
@@ -362,30 +367,30 @@ export function OrderForm() {
                   target="_blank"
                   rel="noopener"
                   onClick={send}
-                  className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#1fa855] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#127a3c]"
+                  className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#117a41] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]"
                 >
                   {t.send}
                 </a>
               </section>
             ) : (
               <section className={`${card} text-center`}>
-                <p className="text-xs font-extrabold tracking-wide text-leaf uppercase">A · {t.payA}</p>
+                <p className="text-xs font-extrabold tracking-wide text-maroon uppercase">A · {t.payA}</p>
                 <p className="mt-1 font-display text-3xl font-extrabold text-chili">{t.scanToPay(formatRM(price.totalSen))}</p>
                 {/* eslint-disable-next-line @next/next/no-img-element -- plain img so long-press "save image" works on phones */}
                 <img src={shop.qrImage} alt="DuitNow QR" className="mx-auto mt-3 w-full max-w-xs rounded-2xl border-4 border-[#ED2C67] bg-white" />
                 <p className="mt-2 text-sm">{t.qrHelp}</p>
-                <button type="button" onClick={copyAmount} className="mt-3 h-11 rounded-full border-2 border-leaf px-5 font-bold text-leaf">
+                <button type="button" onClick={copyAmount} className="mt-3 h-11 rounded-full border-2 border-maroon px-5 font-bold text-maroon">
                   {copied ? t.copied : `${t.copyAmount}: ${(price.totalSen / 100).toFixed(2)}`}
                 </button>
                 <div className="mt-5 border-t-2 border-dashed border-gold pt-4">
-                  <p className="text-xs font-extrabold tracking-wide text-leaf uppercase">B · {t.payB}</p>
+                  <p className="text-xs font-extrabold tracking-wide text-maroon uppercase">B · {t.payB}</p>
                   <p className="mt-1">{t.attachNote}</p>
                   <a
                     href={whatsappLink(shop.whatsapp, message)}
                     target="_blank"
                     rel="noopener"
                     onClick={send}
-                    className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#1fa855] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#127a3c]"
+                    className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#117a41] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]"
                   >
                     {t.send}
                   </a>
@@ -397,7 +402,7 @@ export function OrderForm() {
       </div>
 
       {/* ---------- Bottom action bar: total + one clear next action ---------- */}
-      <div className="sticky bottom-0 z-10 border-t-4 border-gold bg-leaf-dark px-4 py-3 text-cream">
+      <div className="sticky bottom-0 z-10 border-t-4 border-gold bg-maroon-dark px-4 py-3 text-cream">
         <div className="mx-auto flex max-w-2xl items-center gap-3">
           {shown > 1 && (
             <button type="button" onClick={() => history.length > 1 ? history.back() : go((shown - 1) as Step)} className="h-12 w-12 shrink-0 rounded-full border-2 border-cream/40 text-xl font-bold" aria-label={t.back}>
@@ -428,7 +433,7 @@ export function OrderForm() {
               target="_blank"
               rel="noopener"
               onClick={send}
-              className="flex h-12 shrink-0 items-center rounded-full bg-[#1fa855] px-5 font-extrabold text-white shadow-[0_3px_0_#127a3c]"
+              className="flex h-12 shrink-0 items-center rounded-full bg-[#117a41] px-5 font-extrabold text-white shadow-[0_3px_0_#0b5a2f]"
             >
               {t.sendShort}
             </a>

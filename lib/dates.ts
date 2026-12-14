@@ -63,3 +63,26 @@ export function formatCutoff(d: Date): string {
     timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
   }).format(d);
 }
+
+/** Groups dates that fall on back-to-back days, e.g. Fri 1 + Sat 2 Jan → one group. */
+export function groupConsecutive<T extends { date: string }>(list: T[]): T[][] {
+  const out: T[][] = [];
+  for (const d of list) {
+    const last = out.at(-1)?.at(-1);
+    const gap = last ? (parseKuching(d.date).getTime() - parseKuching(last.date).getTime()) / 86_400_000 : 0;
+    if (last && gap === 1) out.at(-1)!.push(d);
+    else out.push([d]);
+  }
+  return out;
+}
+
+/** "Fri 1 & Sat 2 Jan" for a group of dates (one or more, same or different months) */
+export function formatDayGroup(dates: string[]): string {
+  const f = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-MY", { timeZone: TZ, ...o }).format(parseKuching(d));
+  const day = (d: string) => `${f(d, { weekday: "short" })} ${f(d, { day: "numeric" })}`;
+  const mon = (d: string) => f(d, { month: "short" });
+  if (dates.length === 1) return `${day(dates[0])} ${mon(dates[0])}`;
+  const last = dates[dates.length - 1];
+  const head = dates.slice(0, -1).map((d) => (mon(d) === mon(last) ? day(d) : `${day(d)} ${mon(d)}`)).join(", ");
+  return `${head} & ${day(last)} ${mon(last)}`;
+}

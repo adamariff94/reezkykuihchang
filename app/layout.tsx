@@ -12,7 +12,7 @@ const body = Nunito({ subsets: ["latin"], variable: "--font-body", display: "swa
 const heading = Baloo_2({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-heading", display: "swap" });
 
 const description =
-  "Homemade halal bakchang (kuih chang) in Kuching, Sarawak. Chang Daging, Chang Ayam and Nasi Itik. Weekly open orders, delivery around Kuching plus send-outs to Miri & Bintulu.";
+  "Homemade halal bakchang (kuih chang) in Kuching, Sarawak. Chang Daging and Chang Ayam from a family recipe of 10 years. Pre-order for delivery around Kuching, and gift boxes for every occasion.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(shop.siteUrl),
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export const viewport: Viewport = { themeColor: "#2e6b30" };
+export const viewport: Viewport = { themeColor: "#f4e7cc" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

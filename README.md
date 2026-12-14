@@ -11,13 +11,13 @@ On GitHub, open `lib/shop.ts`, click the pencil, change it, then **Commit change
 |---|---|
 | A price | `price: 7` in `chang`, `addons` or `duckRice` |
 | Something not ready yet | `price: null` shows "coming soon" and it can't be ordered |
-| Weekend pre-orders | Automatic: every Sat and Sun for the next `weekends.weeksAhead` weeks (default 4) |
+| Pre-order dates | Listed in `openDates` (Jan 2027 is set). Or turn on `weekends.on: true` to open every Sat and Sun automatically |
 | Not open one weekend day | Add it to `closedDates`: `["2026-12-26"]` |
 | Extra date (e.g. a weekday) | `openDates`: `{ date: "2027-02-05" }` (add `cutoff: "2027-02-03 21:00"` for its own cut-off) |
 | Mark a date sold out | `openDates`: `{ date: "2026-12-19", soldOut: true }` (weekend dates too) |
-| Cut-off rule | Leave out `cutoff` to use `defaultCutoff` (e.g. 9pm, 2 days before) |
-| Delivery areas and fees | `delivery.areas`. Delivery only (no self-pickup). Use `fee: null` for "confirmed on WhatsApp" (Miri/Bintulu). With that, no QR is shown and the customer pays later |
-| QR image | Put the file in `public/images/` and set `qrImage: "/images/duitnow-qr.png"` |
+| Cut-off rule | Leave out `cutoff` to use `defaultCutoff` (now 5pm, 1 day before) |
+| Delivery areas and fees | `delivery.areas`. Delivery only (no self-pickup). Use `fee: null` for "confirmed on WhatsApp" (Outside Kuching). With that, no QR is shown and the customer pays later |
+| QR image | Put the file in `public/images/` and set `qrImage` (now `/images/duitnow-qr.jpg`) |
 | Story and reviews | `story` and `reviews`. **Real reviews only.** Empty ones are hidden on the live site |
 
 Dates hide by themselves once their cut-off passes, in Kuching time. This happens in the visitor's browser, so you don't need to redeploy.
@@ -30,16 +30,16 @@ Search for `TODO` to find every placeholder that still needs real info.
 |---|---|
 | Hero photo | Put it in `public/images/`, then set `heroImage` in `lib/shop.ts` |
 | Menu photos | Put them in `public/images/`, then set `image:` for each item in `lib/shop.ts` |
-| "From our kitchen" strip | `gallery` in `lib/shop.ts` (photo + caption) |
-| Logo | `components/Brand.tsx` → `ChangMark` is a placeholder drawing; swap in their real logo |
-| Favicon | Replace `app/icon.svg`, or add `app/icon.png` (512×512) |
+| "A Thoughtful Gift for Every Occasion" photos | `gallery` in `lib/shop.ts` (photo + caption) |
+| Logos | `logoMain` (logo 01: header, hero, add-ons) and `logoBadge` (logo 02: footer, coming-soon items) in `lib/shop.ts` |
+| Favicon | `app/icon.png` (512×512, made from logo 02) |
 | Share preview (WhatsApp/Facebook) | Replace `app/opengraph-image.jpg` (1200×630) |
 
 Export JPGs at about 2000px on the long side. Next.js shrinks them and serves WebP/AVIF automatically.
 
 ## Wording
 
-The site is in English, and product names stay in the local language (Chang Daging, Chang Ayam, Nasi Itik). Fixed text is in `lib/copy.ts`. The WhatsApp message wording is in `lib/whatsapp.ts`.
+The site is in English, and product names stay in the local language (Chang Daging, Chang Ayam, Nasi Itik, Karipap). Fixed text is in `lib/copy.ts`. The WhatsApp message wording is in `lib/whatsapp.ts`.
 
 ## Run it on your computer
 

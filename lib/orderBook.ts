@@ -169,20 +169,20 @@ export function sampleOrders(now: Date): Order[] {
   sun.setUTCDate(sat.getUTCDate() + 1);
   const [d1, d2] = [sat, sun].map((x) => x.toISOString().slice(0, 10));
   const ts = now.toISOString();
-  const A = "Kuching: Area A (TODO)", B = "Kuching: Area B (TODO)";
+  const A = "Kuching City A (within 10 km)", B = "Kuching City B (10 to 25 km)";
   const rows: [string, string, string, [string, number, number, Item["kind"]][], string, number | null, Order["status"], string][] = [
-    ["SMP1", d1, "Aina", [["Chang Daging", 4, 2800, "chang"], ["Chang Ayam", 2, 1200, "chang"], ["Ground peanuts", 4, 200, "addon"]], A, 500, "new", "Extra sambal if you have"],
-    ["SMP2", d1, "Hafiz", [["Chang Daging", 10, 7000, "chang"]], B, 800, "paid", ""],
-    ["SMP3", d1, "Mei Ling", [["Chang Ayam", 6, 3600, "chang"]], A, 500, "packed", ""],
-    ["SMP4", d1, "Rahman", [["Chang Daging", 5, 3500, "chang"], ["Chang Ayam", 5, 3000, "chang"]], "Send-out to Miri", null, "new", ""],
-    ["SMP5", d2, "Siti", [["Chang Daging", 2, 1400, "chang"]], B, 800, "paid", "Deliver after 2pm"],
+    ["SMP1", d1, "Aina", [["Chang Daging", 4, 2800, "chang"], ["Chang Ayam", 2, 1200, "chang"], ["Ground peanuts", 4, 200, "addon"]], A, 900, "new", "Extra sambal if you have"],
+    ["SMP2", d1, "Hafiz", [["Chang Daging", 10, 7000, "chang"]], B, 1300, "paid", ""],
+    ["SMP3", d1, "Mei Ling", [["Chang Ayam", 6, 3600, "chang"]], A, 900, "packed", ""],
+    ["SMP4", d1, "Rahman", [["Chang Daging", 5, 3500, "chang"], ["Chang Ayam", 5, 3000, "chang"]], "Outside Kuching", null, "new", ""],
+    ["SMP5", d2, "Siti", [["Chang Daging", 2, 1400, "chang"]], B, 1300, "paid", "Deliver after 2pm"],
   ];
   return rows.map(([k, date, name, items, area, fee, status, notes]) => {
     const ref = `RKC-${date.slice(8, 10)}${date.slice(5, 7)}-${k}`;
     return {
       id: ref, ref, date, name, area, deliverySen: fee, status, notes,
       items: items.map(([n, qty, sen, kind]) => ({ name: n, qty, sen, kind })),
-      phone: "012-585 0767", address: `Sample address, ${area.includes("Miri") ? "Miri" : "Kuching"}`,
+      phone: "012-585 0767", address: `Sample address, ${area.includes("Outside") ? "Sibu" : "Kuching"}`,
       createdAt: ts, updatedAt: ts, history: [{ s: status, at: ts }], demo: true,
       ...(fee === null ? { payAfterFee: true } : {}),
     };

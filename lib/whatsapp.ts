@@ -21,7 +21,7 @@ export function buildMessage(args: {
   out.push(`*Date:* ${formatDay(date)}`, "", "*Order:*");
 
   for (const l of price.lines) {
-    const label = l.kind === "addon" ? `+ Add-on: ${l.name} (${l.qty} pcs)` : `${l.name} x ${l.qty}`;
+    const label = l.kind === "addon" ? `+ Add-on: ${l.name} (${l.qty} ${l.qty === 1 ? "pc" : "pcs"})` : `${l.name} x ${l.qty}`;
     out.push(`- ${label} = ${formatRM(l.totalSen)}`);
   }
   out.push("");

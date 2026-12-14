@@ -4,47 +4,53 @@ import Link from "next/link";
 import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { shop } from "@/lib/shop";
-import { formatDayShort, formatCutoff } from "@/lib/dates";
+import { formatCutoff, formatDayGroup, groupConsecutive } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
-import { ChangMark, HalalStamp, SectionTitle, StepBadge } from "./Brand";
+import { HalalStamp, SectionTitle, StepBadge } from "./Brand";
 
 const isDev = process.env.NODE_ENV === "development";
 const wrap = "mx-auto max-w-5xl px-4";
-const TAG_DATES = 4; // dates listed on the homepage tag; the rest are on the order page
+const TAG_GROUPS = 5; // date pairs listed on the homepage tag; the rest are on the order page
 
 function Placeholder({ children }: { children: React.ReactNode }) {
   return <div className="mt-4 rounded-2xl border-2 border-dashed border-chili/50 bg-white p-4 text-sm text-chili">{children}</div>;
 }
 
-/** The red "order tag" with open dates. Reserves its height while dates load, so nothing jumps. */
+/** The "order tag" with open dates. Reserves its height while dates load, so nothing jumps. */
 function OpenOrderTag() {
   const dates = useOpenDates();
   const next = dates?.find((d) => !d.soldOut);
+  const groups = dates ? groupConsecutive(dates) : [];
+  const more = groups.slice(TAG_GROUPS).reduce((n, g) => n + g.length, 0);
   return (
-    <div className="tag-card relative rounded-3xl bg-cream p-5 text-ink shadow-[0_6px_0_#1d4a21]" aria-live="polite">
+    <div className="tag-card relative rounded-3xl border-2 border-gold/60 bg-white p-5 text-ink shadow-[0_6px_0_#d9a23a]" aria-live="polite">
       {dates === null ? (
-        <div className="animate-pulse space-y-2" style={{ minHeight: 34 + TAG_DATES * 36 + 24 }}>
-          <div className="h-4 w-40 rounded bg-leaf/10" />
-          {Array.from({ length: TAG_DATES }, (_, i) => <div key={i} className="h-7 w-56 rounded bg-leaf/10" />)}
+        <div className="animate-pulse space-y-2" style={{ minHeight: 34 + TAG_GROUPS * 34 + 24 }}>
+          <div className="h-4 w-40 rounded bg-maroon/10" />
+          {Array.from({ length: TAG_GROUPS }, (_, i) => <div key={i} className="h-7 w-56 rounded bg-maroon/10" />)}
         </div>
       ) : next ? (
         <>
-          <p className="text-sm font-extrabold tracking-wide text-leaf uppercase">{t.nextOpen}</p>
+          <p className="text-sm font-extrabold tracking-wide text-maroon uppercase">{t.nextOpen}</p>
           <ul className="mt-1 space-y-0.5">
-            {dates.slice(0, TAG_DATES).map((d) => (
-              <li key={d.date} className={`font-display text-2xl font-extrabold ${d.soldOut ? "text-ink/50 line-through" : "text-chili"}`}>
-                {formatDayShort(d.date)}
-                {d.soldOut && <span className="ml-2 rounded bg-ink px-2 align-middle text-xs text-white no-underline">{t.soldOut}</span>}
-              </li>
-            ))}
+            {groups.slice(0, TAG_GROUPS).map((g) => {
+              const allSold = g.every((d) => d.soldOut);
+              return (
+                <li key={g[0].date} className={`font-display text-2xl font-extrabold ${allSold ? "text-ink/50 line-through" : "text-chili"}`}>
+                  {formatDayGroup(g.map((d) => d.date))}
+                  {allSold && <span className="ml-2 rounded bg-ink px-2 align-middle text-xs text-white no-underline">{t.soldOut}</span>}
+                </li>
+              );
+            })}
           </ul>
-          {dates.length > TAG_DATES && <p className="text-sm font-bold text-leaf">{t.moreDates(dates.length - TAG_DATES)}</p>}
+          {more > 0 && <p className="text-sm font-bold text-maroon">{t.moreDates(more)}</p>}
           <p className="mt-1 text-sm">{t.orderBy}: <b>{formatCutoff(next.cutoffAt)}</b></p>
+          <p className="text-sm text-ink/75">{t.cutoffRule}</p>
         </>
       ) : (
         <p>{t.noOpen}</p>
       )}
-      <Link href="/order" className="mt-4 flex h-14 items-center justify-center rounded-full bg-chili text-lg font-extrabold text-white shadow-[0_4px_0_#8e1b1b]">
+      <Link href="/order" className="mt-4 flex h-14 items-center justify-center rounded-full bg-chili text-lg font-extrabold text-white shadow-[0_4px_0_#7a1a14]">
         {t.orderNow}
       </Link>
     </div>
@@ -56,18 +62,19 @@ export function HomeContent() {
 
   return (
     <main>
-      {/* HERO: one column on phones; text + order tag left, photo right on desktop */}
-      <section className="leaf-bg px-4 pt-6 pb-10 text-cream md:py-14">
+      {/* HERO: one column on phones; logo, text + order tag left, photo right on desktop */}
+      <section className="champagne-bg px-4 pt-6 pb-10 text-ink md:py-14">
         <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-10">
           <div className="md:order-2">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border-4 border-gold bg-cream md:aspect-[4/5]">
-              <Image src={shop.heroImage} alt="Reezky Kuih Chang bakchang, cut open to show the filling" fill priority className="object-cover" sizes="(min-width:768px) 520px, 100vw" />
+            <div className="relative aspect-square overflow-hidden rounded-3xl border-4 border-gold bg-cream shadow-[0_10px_30px_-12px_rgba(92,23,23,.45)]">
+              <Image src={shop.heroImage} alt="Reezky Kuih Chang bakchang tied in a bunch, with one cut open to show the filling" fill priority className="object-cover" sizes="(min-width:768px) 520px, 100vw" />
             </div>
           </div>
           <div className="-order-1 md:order-1">
-            <HalalStamp label={shop.halalLabel} />
-            <h1 className="mt-4 font-display text-[2.6rem] leading-[1.05] font-extrabold text-balance sm:text-5xl lg:text-6xl">{t.heroTitle}</h1>
-            <p className="mt-3 max-w-xl text-lg text-cream/90">{t.heroSub}</p>
+            <Image src={shop.logoMain} alt="Reezky Kuih Chang logo" width={600} height={400} loading="eager" sizes="(min-width:768px) 288px, (min-width:640px) 256px, 176px" className="h-auto w-44 sm:w-64 md:w-72" />
+            <HalalStamp label={shop.halalLabel} className="mt-4" />
+            <h1 className="mt-4 font-display text-[2.4rem] leading-[1.05] font-extrabold text-balance text-maroon-dark sm:text-5xl lg:text-6xl">{t.heroTitle}</h1>
+            <p className="mt-3 max-w-xl text-lg text-ink/85">{t.heroSub}</p>
             <div className="mt-6 hidden md:block">
               <OpenOrderTag />
             </div>
@@ -79,36 +86,53 @@ export function HomeContent() {
         </div>
       </section>
 
+      {/* OUR STORY */}
+      {(shop.story || isDev) && (
+        <section id="story" className={`${wrap} mt-12 scroll-mt-24`}>
+          <SectionTitle>{t.storyTitle}</SectionTitle>
+          {shop.story ? (
+            <div className="mt-4 max-w-3xl space-y-3 border-l-4 border-gold/70 pl-4 text-lg leading-relaxed">
+              {shop.story.split(/\n\s*\n/).map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+            </div>
+          ) : (
+            <Placeholder>TODO: family story goes in lib/shop.ts → story. Hidden on the live site until filled.</Placeholder>
+          )}
+        </section>
+      )}
+
       {/* MENU */}
-      <section className={`${wrap} mt-12 scroll-mt-24`} id="menu">
+      <section className={`${wrap} mt-14 scroll-mt-24`} id="menu">
         <SectionTitle>{t.menuTitle}</SectionTitle>
-        <div className="mt-5 grid gap-5 sm:grid-cols-3">
-          {menu.map((m) => (
-            <article key={m.id} className="flex overflow-hidden rounded-3xl border-2 border-leaf/15 bg-white sm:block">
-              <div className="relative aspect-square w-32 shrink-0 bg-cream sm:w-auto">
-                <Image src={m.image} alt={m.name} fill className="object-cover" sizes="(min-width:640px) 33vw, 128px" />
-              </div>
-              <div className="flex flex-1 flex-col p-4">
-                <h3 className="font-display text-2xl leading-tight font-extrabold text-leaf-dark">{m.name}</h3>
-                <p className="text-sm">{m.desc}</p>
-                <p className="mt-auto pt-2">
-                  {m.price === null ? (
-                    <span className="text-sm font-bold text-ink/75">{t.comingSoon}</span>
-                  ) : (
-                    <>
-                      <span className="rounded-full border-2 border-gold bg-chili px-3 py-0.5 font-display text-xl font-extrabold text-white">{formatRM(toSen(m.price))}</span>
-                      <span className="ml-2 text-sm font-bold text-ink/75">{t.perPiece}</span>
-                    </>
-                  )}
-                </p>
-              </div>
-            </article>
-          ))}
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {menu.map((m) => {
+            const soon = m.price === null;
+            return (
+              <article key={m.id} className="flex overflow-hidden rounded-3xl border-2 border-gold/30 bg-white sm:flex-col">
+                <div className={`relative aspect-square w-32 shrink-0 sm:w-auto ${soon ? "bg-champagne" : "bg-white"}`}>
+                  <Image src={m.image} alt={soon ? `${m.name}, coming soon` : m.name} fill className={soon ? "object-contain p-4 opacity-90" : "object-cover"} sizes="(min-width:1024px) 240px, (min-width:640px) 50vw, 128px" />
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <h3 className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{m.name}</h3>
+                  <p className="text-sm">{m.desc}</p>
+                  <p className="mt-auto pt-2">
+                    {soon ? (
+                      <span className="rounded-full bg-gold/20 px-3 py-0.5 text-sm font-extrabold tracking-wide text-maroon uppercase">{t.comingSoon}</span>
+                    ) : (
+                      <>
+                        <span className="rounded-full border-2 border-gold bg-chili px-3 py-0.5 font-display text-xl font-extrabold text-white">{formatRM(toSen(m.price!))}</span>
+                        <span className="ml-2 text-sm font-bold text-ink/75">{t.perPiece}</span>
+                      </>
+                    )}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
         </div>
-        <div className="mt-5 flex gap-4 rounded-3xl border-2 border-gold bg-gold/15 p-4">
-          <ChangMark className="h-12 w-12 shrink-0" />
-          <div>
-            <p className="font-display text-lg font-extrabold text-leaf-dark">{t.addonsTitle}</p>
+        <div className="mt-5 flex flex-col items-center gap-4 rounded-3xl border-2 border-gold bg-white p-4 sm:flex-row sm:items-center">
+          <Image src={shop.logoMain} alt="" width={600} height={400} sizes="160px" className="h-auto w-40 shrink-0" />
+          <div className="text-center sm:text-left">
+            <p className="font-display text-lg font-extrabold text-maroon-dark">{t.addonsTitle}</p>
             <ul>
               {shop.addons.map((a) => (
                 <li key={a.id}>
@@ -138,7 +162,7 @@ export function HomeContent() {
         <section id="delivery" className="scroll-mt-24">
           <SectionTitle>{t.deliveryTitle}</SectionTitle>
           <p className="mt-4">{t.deliveryIntro(shop.delivery.startTime)}</p>
-          <ul className="mt-3 divide-y divide-leaf/10 rounded-2xl border-2 border-leaf/15 bg-white">
+          <ul className="mt-3 divide-y divide-maroon/10 rounded-2xl border-2 border-gold/30 bg-white">
             {shop.delivery.areas.map((a) => (
               <li key={a.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <span className="font-bold">{a.name}</span>
@@ -149,65 +173,60 @@ export function HomeContent() {
             ))}
           </ul>
           <p className="mt-2 text-sm font-bold">{t.noPickup}</p>
+          <p className="text-sm">{t.outsideNote}</p>
         </section>
       </div>
 
-      {/* GALLERY: swipe on phones, grid on desktop */}
-      <section className="mt-14" aria-label={t.galleryTitle}>
-        <div className={wrap}>
+      {/* GIFTS: festive photos, then enquiries, socials and the DuitNow QR */}
+      <section id="gifts" className="champagne-bg mt-14 scroll-mt-20 px-4 py-10 md:py-14">
+        <div className="mx-auto max-w-5xl">
           <SectionTitle>{t.galleryTitle}</SectionTitle>
+          <p className="mt-3 max-w-2xl text-lg">{t.galleryText}</p>
         </div>
-        <div className="mx-auto mt-5 flex max-w-5xl snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:grid md:grid-cols-3 md:overflow-visible">
+        <div className="mx-auto mt-5 flex max-w-5xl snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] md:grid md:grid-cols-3 md:overflow-visible">
           {shop.gallery.map((g) => (
-            <figure key={g.src} className="w-[72%] shrink-0 snap-start md:w-auto">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border-4 border-white bg-leaf/10 shadow-[0_4px_0_#e9dcc0]">
-                <Image src={g.src} alt={g.caption} fill className="object-cover" sizes="(min-width:768px) 320px, 72vw" />
+            <figure key={g.src} className="w-[85%] shrink-0 snap-start md:w-auto">
+              <div className="relative aspect-[3/2] overflow-hidden rounded-3xl border-4 border-white bg-white shadow-[0_4px_0_#d9c193]">
+                <Image src={g.src} alt={g.caption} fill className="object-cover" sizes="(min-width:768px) 330px, 85vw" />
               </div>
-              <figcaption className="mt-2 font-display text-lg font-extrabold text-leaf-dark">{g.caption}</figcaption>
+              <figcaption className="mt-2 font-display text-lg leading-snug font-extrabold text-maroon-dark italic">“{g.caption}”</figcaption>
             </figure>
           ))}
         </div>
-        <div className={wrap}>
-          <a href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noopener" className="mt-3 inline-flex h-11 items-center rounded-full border-2 border-leaf px-5 font-bold text-leaf">
-            {t.moreOnIg(shop.instagram)}
-          </a>
-        </div>
-      </section>
 
-      {/* EVENTS: leaf band with photo */}
-      <section id="events" className="leaf-bg mt-14 scroll-mt-20 px-4 py-10 text-cream md:py-14">
-        <div className="mx-auto grid max-w-5xl items-center gap-6 md:grid-cols-[1.2fr_1fr] md:gap-10">
+        <div className="mx-auto mt-10 grid max-w-5xl items-center gap-6 rounded-3xl border-2 border-gold bg-white p-5 md:grid-cols-[1.3fr_1fr] md:p-8">
           <div>
-            <SectionTitle light>{t.eventsTitle}</SectionTitle>
-            <p className="mt-3 text-lg">{t.eventsText}</p>
-            <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener" className="mt-5 flex h-14 items-center justify-center rounded-full bg-gold px-6 font-extrabold text-ink shadow-[0_4px_0_#a67a12] md:inline-flex">
-              {t.eventsCta}
+            <p className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{t.enquiryTitle}</p>
+            <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener" className="mt-4 flex h-14 items-center justify-center rounded-full bg-[#117a41] px-6 font-extrabold text-white shadow-[0_4px_0_#0b5a2f] md:inline-flex">
+              {t.enquiryCta} {shop.whatsappDisplay}
             </a>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noopener" className="inline-flex h-11 items-center gap-2 rounded-full border-2 border-maroon px-4 font-bold text-maroon">
+                <span aria-hidden="true">◎</span> Instagram: {shop.name}
+              </a>
+              <a href={shop.facebook} target="_blank" rel="noopener" className="inline-flex h-11 items-center gap-2 rounded-full border-2 border-maroon px-4 font-bold text-maroon">
+                <span aria-hidden="true">f</span> Facebook: {shop.facebookName}
+              </a>
+            </div>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border-4 border-gold md:aspect-square">
-            <Image src={shop.eventsImage} alt="A big bunch of chang tied together, ready to cook" fill className="object-cover" sizes="(min-width:768px) 420px, 100vw" />
+          <div className="text-center">
+            <p className="text-xs font-extrabold tracking-wide text-maroon uppercase">{t.qrTitle}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- plain img so long-press "save image" works on phones */}
+            <img src={shop.qrImage} alt="DuitNow QR for Reezky Kuih Chang" width={572} height={669} loading="lazy" className="mx-auto mt-2 h-auto w-full max-w-[240px] rounded-2xl border-4 border-[#ED2C67] bg-white" />
           </div>
         </div>
       </section>
-
-      {/* STORY: hidden on the live site until the text is filled in */}
-      {(shop.story || isDev) && (
-        <section className={`${wrap} mt-14`}>
-          <SectionTitle>{t.storyTitle}</SectionTitle>
-          {shop.story ? <p className="mt-4 max-w-2xl text-lg whitespace-pre-line">{shop.story}</p> : <Placeholder>TODO: family story goes in lib/shop.ts → story. Hidden on the live site until filled.</Placeholder>}
-        </section>
-      )}
 
       {/* REVIEWS: real ones only; hidden on the live site while empty */}
       {(shop.reviews.length > 0 || isDev) && (
-        <section className={`${wrap} mt-14`}>
+        <section className={`${wrap} my-14`}>
           <SectionTitle>{t.reviewsTitle}</SectionTitle>
           {shop.reviews.length ? (
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {shop.reviews.map((r) => (
                 <blockquote key={r.name} className="rounded-3xl border-2 border-gold/60 bg-white p-4">
                   <p>“{r.quote}”</p>
-                  <footer className="mt-2 text-sm font-bold text-leaf">{r.name}</footer>
+                  <footer className="mt-2 text-sm font-bold text-maroon">{r.name}</footer>
                 </blockquote>
               ))}
             </div>
@@ -216,7 +235,6 @@ export function HomeContent() {
           )}
         </section>
       )}
-      {(shop.story || shop.reviews.length > 0 || isDev) && <div className="h-14" />}
     </main>
   );
 }

@@ -209,10 +209,11 @@ const MENU = [
   {name:"Chang Daging", price:7, kind:"chang"},
   {name:"Chang Ayam", price:6, kind:"chang"},
   {name:"Ground peanuts", price:0.5, kind:"addon"},
-  {name:"Salted egg yolk", price:null, kind:"addon"},
+  {name:"Salted egg yolk", price:1, kind:"addon"},
   {name:"Nasi Itik", price:null, kind:"other"},
+  {name:"Karipap", price:null, kind:"other"},
 ];
-const AREAS = [["Kuching: Area A (TODO)",5],["Kuching: Area B (TODO)",8],["Send-out to Miri",null],["Send-out to Bintulu",null]];
+const AREAS = [["Kuching City A (within 10 km)",9],["Kuching City B (10 to 25 km)",13],["Outside Kuching",null]];
 const START = "10am";
 const STATUS = [
   {k:"new", label:"Check payment", c:"#c62828", next:"Mark paid"},
@@ -553,16 +554,16 @@ main.addEventListener("click",async(e)=>{
     const sat=new Date(now); sat.setDate(now.getDate()+((6-now.getDay()+7)%7||7)); const sun=new Date(sat); sun.setDate(sat.getDate()+1);
     const [d1,d2]=[iso(sat),iso(sun)], ts=now.toISOString(), [a1,a2]=[AREAS[0][0],AREAS[1][0]];
     const S=[
-      ["SMP1",d1,"Aina",[["Chang Daging",4,2800,"chang"],["Chang Ayam",2,1200,"chang"],["Ground peanuts",4,200,"addon"]],a1,500,"new","Extra sambal if you have"],
-      ["SMP2",d1,"Hafiz",[["Chang Daging",10,7000,"chang"]],a2,800,"paid",""],
-      ["SMP3",d1,"Mei Ling",[["Chang Ayam",6,3600,"chang"]],a1,500,"packed",""],
-      ["SMP4",d1,"Rahman",[["Chang Daging",5,3500,"chang"],["Chang Ayam",5,3000,"chang"]],"Send-out to Miri",null,"new",""],
-      ["SMP5",d2,"Siti",[["Chang Daging",2,1400,"chang"]],a2,800,"paid","Deliver after 2pm"],
+      ["SMP1",d1,"Aina",[["Chang Daging",4,2800,"chang"],["Chang Ayam",2,1200,"chang"],["Ground peanuts",4,200,"addon"]],a1,900,"new","Extra sambal if you have"],
+      ["SMP2",d1,"Hafiz",[["Chang Daging",10,7000,"chang"]],a2,1300,"paid",""],
+      ["SMP3",d1,"Mei Ling",[["Chang Ayam",6,3600,"chang"]],a1,900,"packed",""],
+      ["SMP4",d1,"Rahman",[["Chang Daging",5,3500,"chang"],["Chang Ayam",5,3000,"chang"]],"Outside Kuching",null,"new",""],
+      ["SMP5",d2,"Siti",[["Chang Daging",2,1400,"chang"]],a2,1300,"paid","Deliver after 2pm"],
     ];
     for(const [k,date,name,items,area,fee,status,notes] of S){
       const ref=`RKC-${date.slice(8,10)}${date.slice(5,7)}-${k}`;
       const o={id:ref,ref,date,name,items:items.map(([n,q,sen,kind])=>({name:n,qty:q,sen,kind})),area,deliverySen:fee,status,notes,
-        phone:"012-585 0767",address:`Sample address, ${area.includes("Miri")?"Miri":"Kuching"}`,createdAt:ts,updatedAt:ts,history:[{s:status,at:ts}],demo:true,...(fee==null?{payAfterFee:true}:{})};
+        phone:"012-585 0767",address:`Sample address, ${area.includes("Outside")?"Sibu":"Kuching"}`,createdAt:ts,updatedAt:ts,history:[{s:status,at:ts}],demo:true,...(fee==null?{payAfterFee:true}:{})};
       try{await call("PUT","/api/orders/"+ref,o);upsertLocal(o)}catch(err){toast(SETUP[err.code]||"Couldn't add samples. Try again.");break}
     }
     sel=d1; render(); refresh(); return;

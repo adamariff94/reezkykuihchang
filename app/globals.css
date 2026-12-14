@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
-/* Brand colours, taken from their posters */
+/* Brand colours: soft oriental ivory and warm champagne, with maroon and gold from their logo */
 @theme {
-  --color-leaf: #2e6b30;       /* banana-leaf green */
-  --color-leaf-dark: #1d4a21;
-  --color-gold: #f2b632;       /* warm gold/yellow */
-  --color-chili: #c62828;      /* red accent: dates and prices */
-  --color-cream: #fff8e8;      /* background */
-  --color-ink: #33261a;        /* text */
+  --color-maroon: #8c2a22;       /* logo maroon: headings, links */
+  --color-maroon-dark: #5c1717;
+  --color-gold: #d9a23a;         /* antique gold string */
+  --color-chili: #b3261e;        /* red accent: dates and prices */
+  --color-cream: #fdf9f0;        /* ivory page background */
+  --color-champagne: #f4e7cc;    /* warm champagne bands */
+  --color-champagne-deep: #ead6ae;
+  --color-ink: #3a2a1c;          /* text */
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-heading), var(--font-body), system-ui, sans-serif;
 }
@@ -16,16 +18,16 @@ html { scroll-behavior: smooth; }
 :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
 body { background: var(--color-cream); color: var(--color-ink); }
 
-/* Banana-leaf texture for brand bands (hero, events, order header, footer) */
-.leaf-bg {
-  background-color: var(--color-leaf);
+/* Champagne bands (hero, gifts, order header) with a faint oriental lattice */
+.champagne-bg {
+  background-color: var(--color-champagne);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='2'%3E%3Cpath d='M0 120 L120 0'/%3E%3Cpath d='M-30 120 L90 0'/%3E%3Cpath d='M30 120 L150 0'/%3E%3Cpath d='M0 60 L60 0' stroke-width='1'/%3E%3Cpath d='M60 120 L120 60' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(160deg, var(--color-leaf) 0%, var(--color-leaf-dark) 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23b8863b' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Cpath d='M32 18 L46 32 L32 46 L18 32 Z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(170deg, #fbf3e2 0%, var(--color-champagne) 55%, var(--color-champagne-deep) 100%);
 }
-.leaf-bg-dark {
-  background-color: var(--color-leaf-dark);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='2'%3E%3Cpath d='M0 120 L120 0'/%3E%3Cpath d='M-30 120 L90 0'/%3E%3Cpath d='M30 120 L150 0'/%3E%3C/g%3E%3C/svg%3E");
+.champagne-bg-deep {
+  background-color: var(--color-champagne-deep);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%238c2a22' stroke-opacity='.08' stroke-width='1.5'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3C/g%3E%3C/svg%3E");
 }
 /* Ticket edge: the open-order card looks like a tied order tag */
 .tag-card { position: relative; }

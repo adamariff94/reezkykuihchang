@@ -17,6 +17,10 @@ function msg(c: Cart) {
 describe("WhatsApp message", () => {
   const delivery: Cart = { chang: { beef: 3, chicken: 2 }, addons: { peanut: 2 }, duckRice: {}, areaId: "near" };
 
+  it("says 1 pc for a single add-on", () => {
+    expect(msg({ ...delivery, addons: { peanut: 1 } })).toContain("+ Add-on: Ground peanuts (1 pc) = RM0.50");
+  });
+
   it("has date, items, add-ons, area, total, details and receipt line", () => {
     const m = msg(delivery);
     expect(m).toContain("*Date:* Friday, 11 December 2026");
