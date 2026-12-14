@@ -90,4 +90,5 @@ Changing `ORDER_BOOK_PASSCODE` (then redeploying) signs every phone out.
 - **Delivery run** tab: stops by area, map links, an "I'm here" message, and **Copy run sheet** for the driver.
 - Website orders carry a ref like `RKC-1112-7KQ4` (delivery day + month + 4 characters).
 - Website orders land in the book by themselves (status Check payment) when the customer taps Send on WhatsApp. Storage is Vercel Blob (private store connected to the project; sets BLOB_READ_WRITE_TOKEN). 5 sample orders show the first time; Clear samples removes them for good.
-- Prices and areas in the order book are copied from `lib/shop.ts` (top of the script in `public/orders/index.html`). Change both.
+- Prices, add-ons, delivery areas and open dates in the order book come straight from `lib/shop.ts`. Change them there only.
+- Website orders are re-priced from `lib/shop.ts` when they arrive, so a changed message can't change the price.

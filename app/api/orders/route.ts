@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { COOKIE, isSignedIn, sampleOrders, store } from "@/lib/orderBook";
+import { COOKIE, bookSettings, isSignedIn, sampleOrders, store } from "@/lib/orderBook";
 
 const noStore = { "Cache-Control": "no-store" };
 
@@ -12,5 +12,5 @@ export async function GET(request: NextRequest) {
     await Promise.all(sampleOrders(new Date()).map((o) => s.put(o)));
     await s.markSeeded();
   }
-  return Response.json({ orders: await s.all() }, { headers: noStore });
+  return Response.json({ orders: await s.all(), shop: bookSettings() }, { headers: noStore });
 }

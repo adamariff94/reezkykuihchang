@@ -8,6 +8,9 @@
    ===================================================================== */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { del, get, list, put } from "@vercel/blob";
+import { shop as theShop, type Shop } from "./shop";
+import { visibleDates, cutoffFor } from "./dates";
+import { toSen } from "./money";
 
 export const COOKIE = "rkc_orders";
 const MAX_ORDERS = 5000;
@@ -235,4 +238,48 @@ export function cleanOrder(id: string, body: unknown): Order | null {
   if (b.payAfterFee === true) o.payAfterFee = true;
   if (b.demo === true) o.demo = true;
   return o;
+}
+
+/* ---------------- shop settings for the order book page ---------------- */
+// The order book reads prices, add-ons, areas and open dates from lib/shop.ts through this,
+// so there is only ONE place to change them.
+
+export function bookSettings(shop: Shop = theShop, now = new Date()) {
+  const open = new Set(visibleDates(shop, now).map((d) => d.date));
+  // Every listed date (also past ones, so older orders keep their place), with whether it's still taking orders
+  const listed = new Map(shop.openDates.map((od) => [od.date, od]));
+  for (const d of visibleDates(shop, now)) if (!listed.has(d.date)) listed.set(d.date, d);
+  return {
+    startTime: shop.delivery.startTime,
+    minChang: shop.minChang,
+    chang: shop.chang.map((c) => ({ id: c.id, name: c.name, sen: toSen(c.price) })),
+    addons: shop.addons.filter((a) => a.price !== null).map((a) => ({ id: a.id, name: a.name, sen: toSen(a.price as number) })),
+    others: shop.duckRice.filter((d) => d.price !== null).map((d) => ({ id: d.id, name: d.name, sen: toSen(d.price as number) })),
+    areas: shop.delivery.areas.map((a) => ({ id: a.id, name: a.name, sen: a.fee === null ? null : toSen(a.fee) })),
+    dates: [...listed.values()]
+      .filter((od) => !shop.closedDates.includes(od.date))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((od) => ({ date: od.date, open: open.has(od.date) && !od.soldOut, soldOut: !!od.soldOut, cutoff: cutoffFor(od, shop).toISOString() })),
+  };
+}
+
+/** Website orders: prices always come from shop.ts, never from the customer's phone.
+ *  Returns null when an item or area isn't on the menu. */
+export function repriceFromShop(o: Order, shop: Shop = theShop): Order | null {
+  const menu = new Map<string, { sen: number; kind: Item["kind"] }>();
+  for (const c of shop.chang) menu.set(c.name.toLowerCase(), { sen: toSen(c.price), kind: "chang" });
+  for (const a of shop.addons) if (a.price !== null) menu.set(a.name.toLowerCase(), { sen: toSen(a.price), kind: "addon" });
+  for (const d of shop.duckRice) if (d.price !== null) menu.set(d.name.toLowerCase(), { sen: toSen(d.price), kind: "other" });
+  const items: Item[] = [];
+  for (const i of o.items) {
+    const m = menu.get(i.name.toLowerCase());
+    if (!m) return null;
+    items.push({ name: i.name, qty: i.qty, sen: i.qty * m.sen, kind: m.kind });
+  }
+  const chang = items.filter((i) => i.kind === "chang").reduce((s, i) => s + i.qty, 0);
+  if (items.some((i) => i.kind === "addon" && i.qty > chang)) return null;
+  const area = shop.delivery.areas.find((a) => a.name === o.area);
+  if (!area) return null;
+  const deliverySen = area.fee === null ? null : toSen(area.fee);
+  return { ...o, items, deliverySen, ...(deliverySen === null ? { payAfterFee: true } : {}) };
 }
