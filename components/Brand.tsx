@@ -22,7 +22,7 @@ export function Wordmark({ light = false, size = "md" }: { light?: boolean; size
     <span className="flex items-center gap-2">
       <ChangMark className={big ? "h-16 w-16" : "h-10 w-10"} />
       <span className="leading-none">
-        <span className={`block font-display font-extrabold whitespace-nowrap ${big ? "text-3xl" : "text-xl"} ${light ? "text-cream" : "text-leaf-dark"}`}>
+        <span className={`block font-display font-extrabold whitespace-nowrap ${big ? "text-3xl" : "text-xl"} ${light ? "text-cream" : "text-maroon-dark"}`}>
           Reezky Kuih Chang
         </span>
         <span className={`mt-0.5 block font-bold whitespace-nowrap tracking-[0.14em] ${big ? "text-xs" : "text-[10px]"} ${light ? "text-gold" : "text-chili"}`}>
@@ -45,7 +45,7 @@ export function StringLine({ className = "" }: { className?: string }) {
 export function SectionTitle({ children, light = false, as: Tag = "h2" }: { children: React.ReactNode; light?: boolean; as?: "h1" | "h2" }) {
   return (
     <div>
-      <Tag className={`font-display text-3xl leading-tight font-extrabold ${light ? "text-cream" : "text-leaf-dark"}`}>{children}</Tag>
+      <Tag className={`font-display text-3xl leading-tight font-extrabold ${light ? "text-cream" : "text-maroon-dark"}`}>{children}</Tag>
       <StringLine className="mt-1" />
     </div>
   );
@@ -53,7 +53,7 @@ export function SectionTitle({ children, light = false, as: Tag = "h2" }: { chil
 
 export function HalalStamp({ label, className = "" }: { label: string; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full border-2 border-gold bg-leaf-dark px-3 py-1 text-sm font-extrabold text-cream ${className}`}>
+    <span className={`inline-flex items-center gap-2 rounded-full border-2 border-gold bg-maroon-dark px-3 py-1 text-sm font-extrabold text-cream ${className}`}>
       <span className="h-2 w-2 rounded-full bg-gold" />
       {label}
     </span>
@@ -63,7 +63,7 @@ export function HalalStamp({ label, className = "" }: { label: string; className
 /** Numbered gold badge for steps */
 export function StepBadge({ n }: { n: number }) {
   return (
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-leaf-dark bg-gold font-display text-xl font-extrabold text-leaf-dark">
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-maroon-dark bg-gold font-display text-xl font-extrabold text-maroon-dark">
       {n}
     </span>
   );

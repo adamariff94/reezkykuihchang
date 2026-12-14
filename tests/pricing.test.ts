@@ -45,7 +45,7 @@ describe("price calculator", () => {
   });
 
   it("ignores items with no price yet", () => {
-    const r = calculate(cart({ chang: { beef: 2 }, addons: { saltedEgg: 2 } }), shop);
+    const r = calculate(cart({ chang: { beef: 2 }, addons: { saltedEgg: 2 } }), { ...shop, addons: [{ id: "saltedEgg", name: "Salted egg yolk", price: null }] });
     expect(r.itemsSen).toBe(1400);
   });
 

@@ -8,7 +8,7 @@ const body = [
 export function PrivacyContent() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="font-display text-3xl font-extrabold text-leaf-dark">Privacy</h1>
+      <h1 className="font-display text-3xl font-extrabold text-maroon-dark">Privacy</h1>
       {body.map((p) => <p key={p} className="mt-3 text-lg">{p}</p>)}
     </main>
   );

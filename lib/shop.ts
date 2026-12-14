@@ -16,6 +16,8 @@ export const shop = {
   name: "Reezky Kuih Chang",
   siteUrl: "https://reezkykuihchang.com", // TODO: real domain
   instagram: "reezkykuihchang",
+  facebook: "https://www.facebook.com/reezkykuihchang", // TODO: confirm the exact Facebook page link
+  facebookName: "Reezky Kuih Chang",
   whatsapp: "60125850767", // country code + number, no "+" or spaces
   whatsappDisplay: "+60 12-585 0767",
   city: "Kuching, Sarawak",
@@ -24,7 +26,11 @@ export const shop = {
   halalLabel: "Muslim product · Halal",
 
   // Their DuitNow QR image, saved in /public. No account numbers in text, ever.
-  qrImage: "/images/duitnow-qr-placeholder.svg", // TODO: "/images/duitnow-qr.png"
+  qrImage: "/images/duitnow-qr.jpg",
+
+  // Logos: 01 = main logo (header, hero, add-ons), 02 = round badge (footer, coming-soon items)
+  logoMain: "/images/logo-01.webp",
+  logoBadge: "/images/logo-02.webp",
 
   minChang: 2,
 
@@ -33,14 +39,14 @@ export const shop = {
     {
       id: "beef",
       name: "Chang Daging",
-      desc: "Beef chang: fragrant sticky rice with a spiced beef filling.",
+      desc: "Traditional glutinous rice dumpling filled with flavourful, tender beef, wrapped in fragrant bamboo leaves.",
       price: 7,
       image: "/images/chang-daging.jpg",
     },
     {
       id: "chicken",
       name: "Chang Ayam",
-      desc: "Chicken chang: fragrant sticky rice with a savoury chicken filling.",
+      desc: "Traditional glutinous rice dumpling filled with savoury, tender chicken, wrapped in fragrant bamboo leaves.",
       price: 6,
       image: "/images/chang-ayam.jpg",
     },
@@ -49,23 +55,19 @@ export const shop = {
   // Charged per chang piece (customer picks how many pieces get it)
   addons: [
     { id: "peanut", name: "Ground peanuts", price: 0.5 },
-    { id: "saltedEgg", name: "Salted egg yolk", price: null }, // TODO: price
+    { id: "saltedEgg", name: "Salted egg yolk", price: 1 },
   ] as Addon[],
 
+  // Other items. price: null → shown as "Coming soon" with the round logo, can't be ordered yet.
   duckRice: [
-    {
-      id: "duck",
-      name: "Nasi Itik",
-      desc: "Duck rice. TODO: portion size",
-      price: null, // TODO: price
-      image: "/images/menu-placeholder.svg", // TODO: real photo
-    },
+    { id: "duck", name: "Nasi Itik", desc: "Duck rice.", price: null, image: "/images/logo-02.webp" },
+    { id: "curryPuff", name: "Karipap", desc: "Curry puff.", price: null, image: "/images/logo-02.webp" },
   ] as MenuItem[],
 
   // ---------------- OPEN ORDER DATES ----------------
   // Every Saturday and Sunday for the next few weeks opens by itself, so customers can pre-order.
   //   weeksAhead: how far ahead to show weekends.  on: false → only the dates listed below.
-  weekends: { on: true, weeksAhead: 4 },
+  weekends: { on: false, weeksAhead: 4 },
 
   // Weekend days you're NOT taking orders (holidays, a break). Format "YYYY-MM-DD".
   closedDates: [] as string[],
@@ -75,41 +77,50 @@ export const shop = {
   //   cutoff: leave out to use defaultCutoff.
   //   soldOut: true → shows "Sold out", can't be picked (works on weekend dates too).
   openDates: [
+    // January 2027 pre-order dates (from the owners)
+    { date: "2027-01-01" }, { date: "2027-01-02" },
+    { date: "2027-01-08" }, { date: "2027-01-09" },
+    { date: "2027-01-15" }, { date: "2027-01-16" },
+    { date: "2027-01-22" }, { date: "2027-01-23" },
+    { date: "2027-01-29" }, { date: "2027-01-30" },
     // Examples:
     // { date: "2027-02-05" },                            // a Friday before CNY, default cut-off
     // { date: "2026-12-19", soldOut: true },             // weekend fully booked
     // { date: "2026-12-20", cutoff: "2026-12-17 21:00" }, // weekend with its own cut-off
   ] as OpenDate[],
 
-  // Used when a date has no cutoff: 9pm, 2 days before.
-  defaultCutoff: { daysBefore: 2, time: "21:00" }, // TODO: confirm rule
+  // Used when a date has no cutoff: orders close 5pm, 1 day before.
+  defaultCutoff: { daysBefore: 1, time: "17:00" },
 
   // ---------------- DELIVERY (delivery only, no self-pickup) ----------------
   delivery: {
     startTime: "10am",
     areas: [
-      // TODO: real areas and fees
-      { id: "area-a", name: "Kuching: Area A (TODO)", fee: 5 },
-      { id: "area-b", name: "Kuching: Area B (TODO)", fee: 8 },
-      { id: "miri", name: "Send-out to Miri", fee: null },
-      { id: "bintulu", name: "Send-out to Bintulu", fee: null },
+      { id: "city-a", name: "Kuching City A (within 10 km)", fee: 9 },
+      { id: "city-b", name: "Kuching City B (10 to 25 km)", fee: 13 },
+      { id: "outside", name: "Outside Kuching", fee: null },
     ] as Area[],
   },
 
 
   // ---------------- HOMEPAGE PHOTOS ----------------
-  heroImage: "/images/chang-cut-open.jpg",
-  // "From our kitchen" photo strip. Add/remove photos here (put files in public/images).
-  eventsImage: "/images/chang-bunch.jpg",
+  heroImage: "/images/hero-chang.jpg",
+  // "Gifts for every occasion" photos with captions. Add/remove here (put files in public/images).
   gallery: [
-    { src: "/images/chang-filling.jpg", caption: "Filling every leaf" },
-    { src: "/images/chang-in-hand.jpg", caption: "Wrapped and tied" },
-    { src: "/images/sambal.jpg", caption: "Sambal Kuih Chang" },
+    { src: "/images/gift-01.jpg", caption: "A tradition worth sharing, a taste worth remembering" },
+    { src: "/images/gift-02.jpg", caption: "Tradition in every wrap, love in every bite" },
+    { src: "/images/gift-03.jpg", caption: "Traditional recipe, authentic taste" },
   ],
 
   // ---------------- HOMEPAGE TEXT ----------------
-  // TODO: the family story. Leave "" to hide the section on the live site.
-  story: "",
+  // The family story. One blank line between paragraphs. Leave "" to hide the section.
+  story: `It all began 10 years ago, with a simple passion to keep alive our family's traditional Kuih Chang recipe, handed down through generations.
+
+What started as a monthly affair for family and close friends soon grew in popularity. Word spread across Kuching, then to other areas in Sarawak, and eventually flew over to West Malaysia.
+
+Today, Reezky Kuih Chang is proud to offer Halal Kuih Chang, enjoyed and trusted by many.
+
+Now everyone can serve Kuih Chang during festivals, parties and gatherings, sharing a cherished Sarawak tradition with family and friends, near and far.`,
 
   // REAL customer reviews only. Never invent. Empty list = section hidden.
   // Example: { quote: "...", name: "Kak Ana, Kuching" }
