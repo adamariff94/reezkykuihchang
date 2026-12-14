@@ -56,3 +56,43 @@ describe("order checks", () => {
     expect(o.address).toHaveLength(600);
   });
 });
+
+import { bookSettings, repriceFromShop } from "../lib/orderBook";
+import { shop } from "../lib/shop";
+
+describe("order book uses shop.ts", () => {
+  const base = cleanOrder("RKC-0201-ABCD", {
+    date: "2027-01-02", area: "Kuching City A (within 10 km)", deliverySen: 1,
+    items: [{ name: "Chang Daging", qty: 3, sen: 1, kind: "chang" }, { name: "Salted egg yolk", qty: 2, sen: 1, kind: "addon" }],
+    name: "Ana", phone: "012", address: "No 1",
+  })!;
+
+  it("re-prices website orders from the menu", () => {
+    const o = repriceFromShop(base)!;
+    expect(o.items.map((i) => i.sen)).toEqual([2100, 200]);
+    expect(o.deliverySen).toBe(900);
+  });
+
+  it("marks outside-Kuching orders as fee to confirm", () => {
+    const o = repriceFromShop({ ...base, area: "Outside Kuching" })!;
+    expect(o.deliverySen).toBeNull();
+    expect(o.payAfterFee).toBe(true);
+  });
+
+  it("rejects unknown items, unknown areas and too many add-ons", () => {
+    expect(repriceFromShop({ ...base, items: [{ name: "Gold bar", qty: 1, sen: 1, kind: "other" }] })).toBeNull();
+    expect(repriceFromShop({ ...base, area: "Mars" })).toBeNull();
+    expect(repriceFromShop({ ...base, items: [{ name: "Chang Ayam", qty: 1, sen: 600, kind: "chang" }, { name: "Ground peanuts", qty: 2, sen: 100, kind: "addon" }] })).toBeNull();
+  });
+
+  it("gives the page the menu, areas and January dates", () => {
+    const s = bookSettings(shop, new Date("2026-12-14T00:00:00Z"));
+    expect(s.chang.map((c) => c.sen)).toEqual([700, 600]);
+    expect(s.addons.map((a) => a.sen)).toEqual([50, 100]);
+    expect(s.areas.map((a) => a.sen)).toEqual([900, 1300, null]);
+    expect(s.dates[0]).toMatchObject({ date: "2027-01-01", open: true });
+    expect(s.dates).toHaveLength(10);
+    const later = bookSettings(shop, new Date("2027-01-01T12:00:00Z"));
+    expect(later.dates[0]).toMatchObject({ date: "2027-01-01", open: false });
+  });
+});

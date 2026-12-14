@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { cleanOrder, store, tooMany } from "@/lib/orderBook";
+import { cleanOrder, repriceFromShop, store, tooMany } from "@/lib/orderBook";
 
 // The website's checkout sends each order here when the customer taps "Send on WhatsApp".
 // It lands in the order book as "Check payment". No sign-in: customers can only ADD a new order, never read or change one.
@@ -21,9 +21,11 @@ export async function POST(request: NextRequest) {
   if (!/^RKC-\d{4}-[2-9A-HJ-NP-Z]{4}$/.test(ref)) return Response.json({ error: "bad-order" }, { status: 400 });
 
   const now = new Date().toISOString();
-  const order = cleanOrder(ref, { ...body, status: "new", demo: false, createdAt: now, updatedAt: now, history: [{ s: "new", at: now }] });
-  if (!order || !order.items.length || !order.name || !order.phone) return Response.json({ error: "bad-order" }, { status: 400 });
-  if (order.deliverySen === null) order.payAfterFee = true;
+  const raw = cleanOrder(ref, { ...body, status: "new", demo: false, createdAt: now, updatedAt: now, history: [{ s: "new", at: now }] });
+  if (!raw || !raw.items.length || !raw.name || !raw.phone) return Response.json({ error: "bad-order" }, { status: 400 });
+  // Prices and delivery fee are worked out again from shop.ts, so a tampered order can't change them
+  const order = repriceFromShop(raw);
+  if (!order) return Response.json({ error: "bad-order" }, { status: 400 });
 
   // Tapping the button twice must not overwrite what the owners already changed
   if (await s.exists(order.id)) return Response.json({ ok: true, duplicate: true });
