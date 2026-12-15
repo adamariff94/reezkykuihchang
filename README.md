@@ -10,7 +10,7 @@ On GitHub, open `lib/shop.ts`, click the pencil, change it, then **Commit change
 | To change… | Edit this in `lib/shop.ts` |
 |---|---|
 | A price | `price: 7` in `chang`, `addons` or `duckRice` |
-| Something not ready yet | `price: null` shows "coming soon" and it can't be ordered |
+| Something not ready yet | `price: null` shows "custom order" and it can't be ordered |
 | Pre-order dates | Listed in `openDates` (Jan 2027 is set). Or turn on `weekends.on: true` to open every Sat and Sun automatically |
 | Not open one weekend day | Add it to `closedDates`: `["2026-12-26"]` |
 | Extra date (e.g. a weekday) | `openDates`: `{ date: "2027-02-05" }` (add `cutoff: "2027-02-03 21:00"` for its own cut-off) |
@@ -31,7 +31,7 @@ Search for `TODO` to find every placeholder that still needs real info.
 | Hero photo | Put it in `public/images/`, then set `heroImage` in `lib/shop.ts` |
 | Menu photos | Put them in `public/images/`, then set `image:` for each item in `lib/shop.ts` |
 | "A Thoughtful Gift for Every Occasion" photos | `gallery` in `lib/shop.ts` (photo + caption) |
-| Logos | `logoMain` (logo 01: header, hero, add-ons) and `logoBadge` (logo 02: footer, coming-soon items) in `lib/shop.ts` |
+| Logo | `logoMain` and `logoBadge` in `lib/shop.ts` (both the latest logo now) |
 | Favicon | `app/icon.png` (512×512, made from logo 02) |
 | Share preview (WhatsApp/Facebook) | Replace `app/opengraph-image.jpg` (1200×630) |
 
@@ -39,7 +39,7 @@ Export JPGs at about 2000px on the long side. Next.js shrinks them and serves We
 
 ## Wording
 
-The site is in English, and product names stay in the local language (Chang Daging, Chang Ayam, Nasi Itik, Karipap). Fixed text is in `lib/copy.ts`. The WhatsApp message wording is in `lib/whatsapp.ts`.
+The site is in English, product names included (Beef Chang, Chicken Chang), as the owners asked in round 2. Fixed text is in `lib/copy.ts`. The WhatsApp message wording is in `lib/whatsapp.ts`.
 
 ## Run it on your computer
 

@@ -266,7 +266,7 @@ export function OrderForm() {
                 <div key={d.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="flex min-w-0 items-center gap-2.5">
                   <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border-2 border-gold/60 bg-champagne min-[400px]:h-14 min-[400px]:w-14">
-                    <Image src={d.image} alt="" fill className="object-contain p-1" sizes="64px" />
+                    <Image src={d.image} alt="" fill className={d.image === shop.logoMain ? "object-contain p-1" : "object-cover"} sizes="64px" />
                   </span>
                   <div>
                     <p className="font-display text-lg leading-tight font-extrabold">{d.name}</p>

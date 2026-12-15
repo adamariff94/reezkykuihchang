@@ -24,8 +24,8 @@ describe("WhatsApp message", () => {
   it("has date, items, add-ons, area, total, details and receipt line", () => {
     const m = msg(delivery);
     expect(m).toContain("*Date:* Friday, 11 December 2026");
-    expect(m).toContain("Chang Daging x 3 = RM21.00");
-    expect(m).toContain("Chang Ayam x 2 = RM12.00");
+    expect(m).toContain("Beef Chang x 3 = RM21.00");
+    expect(m).toContain("Chicken Chang x 2 = RM12.00");
     expect(m).toContain("+ Add-on: Ground peanuts (2 pcs) = RM1.00");
     expect(m).toContain("*Delivery:* Kuching Near");
     expect(m).toContain("Delivery fee: RM5.00");
@@ -60,8 +60,8 @@ describe("WhatsApp message", () => {
     const e = bookEntry({ shop: s, date: "2026-12-12", cart: delivery, price: calculate(delivery, s), customer, orderRef: "RKC-1212-7KQ4" });
     expect(e).toMatchObject({ ref: "RKC-1212-7KQ4", date: "2026-12-12", area: "Kuching Near", deliverySen: 500, name: "Ana", phone: "012-345 6789" });
     expect(e.items).toEqual([
-      { name: "Chang Daging", qty: 3, sen: 2100, kind: "chang" },
-      { name: "Chang Ayam", qty: 2, sen: 1200, kind: "chang" },
+      { name: "Beef Chang", qty: 3, sen: 2100, kind: "chang" },
+      { name: "Chicken Chang", qty: 2, sen: 1200, kind: "chang" },
       { name: "Ground peanuts", qty: 2, sen: 100, kind: "addon" },
     ]);
     const miri = { ...delivery, areaId: "miri" };

@@ -12,7 +12,7 @@ const body = Nunito({ subsets: ["latin"], variable: "--font-body", display: "swa
 const heading = Baloo_2({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-heading", display: "swap" });
 
 const description =
-  "Homemade halal bakchang (kuih chang) in Kuching, Sarawak. Chang Daging and Chang Ayam from a family recipe of 10 years. Pre-order for delivery around Kuching, and gift boxes for every occasion.";
+  "Homemade halal bakchang (kuih chang) in Kuching, Sarawak. Beef Chang and Chicken Chang from a family recipe of 10 years. Pre-order for delivery around Kuching, and gift boxes for every occasion.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(shop.siteUrl),
