@@ -183,7 +183,6 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
             {step < 3 ? (
               <button type="submit" disabled={!!(step === 1 ? missing1 : missing2)} className="press flex h-12 flex-1 flex-col items-center justify-center rounded-full bg-[#117a41] px-4 text-lg leading-tight font-extrabold text-white shadow-[0_4px_0_#0b5a2f] disabled:bg-ink/15 disabled:text-ink/60 disabled:shadow-none">
                 <span>{(step === 1 ? missing1 : missing2) || (step === 1 ? t.custom.next : pricing ? t.custom.toPay : t.custom.send)}</span>
-                {pricing && qty > 0 && <span className="text-xs font-bold opacity-80">{formatRM(pricing.totalSen)}{feeSen === null && f.area ? " + delivery" : ""}</span>}
               </button>
             ) : step === 3 ? (
               <a href={waHref} target="_blank" rel="noopener" onClick={() => setStep(4)} className="press flex h-12 flex-1 items-center justify-center rounded-full bg-[#117a41] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]">{t.send}</a>
