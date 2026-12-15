@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
-import { shop } from "@/lib/shop";
+import { shop, type MenuItem } from "@/lib/shop";
 import { CustomOrderButton } from "./CustomOrder";
 import { formatCutoff, formatDayGroup, groupConsecutive } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
@@ -59,7 +59,7 @@ function OpenOrderTag() {
 }
 
 export function HomeContent() {
-  const menu = [...shop.chang, ...shop.duckRice];
+  const menu: MenuItem[] = [...shop.chang, ...shop.duckRice];
 
   return (
     <main>
@@ -125,7 +125,8 @@ export function HomeContent() {
                     {soon ? (
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-gold/20 px-3 py-0.5 text-sm font-extrabold tracking-wide whitespace-nowrap text-maroon uppercase">{t.comingSoon}</span>
-<CustomOrderButton item={m.name} />
+                        {m.customPrice && <span className="text-sm font-bold text-ink/75">{formatRM(toSen(m.customPrice))} {t.perPiece}</span>}
+<CustomOrderButton item={m.name} unitPrice={m.customPrice} />
                       </span>
                     ) : (
                       <>

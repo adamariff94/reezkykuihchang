@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState } from "react";
 import { shop } from "@/lib/shop";
 import { t } from "@/lib/copy";
-import { buildCustomMessage, whatsappLink, type CustomOrder as Form } from "@/lib/whatsapp";
+import { buildCustomMessage, whatsappLink, type CustomOrder as Form, type CustomPricing } from "@/lib/whatsapp";
+import { formatRM, toSen } from "@/lib/money";
 
 // min-w-0 + appearance-none: iPhone date fields otherwise ignore the width and spill out of the sheet
 const input = "mt-1 block w-full min-w-0 appearance-none rounded-2xl border-2 border-maroon/30 bg-cream px-4 py-3 text-lg focus:border-maroon focus:outline-none";
@@ -21,11 +22,12 @@ function tomorrow() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export function CustomOrderButton({ item, className = "" }: { item: string; className?: string }) {
+export function CustomOrderButton({ item, unitPrice, className = "" }: { item: string; unitPrice?: number; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [copied, setCopied] = useState(false);
   const [minDate, setMinDate] = useState<string>();
   const [f, setF] = useState<Form>({ item, qty: "", date: "", occasion: "", area: "", name: "", phone: "", address: "", notes: "" });
   const put = (k: keyof Form, v: string) => setF((o) => ({ ...o, [k]: v }));
@@ -44,12 +46,26 @@ export function CustomOrderButton({ item, className = "" }: { item: string; clas
   const qty = Number(f.qty) || 0;
   const missing1 = qty < 1 ? t.custom.needQty : !f.date ? t.custom.needDate : !f.area ? t.custom.needArea : "";
   const missing2 = !f.name.trim() ? t.custom.needName : f.phone.replace(/\D/g, "").length < 9 ? t.custom.needPhone : !f.address.trim() ? t.custom.needAddress : "";
-  const openWa = () => window.open(whatsappLink(shop.whatsapp, buildCustomMessage(f)), "_blank", "noopener");
+  // Same prices as the menu, plus the area's delivery fee (null = confirmed on WhatsApp, pay after)
+  const unitSen = unitPrice ? toSen(unitPrice) : 0;
+  const area = shop.delivery.areas.find((a) => a.name === f.area);
+  const feeSen = area && area.fee !== null ? toSen(area.fee) : null;
+  const pricing: CustomPricing | undefined = unitSen ? { unitSen, itemsSen: unitSen * qty, feeSen, totalSen: unitSen * qty + (feeSen ?? 0) } : undefined;
+  const payLater = !pricing || feeSen === null;
+  const waHref = whatsappLink(shop.whatsapp, buildCustomMessage(f, pricing));
+  const openWa = () => window.open(waHref, "_blank", "noopener");
+  const copyAmount = async () => {
+    if (!pricing) return;
+    try { await navigator.clipboard.writeText((pricing.totalSen / 100).toFixed(2)); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
+  };
 
   const next = (e: React.FormEvent) => {
     e.preventDefault();
     if (step === 1 && !missing1) setStep(2);
-    else if (step === 2 && !missing2) { openWa(); setStep(3); }
+    else if (step === 2 && !missing2) {
+      if (pricing) setStep(3);
+      else { openWa(); setStep(4); }
+    }
   };
 
   return (
@@ -70,7 +86,7 @@ export function CustomOrderButton({ item, className = "" }: { item: string; clas
             <div className="min-w-0 flex-1">
               <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-maroon/15 sm:hidden" aria-hidden="true" />
               <p className="text-xs font-extrabold tracking-wide text-maroon uppercase">
-                {t.comingSoon}{step < 3 && ` · ${t.custom.stepOf(step)}`}
+                {t.comingSoon}{step < 4 && ` · ${t.custom.stepOf(step)}`}
               </p>
               <h2 ref={titleRef} tabIndex={-1} id={`co-${item}`} className="font-display text-xl leading-tight font-extrabold text-maroon-dark outline-none">{item}</h2>
             </div>
@@ -124,8 +140,35 @@ export function CustomOrderButton({ item, className = "" }: { item: string; clas
                 <p className="text-xs text-ink/70">{t.custom.privacy}</p>
               </div>
             )}
-            {step === 3 && (
-              <div key="s3" className="anim-step py-6 text-center">
+            {step === 3 && pricing && (
+              <div key="s3" className="anim-step space-y-3">
+                <div className="rounded-2xl bg-cream p-4">
+                  <p className="flex justify-between gap-3"><span>{f.qty} × {formatRM(unitSen)}</span><span className="tabular-nums">{formatRM(pricing.itemsSen)}</span></p>
+                  <p className="flex justify-between gap-3"><span>{t.deliveryFee}</span><span className="tabular-nums">{feeSen === null ? t.feeTbcShort : formatRM(feeSen)}</span></p>
+                  <p className="mt-1 flex justify-between gap-3 border-t border-maroon/15 pt-1 font-display text-xl font-extrabold text-maroon-dark"><span>{t.total}</span><span className="tabular-nums">{formatRM(pricing.totalSen)}{feeSen === null && " +"}</span></p>
+                </div>
+                {payLater ? (
+                  <p className="rounded-2xl bg-gold/20 p-4">{t.payLater}</p>
+                ) : (
+                  <div className="text-center">
+                    <p className="text-xs font-extrabold tracking-wide text-maroon uppercase">A · {t.payA}</p>
+                    <p className="mt-1 font-display text-2xl font-extrabold text-chili">{t.scanToPay(formatRM(pricing.totalSen))}</p>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- plain img so long-press "save image" works on phones */}
+                    <img src={shop.qrImage} alt="DuitNow QR" width={681} height={684} className="mx-auto mt-2 h-auto w-full max-w-[220px] rounded-2xl border-4 border-[#ED2C67] bg-white" />
+                    <p className="mt-1 text-xs font-bold tracking-wide text-ink/70 uppercase">Pay to</p>
+                    <p className="font-extrabold text-maroon-dark">{shop.qrName}</p>
+                    <p className="mt-1 text-sm">{t.qrHelp}</p>
+                    <button type="button" onClick={copyAmount} className="press mt-2 h-11 rounded-full border-2 border-maroon px-5 font-bold text-maroon">
+                      {copied ? t.copied : `${t.copyAmount}: ${(pricing.totalSen / 100).toFixed(2)}`}
+                    </button>
+                    <p className="mt-4 border-t-2 border-dashed border-gold pt-3 text-xs font-extrabold tracking-wide text-maroon uppercase">B · {t.payB}</p>
+                    <p className="text-sm">{t.attachNote}</p>
+                  </div>
+                )}
+              </div>
+            )}
+            {step === 4 && (
+              <div key="s4" className="anim-step py-6 text-center">
                 <p className="font-display text-2xl font-extrabold text-maroon-dark">{t.sentTitle}</p>
                 <p className="mt-2">{t.custom.sentText}</p>
               </div>
@@ -134,13 +177,16 @@ export function CustomOrderButton({ item, className = "" }: { item: string; clas
 
           {/* Pinned action bar (above the iPhone home bar) */}
           <div className="flex items-center gap-3 border-t border-maroon/10 bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            {step === 2 && (
-              <button type="button" onClick={() => setStep(1)} className="press h-12 w-12 shrink-0 rounded-full border-2 border-maroon/30 text-xl font-bold text-maroon" aria-label={t.back}>‹</button>
+            {(step === 2 || step === 3) && (
+              <button type="button" onClick={() => setStep((step - 1) as 1 | 2)} className="press h-12 w-12 shrink-0 rounded-full border-2 border-maroon/30 text-xl font-bold text-maroon" aria-label={t.back}>‹</button>
             )}
             {step < 3 ? (
-              <button type="submit" disabled={!!(step === 1 ? missing1 : missing2)} className="press flex h-12 flex-1 items-center justify-center rounded-full bg-[#117a41] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f] disabled:bg-ink/15 disabled:text-ink/60 disabled:shadow-none">
-                {(step === 1 ? missing1 : missing2) || (step === 1 ? t.custom.next : t.custom.send)}
+              <button type="submit" disabled={!!(step === 1 ? missing1 : missing2)} className="press flex h-12 flex-1 flex-col items-center justify-center rounded-full bg-[#117a41] px-4 text-lg leading-tight font-extrabold text-white shadow-[0_4px_0_#0b5a2f] disabled:bg-ink/15 disabled:text-ink/60 disabled:shadow-none">
+                <span>{(step === 1 ? missing1 : missing2) || (step === 1 ? t.custom.next : pricing ? t.custom.toPay : t.custom.send)}</span>
+                {pricing && qty > 0 && <span className="text-xs font-bold opacity-80">{formatRM(pricing.totalSen)}{feeSen === null && f.area ? " + delivery" : ""}</span>}
               </button>
+            ) : step === 3 ? (
+              <a href={waHref} target="_blank" rel="noopener" onClick={() => setStep(4)} className="press flex h-12 flex-1 items-center justify-center rounded-full bg-[#117a41] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]">{t.send}</a>
             ) : (
               <button type="button" onClick={openWa} className="press flex h-12 flex-1 items-center justify-center rounded-full bg-[#117a41] text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]">{t.custom.again}</button>
             )}

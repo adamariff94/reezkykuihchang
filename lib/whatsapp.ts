@@ -75,21 +75,23 @@ export type CustomOrder = {
   item: string; qty: string; date: string; occasion: string; area: string;
   name: string; phone: string; address: string; notes: string;
 };
-export function buildCustomMessage(o: CustomOrder): string {
+export type CustomPricing = { unitSen: number; itemsSen: number; feeSen: number | null; totalSen: number };
+export function buildCustomMessage(o: CustomOrder, pr?: CustomPricing): string {
   const lines = [
     `Hi Reezky Kuih Chang, I'd like a custom order:`,
     `*${o.item}*`,
     ``,
-    `Quantity: ${o.qty}`,
+    pr ? `Quantity: ${o.qty} x ${formatRM(pr.unitSen)} = ${formatRM(pr.itemsSen)}` : `Quantity: ${o.qty}`,
     `Date needed: ${o.date ? formatDay(o.date) : ""}`,
     `Occasion: ${o.occasion}`,
     `Delivery area: ${o.area}`,
+    ...(pr ? [pr.feeSen === null ? `Delivery fee: to be confirmed` : `Delivery fee: ${formatRM(pr.feeSen)}`, `*TOTAL:* ${formatRM(pr.totalSen)}${pr.feeSen === null ? " + delivery" : ""}`] : []),
     ``,
     `Name: ${o.name}`,
     `Phone: ${o.phone}`,
     `Address: ${o.address}`,
   ];
   if (o.notes.trim()) lines.push(`Notes: ${o.notes.trim()}`);
-  lines.push(``, `Please let me know the price and availability. Thank you!`);
+  lines.push(``, !pr ? `Please let me know the price and availability. Thank you!` : pr.feeSen === null ? `Please confirm the delivery fee and I'll pay. Thank you!` : `Receipt attached below.`);
   return lines.join("\n");
 }
