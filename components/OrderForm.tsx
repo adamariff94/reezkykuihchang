@@ -180,7 +180,7 @@ export function OrderForm() {
 
         {/* ---------- 1. DATE ---------- */}
         {shown === 1 && (
-          <section className={card}>
+          <section key={shown} className={`anim-step ${card}`}>
             <StepHeading>{t.s1}</StepHeading>
             {dates === null ? (
               <div className="mt-3 grid gap-3" aria-hidden="true">
@@ -227,7 +227,7 @@ export function OrderForm() {
 
         {/* ---------- 2. ORDER ---------- */}
         {shown === 2 && (
-          <section className={card}>
+          <section key={shown} className={`anim-step ${card}`}>
             <StepHeading>{t.s2}</StepHeading>
             <p className="text-sm">{t.minNote(shop.minChang)}</p>
             <div className="mt-2 divide-y divide-maroon/10">
@@ -271,7 +271,9 @@ export function OrderForm() {
                   <div>
                     <p className="font-display text-lg leading-tight font-extrabold">{d.name}</p>
                     <p className="text-sm">{d.desc}</p>
-                    <p className="font-bold text-chili">{d.price === null ? <span className="text-ink/75">{t.comingSoon}</span> : formatRM(toSen(d.price))}</p>
+                    <p className="font-bold text-chili">{d.price === null ? (
+                      <a href={whatsappLink(shop.whatsapp, t.customMsg(d.name))} target="_blank" rel="noopener" className="press mt-1 inline-flex min-h-11 items-center rounded-full bg-[#117a41] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b5a2f]">{t.customCta}</a>
+                    ) : formatRM(toSen(d.price))}</p>
                   </div>
                   </div>
                   {d.price !== null && <Stepper label={d.name} value={cart.duckRice[d.id] ?? 0} onChange={(n) => set("duckRice", d.id, n)} />}
@@ -283,7 +285,7 @@ export function OrderForm() {
 
         {/* ---------- 3. DELIVERY + DETAILS ---------- */}
         {shown === 3 && (
-          <section className={card}>
+          <section key={shown} className={`anim-step ${card}`}>
             <StepHeading>{t.s3}</StepHeading>
             <p className="text-sm">{t.deliveryFrom(shop.delivery.startTime)}</p>
             <div className="mt-3 space-y-4">
@@ -329,7 +331,7 @@ export function OrderForm() {
               </div>
             )}
 
-            <section className={card}>
+            <section key={shown} className={`anim-step ${card}`}>
               <StepHeading>{t.s4}</StepHeading>
               <div className="mt-2">
                 <Row label={t.stepNames[1]} onEdit={() => go(2)}>
@@ -360,7 +362,7 @@ export function OrderForm() {
             </section>
 
             {price.feeToBeConfirmed ? (
-              <section className={card}>
+              <section key={shown} className={`anim-step ${card}`}>
                 <p className="rounded-2xl bg-gold/20 p-4">{t.payLater}</p>
                 <a
                   href={whatsappLink(shop.whatsapp, message)}
@@ -412,7 +414,7 @@ export function OrderForm() {
             </button>
           )}
           <div className="min-w-0 flex-1">
-            <p className="font-display text-2xl leading-none font-extrabold tabular-nums">
+            <p key={price.totalSen} className="anim-pop origin-left font-display text-2xl leading-none font-extrabold tabular-nums">
               {formatRM(price.totalSen)}
               {price.feeToBeConfirmed && <span className="text-sm"> + delivery</span>}
             </p>
@@ -425,7 +427,7 @@ export function OrderForm() {
               type="button"
               disabled={blockers.length > 0}
               onClick={() => go((shown + 1) as Step)}
-              className="h-12 shrink-0 rounded-full bg-chili px-5 font-extrabold text-white shadow-[0_3px_0_#8e1b1b] disabled:bg-cream/20 disabled:text-cream/60 disabled:shadow-none"
+              className="press h-12 shrink-0 rounded-full bg-chili px-5 font-extrabold text-white shadow-[0_3px_0_#8e1b1b] disabled:bg-cream/20 disabled:text-cream/60 disabled:shadow-none"
             >
               {t.next[shown - 1]}
             </button>

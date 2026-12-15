@@ -3,6 +3,7 @@ import { Nunito, Baloo_2 } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Motion } from "@/components/Motion";
 import { shop } from "@/lib/shop";
 
 // Every page is pre-built at deploy time. Build fails if something makes a page server-rendered.
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(shop.siteUrl),
   title: { default: "Reezky Kuih Chang | Halal Bakchang in Kuching", template: "%s | Reezky Kuih Chang" },
   description,
-  keywords: ["bakchang halal Kuching", "kuih chang Kuching", "bakchang halal", "chang daging", "chang ayam", "nasi itik Kuching", "Reezky Kuih Chang"],
+  keywords: ["bakchang halal Kuching", "kuih chang Kuching", "bakchang halal", "beef chang", "chicken chang", "chang daging", "chang ayam", "Reezky Kuih Chang"],
   openGraph: { type: "website", locale: "en_MY", siteName: shop.name, title: "Reezky Kuih Chang | Halal Bakchang in Kuching", description },
   alternates: { canonical: "/" },
 };
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         {children}
         <Footer />
+        <Motion />
       </body>
     </html>
   );

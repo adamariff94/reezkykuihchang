@@ -7,7 +7,7 @@ export function Footer() {
   return (
     <footer className="champagne-bg-deep border-t-4 border-gold px-4 py-10 text-ink">
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 text-center">
-        <Image src={shop.logoBadge} alt={`${shop.name} logo`} width={1000} height={782} sizes="208px" className="h-auto w-52" />
+        <Image src={shop.logoBadge} alt={`${shop.name} logo`} width={1000} height={782} sizes="208px" data-reveal="zoom" className="h-auto w-52" />
         <p>Homemade halal bakchang · {shop.city}</p>
         <HalalStamp label={shop.halalLabel} />
         <div className="flex flex-wrap justify-center gap-3 pt-2">
