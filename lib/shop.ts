@@ -20,7 +20,7 @@ export const shop = {
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "https://reezkykuihchang.vercel.app",
   instagram: "reezkykuihchang",
-  facebook: "https://www.facebook.com/reezkykuihchang", // TODO: confirm the exact Facebook page link
+  facebook: "https://www.facebook.com/share/1KGHZ7aAFU/", // their Facebook page (share link from the owners)
   facebookName: "Reezky Kuih Chang",
   whatsapp: "60125850767", // country code + number, no "+" or spaces
   whatsappDisplay: "+60 12-585 0767",
