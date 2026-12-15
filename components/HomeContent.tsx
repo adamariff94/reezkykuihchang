@@ -116,7 +116,7 @@ export function HomeContent() {
                   <p className="text-sm">{m.desc}</p>
                   <p className="mt-auto pt-2">
                     {soon ? (
-                      <span className="rounded-full bg-gold/20 px-3 py-0.5 text-sm font-extrabold tracking-wide text-maroon uppercase">{t.comingSoon}</span>
+                      <span className="rounded-full bg-gold/20 px-3 py-0.5 text-sm font-extrabold tracking-wide whitespace-nowrap text-maroon uppercase">{t.comingSoon}</span>
                     ) : (
                       <>
                         <span className="rounded-full border-2 border-gold bg-chili px-3 py-0.5 font-display text-xl font-extrabold text-white">{formatRM(toSen(m.price!))}</span>
@@ -197,14 +197,14 @@ export function HomeContent() {
         <div className="mx-auto mt-10 grid max-w-5xl items-center gap-6 rounded-3xl border-2 border-gold bg-white p-5 md:grid-cols-[1.3fr_1fr] md:p-8">
           <div>
             <p className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{t.enquiryTitle}</p>
-            <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener" className="mt-4 flex h-14 items-center justify-center rounded-full bg-[#117a41] px-6 font-extrabold text-white shadow-[0_4px_0_#0b5a2f] md:inline-flex">
-              {t.enquiryCta} {shop.whatsappDisplay}
+            <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noopener" className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#117a41] px-6 py-2 text-center leading-tight font-extrabold text-white shadow-[0_4px_0_#0b5a2f] md:inline-flex">
+              <span>{t.enquiryCta} <span className="whitespace-nowrap">{shop.whatsappDisplay}</span></span>
             </a>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noopener" className="inline-flex h-11 items-center gap-2 rounded-full border-2 border-maroon px-4 font-bold text-maroon">
+              <a href={`https://instagram.com/${shop.instagram}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-maroon px-4 py-1.5 leading-tight font-bold text-maroon">
                 <span aria-hidden="true">◎</span> Instagram: {shop.name}
               </a>
-              <a href={shop.facebook} target="_blank" rel="noopener" className="inline-flex h-11 items-center gap-2 rounded-full border-2 border-maroon px-4 font-bold text-maroon">
+              <a href={shop.facebook} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-maroon px-4 py-1.5 leading-tight font-bold text-maroon">
                 <span aria-hidden="true">f</span> Facebook: {shop.facebookName}
               </a>
             </div>

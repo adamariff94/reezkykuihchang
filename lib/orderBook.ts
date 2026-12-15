@@ -77,44 +77,75 @@ type Store = {
 const pathFor = (id: string) => `orders/${id}.json`;
 const SEEDED = "meta/samples-added.json";
 
+// Vercel Blob counts every list, upload and uncached read, and the free plan has a monthly allowance
+// (a few thousand). Going over locks the store for 30 days, so this keeps the counts low:
+// - each order's content is remembered by its ETag and only downloaded again when it changed
+// - the list of orders is reused for a few seconds when several phones ask at once
+// - "samples added" is remembered once it's true
+type Cached = { etag: string; order: Order };
+const bodies = new Map<string, Cached>();
+let listCache: { at: number; blobs: { pathname: string; etag: string }[] } | null = null;
+let seededKnown = false;
+const LIST_TTL_MS = 15_000;
+
 function blobStore(): Store {
   const opts = { access: "private" as const, addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" };
   const listAll = async () => {
-    const out: { pathname: string }[] = [];
+    if (listCache && Date.now() - listCache.at < LIST_TTL_MS) return listCache.blobs;
+    const out: { pathname: string; etag: string }[] = [];
     let cursor: string | undefined;
     do {
       const r = await list({ prefix: "orders/", limit: 1000, cursor });
-      out.push(...r.blobs);
+      out.push(...r.blobs.map((b) => ({ pathname: b.pathname, etag: b.etag })));
       cursor = r.hasMore ? r.cursor : undefined;
     } while (cursor);
+    listCache = { at: Date.now(), blobs: out };
     return out;
   };
-  const read = async (pathname: string) => {
+  const read = async (pathname: string, etag: string) => {
+    const hit = bodies.get(pathname);
+    if (hit && hit.etag === etag) return hit.order;
     const r = await get(pathname, { access: "private", useCache: false });
     if (!r || r.statusCode !== 200) return null;
-    return JSON.parse(await new Response(r.stream).text()) as Order;
+    const order = JSON.parse(await new Response(r.stream).text()) as Order;
+    bodies.set(pathname, { etag, order });
+    return order;
+  };
+  // Keeps the remembered list in step with this server's own changes
+  const remember = (pathname: string, etag: string | null) => {
+    if (!listCache) return;
+    const rest = listCache.blobs.filter((b) => b.pathname !== pathname);
+    listCache = { ...listCache, blobs: etag ? [...rest, { pathname, etag }] : rest };
   };
   return {
     async all() {
       const blobs = await listAll();
-      const orders = await Promise.all(blobs.map((b) => read(b.pathname).catch(() => null)));
+      const orders = await Promise.all(blobs.map((b) => read(b.pathname, b.etag).catch(() => null)));
       return orders.filter((o): o is Order => !!o);
     },
     async exists(id) {
+      if (listCache?.blobs.some((b) => b.pathname === pathFor(id))) return true;
       return !!(await get(pathFor(id), { access: "private", useCache: false }).catch(() => null));
     },
     async put(o) {
-      await put(pathFor(o.id), JSON.stringify(o), opts);
+      const r = await put(pathFor(o.id), JSON.stringify(o), opts);
+      bodies.set(pathFor(o.id), { etag: r.etag, order: o });
+      remember(pathFor(o.id), r.etag);
       return "ok";
     },
     async remove(id) {
       await del(pathFor(id));
+      bodies.delete(pathFor(id));
+      remember(pathFor(id), null);
     },
     async seeded() {
-      return !!(await get(SEEDED, { access: "private", useCache: false }).catch(() => null));
+      if (seededKnown) return true;
+      seededKnown = !!(await get(SEEDED, { access: "private", useCache: false }).catch(() => null));
+      return seededKnown;
     },
     async markSeeded() {
       await put(SEEDED, "{}", opts);
+      seededKnown = true;
     },
   };
 }
