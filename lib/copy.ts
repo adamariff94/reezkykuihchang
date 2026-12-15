@@ -10,8 +10,9 @@ export const t = {
   customCta: "WhatsApp to order",
   custom: {
     intro: "Tell us what you need and we'll reply on WhatsApp with the price and availability.",
-    qty: "How many chang", date: "Date needed", occasion: "Occasion", choose: "Choose…",
-    occasions: ["Gift", "Event or gathering", "Corporate order", "Festive season", "Other"],
+    qty: "How many chang", qtyOther: "Other", date: "Date needed", occasion: "Occasion", optional: "(optional)", choose: "Choose…",
+    next: "Next: your details", stepOf: (n: number) => `Step ${n} of 2`,
+    occasions: ["Gift", "Event", "Corporate", "Festive", "Other"],
     notesPh: "E.g. hanging bunches, gift boxes, budget, time",
     send: "Send on WhatsApp", again: "Open WhatsApp again",
     sentText: "Press send in WhatsApp. We'll reply with the price and availability.",

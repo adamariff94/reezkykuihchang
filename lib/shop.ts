@@ -65,8 +65,8 @@ export const shop = {
 
   // Custom orders. price: null → shown as "Custom order" (WhatsApp us), can't be ordered on the site.
   duckRice: [
-    { id: "beefCustom", name: "Beef Chang (brown grass string)", desc: "Tied with natural brown grass string. WhatsApp us for custom orders.", price: null, image: "/images/chang-beef-custom.jpg" },
-    { id: "chickenCustom", name: "Chicken Chang (green string)", desc: "Tied with green string. WhatsApp us for custom orders.", price: null, image: "/images/chang-chicken-custom.jpg" },
+    { id: "beefCustom", name: "Beef Chang (brown grass string)", desc: "Tied with natural brown grass string. Perfect for gifts and events.", price: null, image: "/images/chang-beef-custom.jpg" },
+    { id: "chickenCustom", name: "Chicken Chang (green string)", desc: "Tied with green string. Perfect for gifts and events.", price: null, image: "/images/chang-chicken-custom.jpg" },
   ] as MenuItem[],
 
   // ---------------- OPEN ORDER DATES ----------------
