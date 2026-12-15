@@ -12,12 +12,12 @@ export function Header() {
         </Link>
         <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Main">
           {t.nav.map(([label, href]) => (
-            <Link key={href} href={href} className="rounded-full px-3 py-2 font-bold text-maroon-dark hover:bg-maroon/10">
+            <Link key={href} href={href} className="rounded-full px-3 py-2 font-bold text-maroon-dark transition-colors hover:bg-maroon/10">
               {label}
             </Link>
           ))}
         </nav>
-        <Link href="/order" className="flex h-11 items-center rounded-full bg-chili px-5 font-extrabold text-white shadow-[0_3px_0_#8e1b1b]">
+        <Link href="/order" className="press btn-shine flex h-11 items-center rounded-full bg-chili px-5 font-extrabold text-white shadow-[0_3px_0_#8e1b1b]">
           {t.navOrder}
         </Link>
       </div>
