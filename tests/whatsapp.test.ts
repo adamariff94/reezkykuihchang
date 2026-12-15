@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { shop } from "../lib/shop";
 import { calculate, type Cart } from "../lib/pricing";
-import { bookEntry, buildMessage, makeOrderRef, whatsappLink } from "../lib/whatsapp";
+import { bookEntry, buildCustomMessage, buildMessage, makeOrderRef, whatsappLink } from "../lib/whatsapp";
 
 const s = structuredClone(shop);
 s.delivery.areas = [
@@ -71,5 +71,17 @@ describe("WhatsApp message", () => {
   it("builds a wa.me link with the text encoded", () => {
     const url = whatsappLink("60125850767", "Hi & *test*\nline 2");
     expect(url).toBe("https://wa.me/60125850767?text=Hi%20%26%20*test*%0Aline%202");
+  });
+});
+
+
+describe("custom order message", () => {
+  it("lists every detail the owners need", () => {
+    const m = buildCustomMessage({ item: "Beef Chang (brown grass string)", qty: "30", date: "2027-01-09", occasion: "Event or gathering", area: "Kuching City A (within 10 km)", name: "Aina", phone: "012-345 6789", address: "Jalan Song", notes: "" });
+    expect(m).toContain("*Beef Chang (brown grass string)*");
+    expect(m).toContain("Quantity: 30");
+    expect(m).toContain("Name: Aina");
+    expect(m).toContain("Phone: 012-345 6789");
+    expect(m).not.toContain("Notes:");
   });
 });

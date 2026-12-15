@@ -4,9 +4,9 @@ import Link from "next/link";
 import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { shop } from "@/lib/shop";
+import { CustomOrderButton } from "./CustomOrder";
 import { formatCutoff, formatDayGroup, groupConsecutive } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
-import { whatsappLink } from "@/lib/whatsapp";
 import { HalalStamp, SectionTitle, StepBadge } from "./Brand";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -125,9 +125,7 @@ export function HomeContent() {
                     {soon ? (
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-gold/20 px-3 py-0.5 text-sm font-extrabold tracking-wide whitespace-nowrap text-maroon uppercase">{t.comingSoon}</span>
-                        <a href={whatsappLink(shop.whatsapp, t.customMsg(m.name))} target="_blank" rel="noopener" className="press inline-flex min-h-11 items-center rounded-full bg-[#117a41] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b5a2f]">
-                          {t.customCta}
-                        </a>
+<CustomOrderButton item={m.name} />
                       </span>
                     ) : (
                       <>

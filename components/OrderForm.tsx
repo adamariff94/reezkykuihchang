@@ -5,6 +5,7 @@ import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { Stepper } from "./Stepper";
 import { shop } from "@/lib/shop";
+import { CustomOrderButton } from "./CustomOrder";
 import { calculate, type Cart } from "@/lib/pricing";
 import { formatDay, formatCutoff } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
@@ -272,7 +273,7 @@ export function OrderForm() {
                     <p className="font-display text-lg leading-tight font-extrabold">{d.name}</p>
                     <p className="text-sm">{d.desc}</p>
                     <p className="font-bold text-chili">{d.price === null ? (
-                      <a href={whatsappLink(shop.whatsapp, t.customMsg(d.name))} target="_blank" rel="noopener" className="press mt-1 inline-flex min-h-11 items-center rounded-full bg-[#117a41] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b5a2f]">{t.customCta}</a>
+                      <CustomOrderButton item={d.name} className="mt-1" />
                     ) : formatRM(toSen(d.price))}</p>
                   </div>
                   </div>

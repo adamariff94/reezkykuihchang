@@ -94,6 +94,11 @@ header img { transition: height .3s ease; }
 .scrolled header { box-shadow: 0 6px 18px -10px rgba(92,23,23,.5); }
 .scrolled header img { height: 2.6rem; }
 
+/* Custom-order sheet slides up from the bottom on phones */
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+dialog.sheet[open] { animation: sheet-up .35s cubic-bezier(.2,.7,.2,1); }
+dialog.sheet::backdrop { backdrop-filter: blur(2px); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   [data-reveal] { opacity: 1 !important; transform: none !important; }

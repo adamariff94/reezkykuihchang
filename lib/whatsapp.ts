@@ -69,3 +69,27 @@ export function bookEntry(args: { shop: Shop; date: string; cart: Cart; price: P
     notes: customer.notes.trim(),
   };
 }
+
+/** Custom-order enquiry (custom-order cards). Filled from the short form on the site. */
+export type CustomOrder = {
+  item: string; qty: string; date: string; occasion: string; area: string;
+  name: string; phone: string; address: string; notes: string;
+};
+export function buildCustomMessage(o: CustomOrder): string {
+  const lines = [
+    `Hi Reezky Kuih Chang, I'd like a custom order:`,
+    `*${o.item}*`,
+    ``,
+    `Quantity: ${o.qty}`,
+    `Date needed: ${o.date ? formatDay(o.date) : ""}`,
+    `Occasion: ${o.occasion}`,
+    `Delivery area: ${o.area}`,
+    ``,
+    `Name: ${o.name}`,
+    `Phone: ${o.phone}`,
+    `Address: ${o.address}`,
+  ];
+  if (o.notes.trim()) lines.push(`Notes: ${o.notes.trim()}`);
+  lines.push(``, `Please let me know the price and availability. Thank you!`);
+  return lines.join("\n");
+}
