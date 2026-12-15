@@ -212,7 +212,9 @@ export function HomeContent() {
           <div className="text-center">
             <p className="text-xs font-extrabold tracking-wide text-maroon uppercase">{t.qrTitle}</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- plain img so long-press "save image" works on phones */}
-            <img src={shop.qrImage} alt="DuitNow QR for Reezky Kuih Chang" width={572} height={669} loading="lazy" className="mx-auto mt-2 h-auto w-full max-w-[240px] rounded-2xl border-4 border-[#ED2C67] bg-white" />
+            <img src={shop.qrImage} alt="DuitNow QR for Reezky Kuih Chang" width={681} height={684} loading="lazy" className="mx-auto mt-2 h-auto w-full max-w-[240px] rounded-2xl border-4 border-[#ED2C67] bg-white" />
+            <p className="mt-2 text-xs font-bold tracking-wide text-ink/70 uppercase">Pay to</p>
+            <p className="font-extrabold text-maroon-dark">{shop.qrName}</p>
           </div>
         </div>
       </section>

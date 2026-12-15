@@ -30,7 +30,8 @@ export const shop = {
   halalLabel: "Muslim product · Halal",
 
   // Their DuitNow QR image, saved in /public. No account numbers in text, ever.
-  qrImage: "/images/duitnow-qr.jpg",
+  qrImage: "/images/duitnow-qr-code.png", // just the QR code, cropped from their bank QR
+  qrName: "NUR PATRICIA NEITA BINTI ATIEN", // the name customers see when they scan, shown under the QR
 
   // Logos: 01 = main logo (header, hero, add-ons), 02 = round badge (footer, coming-soon items)
   logoMain: "/images/logo-01.webp",
