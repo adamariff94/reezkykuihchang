@@ -121,7 +121,7 @@ export function HomeContent() {
                 <div className="flex flex-1 flex-col p-4">
                   <h3 className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{m.name}</h3>
                   <p className="text-sm">{m.desc}</p>
-                  <p className="mt-auto pt-2">
+                  <div className="mt-auto pt-2">
                     {soon ? (
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-gold/20 px-3 py-0.5 text-sm font-extrabold tracking-wide whitespace-nowrap text-maroon uppercase">{t.comingSoon}</span>
@@ -133,7 +133,7 @@ export function HomeContent() {
                         <span className="ml-2 text-sm font-bold text-ink/75">{t.perPiece}</span>
                       </>
                     )}
-                  </p>
+                  </div>
                 </div>
               </article>
             );
