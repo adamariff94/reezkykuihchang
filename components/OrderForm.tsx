@@ -272,9 +272,9 @@ export function OrderForm() {
                   <div>
                     <p className="font-display text-lg leading-tight font-extrabold">{d.name}</p>
                     <p className="text-sm">{d.desc}</p>
-                    <p className="font-bold text-chili">{d.price === null ? (
+                    <div className="font-bold text-chili">{d.price === null ? (
                       <CustomOrderButton item={d.name} className="mt-1" />
-                    ) : formatRM(toSen(d.price))}</p>
+                    ) : formatRM(toSen(d.price))}</div>
                   </div>
                   </div>
                   {d.price !== null && <Stepper label={d.name} value={cart.duckRice[d.id] ?? 0} onChange={(n) => set("duckRice", d.id, n)} />}

@@ -32,7 +32,18 @@ export function Motion() {
       { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
     );
     els.filter((el) => !el.classList.contains("is-in")).forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    // React can swap parts of the page after this runs (e.g. a re-render): watch new ones too,
+    // so nothing ever stays hidden.
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts)
+        m.addedNodes.forEach((n) => {
+          if (!(n instanceof HTMLElement)) return;
+          const found = [n, ...n.querySelectorAll<HTMLElement>("[data-reveal]")].filter((e) => e.matches("[data-reveal]:not(.is-in)"));
+          found.forEach((e) => io.observe(e));
+        });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); };
   }, [path]);
 
   useEffect(() => {
