@@ -71,7 +71,7 @@ export function HomeContent() {
             </div>
           </div>
           <div className="-order-1 md:order-1">
-            <Image src={shop.logoMain} alt="Reezky Kuih Chang logo" width={600} height={400} loading="eager" sizes="(min-width:768px) 288px, (min-width:640px) 256px, 176px" className="h-auto w-44 sm:w-64 md:w-72" />
+            <Image src={shop.logoMain} alt="Reezky Kuih Chang logo" width={1000} height={782} loading="eager" sizes="(min-width:768px) 288px, (min-width:640px) 256px, 176px" className="h-auto w-44 sm:w-64 md:w-72" />
             <HalalStamp label={shop.halalLabel} className="mt-4" />
             <h1 className="mt-4 font-display text-[2.4rem] leading-[1.05] font-extrabold text-balance text-maroon-dark sm:text-5xl lg:text-6xl">{t.heroTitle}</h1>
             <p className="mt-3 max-w-xl text-lg text-ink/85">{t.heroSub}</p>
@@ -106,10 +106,11 @@ export function HomeContent() {
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {menu.map((m) => {
             const soon = m.price === null;
+            const logoPic = m.image === shop.logoMain || m.image === shop.logoBadge;
             return (
               <article key={m.id} className="flex overflow-hidden rounded-3xl border-2 border-gold/30 bg-white sm:flex-col">
-                <div className={`relative aspect-square w-32 shrink-0 sm:w-auto ${soon ? "bg-champagne" : "bg-white"}`}>
-                  <Image src={m.image} alt={soon ? `${m.name}, coming soon` : m.name} fill className={soon ? "object-contain p-4 opacity-90" : "object-cover"} sizes="(min-width:1024px) 240px, (min-width:640px) 50vw, 128px" />
+                <div className={`relative aspect-square w-32 shrink-0 sm:w-auto ${logoPic ? "bg-champagne" : "bg-white"}`}>
+                  <Image src={m.image} alt={soon ? `${m.name}, custom order` : m.name} fill className={logoPic ? "object-contain p-4" : "object-cover"} sizes="(min-width:1024px) 240px, (min-width:640px) 50vw, 128px" />
                 </div>
                 <div className="flex flex-1 flex-col p-4">
                   <h3 className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{m.name}</h3>
@@ -130,7 +131,7 @@ export function HomeContent() {
           })}
         </div>
         <div className="mt-5 flex flex-col items-center gap-4 rounded-3xl border-2 border-gold bg-white p-4 sm:flex-row sm:items-center">
-          <Image src={shop.logoMain} alt="" width={600} height={400} sizes="160px" className="h-auto w-40 shrink-0" />
+          <Image src={shop.logoMain} alt="" width={1000} height={782} sizes="160px" className="h-auto w-40 shrink-0" />
           <div className="text-center sm:text-left">
             <p className="font-display text-lg font-extrabold text-maroon-dark">{t.addonsTitle}</p>
             <ul>
@@ -183,11 +184,12 @@ export function HomeContent() {
           <SectionTitle>{t.galleryTitle}</SectionTitle>
           <p className="mt-3 max-w-2xl text-lg">{t.galleryText}</p>
         </div>
-        <div className="mx-auto mt-5 flex max-w-5xl snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] md:grid md:grid-cols-3 md:overflow-visible">
+        {/* One photo: full width (capped on desktop). More photos: swipe on phones, grid on desktop */}
+        <div className={shop.gallery.length === 1 ? "mx-auto mt-5 max-w-2xl" : "mx-auto mt-5 flex max-w-5xl snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] md:grid md:grid-cols-3 md:overflow-visible"}>
           {shop.gallery.map((g) => (
-            <figure key={g.src} className="w-[85%] shrink-0 snap-start md:w-auto">
+            <figure key={g.src} className={shop.gallery.length === 1 ? "" : "w-[85%] shrink-0 snap-start md:w-auto"}>
               <div className="relative aspect-[3/2] overflow-hidden rounded-3xl border-4 border-white bg-white shadow-[0_4px_0_#d9c193]">
-                <Image src={g.src} alt={g.caption} fill className="object-cover" sizes="(min-width:768px) 330px, 85vw" />
+                <Image src={g.src} alt={g.caption} fill className="object-cover" sizes={shop.gallery.length === 1 ? "(min-width:704px) 672px, 100vw" : "(min-width:768px) 330px, 85vw"} />
               </div>
               <figcaption className="mt-2 font-display text-lg leading-snug font-extrabold text-maroon-dark italic">“{g.caption}”</figcaption>
             </figure>
@@ -219,11 +221,11 @@ export function HomeContent() {
         </div>
       </section>
 
-      {/* GATHERINGS & EVENTS: logo, 4 photos shown in full, custom-order line + WhatsApp */}
+      {/* GATHERINGS & EVENTS: logo, photos shown in full, custom-order line + WhatsApp */}
       <section id="events" className={`${wrap} my-14 scroll-mt-24`}>
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <SectionTitle>{t.eventsTitle}</SectionTitle>
-          <Image src={shop.logoMain} alt="" width={600} height={400} sizes="176px" className="h-auto w-36 sm:w-44" />
+          <Image src={shop.logoMain} alt="" width={1000} height={782} sizes="176px" className="h-auto w-36 sm:w-44" />
         </div>
         {/* One photo under another, full width (capped on big screens so posters stay readable, not huge) */}
         <div className="mx-auto mt-5 flex max-w-2xl flex-col gap-4">

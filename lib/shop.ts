@@ -6,7 +6,7 @@
 
    Quick rules
    - Anything marked TODO is waiting for real info.
-   - price: null  →  shown as "coming soon" and can't be ordered yet.
+   - price: null  →  shown as "custom order" and can't be ordered yet.
    - fee: null    →  "fee confirmed on WhatsApp" (no QR shown, pay later).
    - Times are Kuching time. Format: "YYYY-MM-DD HH:MM" (24-hour).
    - Every name has "...".
@@ -33,9 +33,9 @@ export const shop = {
   qrImage: "/images/duitnow-qr-code.png", // just the QR code, cropped from their bank QR
   qrName: "NUR PATRICIA NEITA BINTI ATIEN", // the name customers see when they scan, shown under the QR
 
-  // Logos: 01 = main logo (header, hero, add-ons), 02 = round badge (footer, coming-soon items)
-  logoMain: "/images/logo-01.webp",
-  logoBadge: "/images/logo-02.webp",
+  // Logo (logo.reezky.latest from the owners), used everywhere: header, hero, add-ons, footer, 404
+  logoMain: "/images/logo-latest.webp",
+  logoBadge: "/images/logo-latest.webp",
 
   minChang: 2,
 
@@ -43,14 +43,14 @@ export const shop = {
   chang: [
     {
       id: "beef",
-      name: "Chang Daging",
+      name: "Beef Chang",
       desc: "Traditional glutinous rice dumpling filled with flavourful, tender beef, wrapped in fragrant bamboo leaves.",
       price: 7,
       image: "/images/chang-daging.jpg",
     },
     {
       id: "chicken",
-      name: "Chang Ayam",
+      name: "Chicken Chang",
       desc: "Traditional glutinous rice dumpling filled with savoury, tender chicken, wrapped in fragrant bamboo leaves.",
       price: 6,
       image: "/images/chang-ayam.jpg",
@@ -63,10 +63,11 @@ export const shop = {
     { id: "saltedEgg", name: "Salted egg yolk", price: 1 },
   ] as Addon[],
 
-  // Other items. price: null → shown as "Coming soon" with the round logo, can't be ordered yet.
+  // Custom orders. price: null → shown as "Custom order" (WhatsApp us), can't be ordered on the site.
+  // TODO: photo for the green-string Chicken Chang (pic.bachang.batch.04.png). Uses the logo until it arrives.
   duckRice: [
-    { id: "duck", name: "Nasi Itik", desc: "Duck rice.", price: null, image: "/images/logo-02.webp" },
-    { id: "curryPuff", name: "Karipap", desc: "Curry puff.", price: null, image: "/images/logo-02.webp" },
+    { id: "beefCustom", name: "Beef Chang (brown grass string)", desc: "Tied with natural brown grass string. WhatsApp us for custom orders.", price: null, image: "/images/chang-beef-custom.jpg" },
+    { id: "chickenCustom", name: "Chicken Chang (green string)", desc: "Tied with green string. WhatsApp us for custom orders.", price: null, image: "/images/logo-latest.webp" },
   ] as MenuItem[],
 
   // ---------------- OPEN ORDER DATES ----------------
@@ -113,15 +114,11 @@ export const shop = {
   // "Gifts for every occasion" photos with captions. Add/remove here (put files in public/images).
   gallery: [
     { src: "/images/gift-01.jpg", caption: "A tradition worth sharing, a taste worth remembering" },
-    { src: "/images/gift-02.jpg", caption: "Tradition in every wrap, love in every bite" },
-    { src: "/images/gift-03.jpg", caption: "Traditional recipe, authentic taste" },
   ],
 
   // "Gatherings & events" photos (shown in full, never cropped, because some have text on them)
   events: [
     { src: "/images/event-favourite.jpg", w: 1100, h: 1143, alt: "Beef and chicken bak chang, which one is your favourite?" },
-    { src: "/images/event-kiosk.jpg", w: 1200, h: 800, alt: "Reezky Kuih Chang kiosk with hanging chang, for events" },
-    { src: "/images/event-poster.jpg", w: 900, h: 1350, alt: "Reezky Kuih Chang poster: especially for events and gatherings" },
     { src: "/images/event-process.jpg", w: 1200, h: 800, alt: "Our traditional process: prepare, wrap and fill, fold and tie, cook slowly" },
   ],
 

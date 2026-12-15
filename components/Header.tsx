@@ -8,7 +8,7 @@ export function Header() {
     <header className="sticky top-0 z-20 border-b-4 border-gold bg-cream/95 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
         <Link href="/" aria-label={`${shop.name}, home`}>
-          <Image src={shop.logoMain} alt={shop.name} width={600} height={400} priority sizes="80px" className="h-12 w-auto" />
+          <Image src={shop.logoMain} alt={shop.name} width={1000} height={782} priority sizes="80px" className="h-12 w-auto" />
         </Link>
         <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Main">
           {t.nav.map(([label, href]) => (

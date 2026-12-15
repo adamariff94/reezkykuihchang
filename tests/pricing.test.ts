@@ -31,8 +31,8 @@ describe("price calculator", () => {
     expect(calculate(cart({}), s).problems).toContain("noItems");
   });
 
-  it("applies the 2-chang minimum even with duck rice", () => {
-    expect(calculate(cart({ duckRice: { duck: 2 } }), s).problems).toContain("minChang");
+  it("applies the 2-chang minimum even with other items", () => {
+    expect(calculate(cart({ duckRice: { [s.duckRice[0].id]: 2 } }), s).problems).toContain("minChang");
   });
 
   it("charges add-ons per piece without float errors", () => {

@@ -30,7 +30,7 @@ describe("order book passcode", () => {
 describe("order checks", () => {
   const good = {
     ref: "RKC-1112-7KQ4", date: "2026-12-11", area: "Kuching", deliverySen: 500,
-    items: [{ name: "Chang Daging", qty: 3, sen: 2100, kind: "chang" }, { name: "", qty: 2, sen: 1 }, { name: "x", qty: 0 }],
+    items: [{ name: "Beef Chang", qty: 3, sen: 2100, kind: "chang" }, { name: "", qty: 2, sen: 1 }, { name: "x", qty: 0 }],
     name: "Ana", phone: "012", address: "No 1", notes: "", status: "paid", history: [{ s: "paid", at: "2026-12-10T01:00:00Z" }],
     createdAt: "2026-12-10T01:00:00Z", updatedAt: "2026-12-10T01:00:00Z", evil: "<script>", payAfterFee: true,
   };
@@ -63,7 +63,7 @@ import { shop } from "../lib/shop";
 describe("order book uses shop.ts", () => {
   const base = cleanOrder("RKC-0201-ABCD", {
     date: "2027-01-02", area: "Kuching City A (within 10 km)", deliverySen: 1,
-    items: [{ name: "Chang Daging", qty: 3, sen: 1, kind: "chang" }, { name: "Salted egg yolk", qty: 2, sen: 1, kind: "addon" }],
+    items: [{ name: "Beef Chang", qty: 3, sen: 1, kind: "chang" }, { name: "Salted egg yolk", qty: 2, sen: 1, kind: "addon" }],
     name: "Ana", phone: "012", address: "No 1",
   })!;
 
@@ -82,7 +82,7 @@ describe("order book uses shop.ts", () => {
   it("rejects unknown items, unknown areas and too many add-ons", () => {
     expect(repriceFromShop({ ...base, items: [{ name: "Gold bar", qty: 1, sen: 1, kind: "other" }] })).toBeNull();
     expect(repriceFromShop({ ...base, area: "Mars" })).toBeNull();
-    expect(repriceFromShop({ ...base, items: [{ name: "Chang Ayam", qty: 1, sen: 600, kind: "chang" }, { name: "Ground peanuts", qty: 2, sen: 100, kind: "addon" }] })).toBeNull();
+    expect(repriceFromShop({ ...base, items: [{ name: "Chicken Chang", qty: 1, sen: 600, kind: "chang" }, { name: "Ground peanuts", qty: 2, sen: 100, kind: "addon" }] })).toBeNull();
   });
 
   it("gives the page the menu, areas and January dates", () => {
