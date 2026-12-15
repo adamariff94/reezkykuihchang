@@ -64,10 +64,9 @@ export const shop = {
   ] as Addon[],
 
   // Custom orders. price: null → shown as "Custom order" (WhatsApp us), can't be ordered on the site.
-  // TODO: photo for the green-string Chicken Chang (pic.bachang.batch.04.png). Uses the logo until it arrives.
   duckRice: [
     { id: "beefCustom", name: "Beef Chang (brown grass string)", desc: "Tied with natural brown grass string. WhatsApp us for custom orders.", price: null, image: "/images/chang-beef-custom.jpg" },
-    { id: "chickenCustom", name: "Chicken Chang (green string)", desc: "Tied with green string. WhatsApp us for custom orders.", price: null, image: "/images/logo-latest.webp" },
+    { id: "chickenCustom", name: "Chicken Chang (green string)", desc: "Tied with green string. WhatsApp us for custom orders.", price: null, image: "/images/chang-chicken-custom.jpg" },
   ] as MenuItem[],
 
   // ---------------- OPEN ORDER DATES ----------------
