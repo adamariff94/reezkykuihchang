@@ -14,7 +14,11 @@
 
 export const shop = {
   name: "Reezky Kuih Chang",
-  siteUrl: "https://reezkykuihchang.com", // TODO: real domain
+  // The site's main web address, used for Google and for link previews on WhatsApp and Facebook.
+  // Vercel fills this in by itself with the live domain (it switches to the real domain once one is added there).
+  siteUrl: process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://reezkykuihchang.vercel.app",
   instagram: "reezkykuihchang",
   facebook: "https://www.facebook.com/reezkykuihchang", // TODO: confirm the exact Facebook page link
   facebookName: "Reezky Kuih Chang",

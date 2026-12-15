@@ -497,18 +497,18 @@ function upsertLocal(o){orders=[...orders.filter((x)=>x.id!==o.id),o]}
 async function save(o,prevForUndo,text,wa){
   try{
     await call("PUT","/api/orders/"+encodeURIComponent(o.id),o);
-    upsertLocal(o); render(); refresh();
+    upsertLocal(o); render();
     if(text) toast(text,prevForUndo,wa);
     return true;
   }catch(e){if(e.code!=="signed-out")toast(e.code==="full"?"The order book is full. Delete old orders, then try again.":SETUP[e.code]||"Couldn't save. Check your connection and try again.");return false}
 }
 async function remove(id){
   await call("DELETE","/api/orders/"+encodeURIComponent(id));
-  orders=orders.filter((x)=>x.id!==id); render(); refresh();
+  orders=orders.filter((x)=>x.id!==id); render();
 }
-let busy=false;
+let busy=false,lastFetch=0;
 async function refresh(){
-  if(busy||!authed) return; busy=true;
+  if(busy||!authed) return; busy=true; lastFetch=Date.now();
   try{
     take(await call("GET","/api/orders")); stale=false;
     if(!loaded||sel==null||(sel!=="all"&&!dayList().includes(sel))) sel=pickDefaultDate();
@@ -714,8 +714,10 @@ $("gateForm").addEventListener("submit",async(e)=>{
   try{take(await call("GET","/api/orders"));sel=pickDefaultDate();loaded=true;signedIn()}
   catch(e){if(e.code==="no-storage"){signedIn()}else if(e.code==="no-passcode"){$("gate").hidden=false;$("gateMsg").textContent=SETUP[e.code]}else if(e.code!=="signed-out"){$("gate").hidden=false;$("gateMsg").textContent="Couldn't reach the website. Check your connection."}}
 })();
-setInterval(()=>{if(document.visibilityState==="visible")refresh()},60000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
+// Checks for new orders every 2 minutes while the page is open, and when the phone comes back to it.
+// Not more often: the storage counts every check and has a monthly allowance.
+setInterval(()=>{if(document.visibilityState==="visible")refresh()},120000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastFetch>30000)refresh()});
 }
 </script>
 </body>

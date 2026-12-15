@@ -69,7 +69,7 @@ npm run build   # same build Vercel runs
    Delete any old `A` record on `@` and any old `CNAME` on `www` first, such as Hostinger's parking page.
    If Vercel shows different values on its Domains page, use Vercel's.
 3. Wait from a few minutes up to a few hours. Vercel adds HTTPS on its own.
-4. Update `siteUrl` in `lib/shop.ts` to the real domain (used for SEO and the sitemap).
+4. Nothing to change in the code: the site picks up the new domain by itself on the next deploy (used for Google, the sitemap and link previews).
 
 ## Order book (for the owners)
 
@@ -92,3 +92,8 @@ Changing `ORDER_BOOK_PASSCODE` (then redeploying) signs every phone out.
 - Website orders land in the book by themselves (status Check payment) when the customer taps Send on WhatsApp. Storage is Vercel Blob (private store connected to the project; sets BLOB_READ_WRITE_TOKEN). 5 sample orders show the first time; Clear samples removes them for good.
 - Prices, add-ons, delivery areas and open dates in the order book come straight from `lib/shop.ts`. Change them there only.
 - Website orders are re-priced from `lib/shop.ts` when they arrive, so a changed message can't change the price.
+
+**Storage allowance (free Vercel plan)**
+The free plan's Blob storage allows about 2,000 saves and lists and 10,000 reads a month. If it goes over, the order book stops working for 30 days.
+The order book is built to stay well under that: it checks for new orders every 2 minutes, and only downloads orders that changed.
+Avoid browsing the Blob store in the Vercel dashboard (each click counts). If the shop gets much busier, move to Vercel Pro.
