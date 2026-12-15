@@ -377,7 +377,9 @@ export function OrderForm() {
                 <p className="text-xs font-extrabold tracking-wide text-maroon uppercase">A · {t.payA}</p>
                 <p className="mt-1 font-display text-3xl font-extrabold text-chili">{t.scanToPay(formatRM(price.totalSen))}</p>
                 {/* eslint-disable-next-line @next/next/no-img-element -- plain img so long-press "save image" works on phones */}
-                <img src={shop.qrImage} alt="DuitNow QR" className="mx-auto mt-3 w-full max-w-xs rounded-2xl border-4 border-[#ED2C67] bg-white" />
+                <img src={shop.qrImage} alt="DuitNow QR" width={681} height={684} className="mx-auto mt-3 h-auto w-full max-w-[260px] rounded-2xl border-4 border-[#ED2C67] bg-white" />
+                <p className="mt-2 text-xs font-bold tracking-wide text-ink/70 uppercase">Pay to</p>
+                <p className="font-extrabold text-maroon-dark">{shop.qrName}</p>
                 <p className="mt-2 text-sm">{t.qrHelp}</p>
                 <button type="button" onClick={copyAmount} className="mt-3 h-11 rounded-full border-2 border-maroon px-5 font-bold text-maroon">
                   {copied ? t.copied : `${t.copyAmount}: ${(price.totalSen / 100).toFixed(2)}`}
