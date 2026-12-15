@@ -223,10 +223,11 @@ export function HomeContent() {
           <SectionTitle>{t.eventsTitle}</SectionTitle>
           <Image src={shop.logoMain} alt="" width={600} height={400} sizes="176px" className="h-auto w-36 sm:w-44" />
         </div>
-        <div className="mt-5 columns-2 gap-3 md:columns-4 [&>*]:mb-3">
+        {/* One photo under another, full width (capped on big screens so posters stay readable, not huge) */}
+        <div className="mx-auto mt-5 flex max-w-2xl flex-col gap-4">
           {shop.events.map((e) => (
-            <div key={e.src} className="break-inside-avoid overflow-hidden rounded-2xl border-4 border-white bg-white shadow-[0_4px_0_#e7d2a8]">
-              <Image src={e.src} alt={e.alt} width={e.w} height={e.h} sizes="(min-width:768px) 250px, 50vw" className="h-auto w-full" />
+            <div key={e.src} className="overflow-hidden rounded-2xl border-4 border-white bg-white shadow-[0_4px_0_#e7d2a8]">
+              <Image src={e.src} alt={e.alt} width={e.w} height={e.h} sizes="(min-width:704px) 672px, 100vw" className="h-auto w-full" />
             </div>
           ))}
         </div>
