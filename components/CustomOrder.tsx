@@ -7,6 +7,7 @@ import { shop } from "@/lib/shop";
 import { t } from "@/lib/copy";
 import { buildCustomMessage, whatsappLink, type CustomOrder as Form, type CustomPricing } from "@/lib/whatsapp";
 import { formatRM, toSen } from "@/lib/money";
+import { visibleDates, formatDayShort, type DateOption } from "@/lib/dates";
 
 // min-w-0 + appearance-none: iPhone date fields otherwise ignore the width and spill out of the sheet
 const input = "mt-1 block w-full min-w-0 appearance-none rounded-2xl border-2 border-maroon/30 bg-cream px-4 py-3 text-lg focus:border-maroon focus:outline-none";
@@ -17,18 +18,14 @@ function chip(on: boolean) {
   return `press rounded-full border-2 px-4 py-2 text-base font-bold ${on ? "border-maroon bg-maroon text-white" : "border-maroon/25 bg-white text-maroon-dark"}`;
 }
 
-function tomorrow() {
-  const d = new Date(Date.now() + 864e5);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 export function CustomOrderButton({ item, unitPrice, className = "" }: { item: string; unitPrice?: number; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [copied, setCopied] = useState(false);
-  const [minDate, setMinDate] = useState<string>();
+  // Same pre-order dates as /order (lib/dates.ts), worked out when the sheet opens
+  const [dates, setDates] = useState<DateOption[]>([]);
   const [f, setF] = useState<Form>({ item, qty: "", date: "", occasion: "", area: "", name: "", phone: "", address: "", notes: "" });
   const put = (k: keyof Form, v: string) => setF((o) => ({ ...o, [k]: v }));
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => put(k, e.target.value);
@@ -70,7 +67,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
 
   return (
     <>
-      <button type="button" onClick={() => { setStep(1); setMinDate(tomorrow()); setOpen(true); }} className={`press inline-flex min-h-11 items-center rounded-full bg-[#117a41] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b5a2f] ${className}`}>
+      <button type="button" onClick={() => { setStep(1); setDates(visibleDates(shop, new Date())); setOpen(true); }} className={`press inline-flex min-h-11 items-center rounded-full bg-[#117a41] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b5a2f] ${className}`}>
         {t.customCta}
       </button>
       <dialog
@@ -104,9 +101,16 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
                     <input aria-label={t.custom.qtyOther} className="w-24 min-w-0 rounded-full border-2 border-maroon/25 bg-cream px-4 py-2 text-base font-bold focus:border-maroon focus:outline-none" type="number" inputMode="numeric" min={1} placeholder={t.custom.qtyOther} value={QTY_CHIPS.includes(qty) ? "" : f.qty} onChange={set("qty")} />
                   </div>
                 </div>
-                <label className={label}>{t.custom.date}
-                  <input className={input} type="date" min={minDate} value={f.date} onChange={set("date")} />
-                </label>
+                <fieldset>
+                  <legend className={label}>{t.custom.date}</legend>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {dates.map((d) => (
+                      <button key={d.date} type="button" disabled={d.soldOut} aria-pressed={f.date === d.date} onClick={() => put("date", d.date)} className={`${chip(f.date === d.date)} disabled:opacity-40`}>
+                        {formatDayShort(d.date)}{d.soldOut ? ` · ${t.soldOut}` : ""}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
                 <div>
                   <p className={label}>{t.custom.occasion} <span className="font-normal text-ink/60">{t.custom.optional}</span></p>
                   <div className="mt-2 flex flex-wrap gap-2">
