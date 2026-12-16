@@ -5,9 +5,13 @@ import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { shop, type MenuItem } from "@/lib/shop";
 import { CustomOrderButton } from "./CustomOrder";
-import { formatCutoff, formatDayGroup, groupConsecutive } from "@/lib/dates";
+import { formatCutoff, formatDayGroup, formatDayShort, groupConsecutive } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
-import { HalalStamp, SectionTitle, StepBadge } from "./Brand";
+import { HalalStamp, RiseWords, SectionTitle, StepBadge, Steam } from "./Brand";
+import { TiltCard } from "./Fx";
+import { Gallery } from "./Gallery";
+import { closesIn } from "@/lib/calendar";
+import { useEffect, useState } from "react";
 
 const isDev = process.env.NODE_ENV === "development";
 const wrap = "mx-auto max-w-5xl px-4";
@@ -46,6 +50,7 @@ function OpenOrderTag() {
           </ul>
           {more > 0 && <p className="text-sm font-bold text-maroon">{t.moreDates(more)}</p>}
           <p className="mt-1 text-sm">{t.orderBy}: <b>{formatCutoff(next.cutoffAt)}</b></p>
+          <Countdown cutoff={next.cutoffAt} date={next.date} />
           <p className="text-sm text-ink/75">{t.cutoffRule}</p>
         </>
       ) : (
@@ -55,6 +60,23 @@ function OpenOrderTag() {
         {t.orderNow}
       </Link>
     </div>
+  );
+}
+
+/** Real countdown to the next 5pm cutoff (ticks every 20s). Not shown once it has passed. */
+function Countdown({ cutoff, date }: { cutoff: Date; date: string }) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 20_000);
+    return () => clearInterval(id);
+  }, []);
+  const left = closesIn(cutoff, now);
+  if (!left) return null;
+  return (
+    <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-maroon-dark px-3 py-1 text-sm font-bold text-cream">
+      <span className="tick-dot h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
+      {t.closesIn(formatDayShort(date), left)}
+    </p>
   );
 }
 
@@ -68,13 +90,17 @@ export function HomeContent() {
         <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-10">
           <div className="md:order-2">
             <div className="relative aspect-square overflow-hidden rounded-3xl border-4 border-gold bg-cream shadow-[0_10px_30px_-12px_rgba(92,23,23,.45)]">
-              <Image src={shop.heroImage} alt="Reezky Kuih Chang bakchang tied in a bunch, with one cut open to show the filling" fill priority className="anim-breathe object-cover" sizes="(min-width:768px) 520px, 100vw" />
+              {/* Photo is a little taller than its frame so it can drift slowly while scrolling (parallax) */}
+              <div data-parallax="-8" className="absolute inset-x-0 -top-[4%] -bottom-[12%]">
+                <Image src={shop.heroImage} alt="Reezky Kuih Chang bakchang tied in a bunch, with one cut open to show the filling" fill priority className="anim-breathe object-cover" sizes="(min-width:768px) 520px, 100vw" />
+              </div>
+              <Steam className="absolute bottom-[38%] left-[22%] h-[42%] w-[56%]" />
             </div>
           </div>
           <div className="-order-1 md:order-1">
             <Image src={shop.logoMain} alt="Reezky Kuih Chang logo" width={1000} height={782} loading="eager" sizes="(min-width:768px) 224px, (min-width:640px) 192px, 128px" className="anim-sway h-auto w-32 sm:w-48 md:w-56" />
             <HalalStamp label={shop.halalLabel} className="anim-rise mt-4 [--d:250ms]" />
-            <h1 className="anim-rise mt-4 [--d:400ms] font-display text-[2.4rem] leading-[1.05] font-extrabold text-balance text-maroon-dark sm:text-5xl lg:text-6xl">{t.heroTitle}</h1>
+            <RiseWords text={t.heroTitle} delayMs={400} className="mt-4 font-display text-[2.4rem] leading-[1.05] font-extrabold text-balance text-maroon-dark sm:text-5xl lg:text-6xl" />
             <p className="anim-rise mt-3 max-w-xl text-lg text-ink/85 [--d:550ms]">{t.heroSub}</p>
             <div className="anim-rise mt-6 hidden [--d:700ms] md:block">
               <OpenOrderTag />
@@ -114,9 +140,10 @@ export function HomeContent() {
             const soon = m.price === null;
             const logoPic = m.image === shop.logoMain || m.image === shop.logoBadge;
             return (
-              <article key={m.id} data-reveal style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties} className="lift flex overflow-hidden rounded-3xl border-2 border-gold/30 bg-white sm:flex-col">
+              <div key={m.id} data-reveal style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties} className="flex">
+              <TiltCard className="lift flex w-full overflow-hidden rounded-3xl border-2 border-gold/30 bg-white sm:flex-col">
                 <div className={`relative aspect-square w-32 shrink-0 sm:w-auto ${logoPic ? "bg-champagne" : "bg-white"}`}>
-                  <Image src={m.image} alt={soon ? `${m.name}, custom order` : m.name} fill className={`lift-img ${logoPic ? "object-contain p-4" : "object-cover"}`} sizes="(min-width:1024px) 240px, (min-width:640px) 50vw, 128px" />
+                  <Image src={m.image} alt={soon ? `${m.name}, custom order` : m.name} fill className={`lift-img reveal-zoom ${logoPic ? "object-contain p-4" : "object-cover"}`} sizes="(min-width:1024px) 240px, (min-width:640px) 50vw, 128px" />
                 </div>
                 <div className="flex flex-1 flex-col p-4">
                   <h3 className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{m.name}</h3>
@@ -136,7 +163,8 @@ export function HomeContent() {
                     )}
                   </div>
                 </div>
-              </article>
+              </TiltCard>
+              </div>
             );
           })}
         </div>
@@ -160,9 +188,11 @@ export function HomeContent() {
       <div className={`${wrap} mt-14 grid gap-12 md:grid-cols-2`}>
         <section>
           <SectionTitle>{t.howTitle}</SectionTitle>
-          <ol className="relative mt-5 space-y-3 before:absolute before:top-6 before:bottom-6 before:left-[2.05rem] before:border-l-2 before:border-dashed before:border-gold">
+          <ol data-steps className="relative mt-5 space-y-3 before:absolute before:top-6 before:bottom-6 before:left-[2.05rem] before:border-l-2 before:border-dashed before:border-gold">
+            {/* Solid gold line that fills down the dashes as you scroll (GSAP) */}
+            <span data-steps-fill aria-hidden="true" className="steps-fill absolute top-6 bottom-6 left-[calc(2.05rem-1px)] w-1 origin-top rounded-full bg-gold" />
             {t.steps.map((s, i) => (
-              <li key={s} data-reveal style={{ "--d": `${i * 110}ms` } as React.CSSProperties} className="group relative flex items-center gap-4 rounded-2xl bg-white p-3">
+              <li key={s} data-reveal style={{ "--d": `${i * 110}ms` } as React.CSSProperties} className="step-item group relative flex items-center gap-4 rounded-2xl bg-white p-3">
                 <StepBadge n={i + 1} />
                 <span className="font-bold">{s}</span>
               </li>
@@ -196,17 +226,8 @@ export function HomeContent() {
           <SectionTitle>{t.galleryTitle}</SectionTitle>
           <p className="mt-3 max-w-2xl text-lg">{t.galleryText}</p>
         </div>
-        {/* One photo: full width (capped on desktop). More photos: swipe on phones, grid on desktop */}
-        <div className={shop.gallery.length === 1 ? "mx-auto mt-5 max-w-2xl" : "mx-auto mt-5 flex max-w-5xl snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] md:grid md:grid-cols-3 md:overflow-visible"}>
-          {shop.gallery.map((g) => (
-            <figure key={g.src} data-reveal="zoom" className={shop.gallery.length === 1 ? "" : "w-[85%] shrink-0 snap-start md:w-auto"}>
-              <div className="lift relative aspect-[3/2] overflow-hidden rounded-3xl border-4 border-white bg-white shadow-[0_4px_0_#d9c193]">
-                <Image src={g.src} alt={g.caption} fill className="lift-img object-cover" sizes={shop.gallery.length === 1 ? "(min-width:704px) 672px, 100vw" : "(min-width:768px) 330px, 85vw"} />
-              </div>
-              <figcaption className="mt-2 font-display text-lg leading-snug font-extrabold text-maroon-dark italic">“{g.caption}”</figcaption>
-            </figure>
-          ))}
-        </div>
+        {/* One photo: shown large. Add more in lib/shop.ts and it becomes a swipe gallery */}
+        <Gallery photos={shop.gallery} />
 
         <div data-reveal className="mx-auto mt-10 grid max-w-5xl items-center gap-6 rounded-3xl border-2 border-gold bg-white p-5 md:grid-cols-[1.3fr_1fr] md:p-8">
           <div>

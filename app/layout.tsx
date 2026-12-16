@@ -4,6 +4,8 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Motion } from "@/components/Motion";
+import { ScrollFx } from "@/components/ScrollFx";
+import { MotionProvider } from "@/components/Fx";
 import { shop } from "@/lib/shop";
 
 // Every page is pre-built at deploy time. Build fails if something makes a page server-rendered.
@@ -30,10 +32,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${body.variable} ${heading.variable}`}>
       <body className="min-h-screen font-sans antialiased">
-        <Header />
-        {children}
-        <Footer />
+        <MotionProvider>
+          <Header />
+          {children}
+          <Footer />
+        </MotionProvider>
         <Motion />
+        <ScrollFx />
       </body>
     </html>
   );
