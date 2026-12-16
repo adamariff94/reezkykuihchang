@@ -5,7 +5,7 @@ import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { shop, type MenuItem } from "@/lib/shop";
 import { CustomOrderButton } from "./CustomOrder";
-import { formatCutoff, formatDayGroup, formatDayShort, groupConsecutive } from "@/lib/dates";
+import { formatCutoff, formatDayGroup, groupConsecutive } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
 import { HalalStamp, RiseWords, SectionTitle, StepBadge, Steam } from "./Brand";
 import { TiltCard } from "./Fx";
@@ -22,23 +22,23 @@ function Placeholder({ children }: { children: React.ReactNode }) {
 }
 
 /** The "order tag" with open dates. Reserves its height while dates load, so nothing jumps. */
-function OpenOrderTag() {
+function OpenOrderTag({ show = TAG_GROUPS }: { show?: number }) {
   const dates = useOpenDates();
   const next = dates?.find((d) => !d.soldOut);
   const groups = dates ? groupConsecutive(dates) : [];
-  const more = groups.slice(TAG_GROUPS).reduce((n, g) => n + g.length, 0);
+  const more = groups.slice(show).reduce((n, g) => n + g.length, 0);
   return (
     <div className="tag-card relative rounded-3xl border-2 border-gold/60 bg-white p-5 text-ink shadow-[0_6px_0_#d9a23a]" aria-live="polite">
       {dates === null ? (
-        <div className="animate-pulse space-y-2" style={{ minHeight: 34 + TAG_GROUPS * 34 + 24 }}>
+        <div className="animate-pulse space-y-2" style={{ minHeight: 34 + show * 34 + 24 }}>
           <div className="h-4 w-40 rounded bg-maroon/10" />
-          {Array.from({ length: TAG_GROUPS }, (_, i) => <div key={i} className="h-7 w-56 rounded bg-maroon/10" />)}
+          {Array.from({ length: show }, (_, i) => <div key={i} className="h-7 w-56 rounded bg-maroon/10" />)}
         </div>
       ) : next ? (
         <>
           <p className="text-sm font-extrabold tracking-wide text-maroon uppercase">{t.nextOpen}</p>
           <ul className="mt-1 space-y-0.5">
-            {groups.slice(0, TAG_GROUPS).map((g) => {
+            {groups.slice(0, show).map((g) => {
               const allSold = g.every((d) => d.soldOut);
               return (
                 <li key={g[0].date} className={`font-display text-2xl font-extrabold ${allSold ? "text-ink/50 line-through" : "text-chili"}`}>
@@ -50,7 +50,7 @@ function OpenOrderTag() {
           </ul>
           {more > 0 && <p className="text-sm font-bold text-maroon">{t.moreDates(more)}</p>}
           <p className="mt-1 text-sm">{t.orderBy}: <b>{formatCutoff(next.cutoffAt)}</b></p>
-          <Countdown cutoff={next.cutoffAt} date={next.date} />
+          <Countdown cutoff={next.cutoffAt} />
           <p className="text-sm text-ink/75">{t.cutoffRule}</p>
         </>
       ) : (
@@ -64,7 +64,7 @@ function OpenOrderTag() {
 }
 
 /** Real countdown to the next 5pm cutoff (ticks every 20s). Not shown once it has passed. */
-function Countdown({ cutoff, date }: { cutoff: Date; date: string }) {
+function Countdown({ cutoff }: { cutoff: Date }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 20_000);
@@ -73,9 +73,9 @@ function Countdown({ cutoff, date }: { cutoff: Date; date: string }) {
   const left = closesIn(cutoff, now);
   if (!left) return null;
   return (
-    <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-maroon-dark px-3 py-1 text-sm font-bold text-cream">
+    <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-maroon-dark px-3 py-1 text-sm font-bold whitespace-nowrap text-cream">
       <span className="tick-dot h-2 w-2 rounded-full bg-gold" aria-hidden="true" />
-      {t.closesIn(formatDayShort(date), left)}
+      {t.closesIn(left)}
     </p>
   );
 }
@@ -86,7 +86,7 @@ export function HomeContent() {
   return (
     <main>
       {/* HERO: one column on phones; logo, text + order tag left, photo right on desktop */}
-      <section className="champagne-bg px-4 pt-6 pb-10 text-ink md:py-14">
+      <section className="champagne-bg px-4 pt-6 pb-10 text-ink md:py-10">
         <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-10">
           <div className="md:order-2">
             <div className="relative aspect-square overflow-hidden rounded-3xl border-4 border-gold bg-cream shadow-[0_10px_30px_-12px_rgba(92,23,23,.45)]">
@@ -94,16 +94,17 @@ export function HomeContent() {
               <div data-parallax="-8" className="absolute inset-x-0 -top-[4%] -bottom-[12%]">
                 <Image src={shop.heroImage} alt="Reezky Kuih Chang bakchang tied in a bunch, with one cut open to show the filling" fill priority className="anim-breathe object-cover" sizes="(min-width:768px) 520px, 100vw" />
               </div>
-              <Steam className="absolute bottom-[38%] left-[22%] h-[42%] w-[56%]" />
+              <Steam className="absolute bottom-[27%] left-[30%] h-[42%] w-[28%]" />
             </div>
           </div>
           <div className="-order-1 md:order-1">
-            <Image src={shop.logoMain} alt="Reezky Kuih Chang logo" width={1000} height={782} loading="eager" sizes="(min-width:768px) 224px, (min-width:640px) 192px, 128px" className="anim-sway h-auto w-32 sm:w-48 md:w-56" />
+            <Image src={shop.logoMain} alt="Reezky Kuih Chang logo" width={1000} height={782} loading="eager" sizes="(min-width:768px) 224px, (min-width:640px) 192px, 128px" className="anim-sway h-auto w-32 sm:w-48 md:w-28 lg:w-32 md:[@media(max-height:820px)]:hidden" />
             <HalalStamp label={shop.halalLabel} className="anim-rise mt-4 [--d:250ms]" />
-            <RiseWords text={t.heroTitle} delayMs={400} className="mt-4 font-display text-[2.4rem] leading-[1.05] font-extrabold text-balance text-maroon-dark sm:text-5xl lg:text-6xl" />
+            <RiseWords text={t.heroTitle} delayMs={400} className="mt-4 font-display text-[2.4rem] leading-[1.05] font-extrabold text-balance text-maroon-dark sm:text-5xl lg:text-[3.4rem] lg:whitespace-nowrap" />
             <p className="anim-rise mt-3 max-w-xl text-lg text-ink/85 [--d:550ms]">{t.heroSub}</p>
             <div className="anim-rise mt-6 hidden [--d:700ms] md:block">
-              <OpenOrderTag />
+              {/* Laptops: 3 date pairs, so "Order now" stays on the first screen */}
+              <OpenOrderTag show={3} />
             </div>
           </div>
           {/* Phone: the tag overlaps the bottom of the photo */}

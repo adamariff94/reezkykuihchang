@@ -70,7 +70,7 @@ export function Steam({ className = "" }: { className?: string }) {
         <path
           key={x}
           d={`M${x} 118 C ${x - 14} 95, ${x + 14} 78, ${x} 58 S ${x - 12} 22, ${x + 2} 4`}
-          fill="none" stroke="#fffaf0" strokeWidth="7" strokeLinecap="round"
+          fill="none" stroke="#fffaf0" strokeWidth="13" strokeLinecap="round"
           style={{ "--d": `${i * 1.3}s` } as React.CSSProperties}
         />
       ))}

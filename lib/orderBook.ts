@@ -317,3 +317,20 @@ export function repriceFromShop(o: Order, shop: Shop = theShop): Order | null {
   // The real Grab fee is set by the shop later and paid separately on WhatsApp, so website orders start without one.
   return { ...o, items, deliverySen: null };
 }
+
+/** Website orders must be for a date that is still open (with a short grace after the 5pm cutoff, for
+ *  customers who opened the page just before it), and meet the minimum of chang. Custom orders
+ *  (kind "other") have no minimum. Stops junk orders filling the book and using up the storage allowance. */
+export const CUTOFF_GRACE_MS = 2 * 60 * 60 * 1000;
+export function websiteOrderProblem(o: Order, shop: Shop = theShop, now = new Date()): string | null {
+  const open = visibleDates(shop, new Date(now.getTime() - CUTOFF_GRACE_MS)).find((d) => d.date === o.date);
+  if (!open || open.soldOut) return "date-closed";
+  const chang = o.items.filter((i) => i.kind === "chang").reduce((s, i) => s + i.qty, 0);
+  const custom = o.items.filter((i) => i.kind === "other").reduce((s, i) => s + i.qty, 0);
+  if (chang === 0 && custom === 0) return "no-items";
+  if (chang > 0 && chang < shop.minChang) return "below-minimum";
+  return null;
+}
+
+/** Wrong passcode tries wait a moment before the answer, which slows guessing even across servers. */
+export const wrongPasscodePause = () => new Promise((r) => setTimeout(r, 1200));

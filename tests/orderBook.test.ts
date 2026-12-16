@@ -110,3 +110,29 @@ describe("custom orders go into the order book", () => {
     expect(bookSettings(shop, new Date("2026-12-14T00:00:00Z")).others.map((x) => x.sen)).toEqual([700, 600]);
   });
 });
+
+import { websiteOrderProblem } from "../lib/orderBook";
+import { visibleDates } from "../lib/dates";
+describe("website order checks", () => {
+  const now = new Date("2026-12-20T00:00:00Z");
+  const open = visibleDates(shop, now)[0].date;
+  const mk = (date: string, items: { name: string; qty: number; sen: number; kind: "chang" | "addon" | "other" }[]) =>
+    ({ id: "RKC-0101-ABCD", ref: "RKC-0101-ABCD", date, items, area: "x", deliverySen: null, name: "A", phone: "0123456789", address: "a", notes: "", status: "new" as const, createdAt: "", updatedAt: "", history: [] });
+  it("accepts an open date with 2 chang", () => {
+    expect(websiteOrderProblem(mk(open, [{ name: "Beef Chang", qty: 2, sen: 1400, kind: "chang" }]), shop, now)).toBeNull();
+  });
+  it("rejects a closed or unknown date", () => {
+    expect(websiteOrderProblem(mk("2026-12-01", [{ name: "Beef Chang", qty: 2, sen: 1400, kind: "chang" }]), shop, now)).toBe("date-closed");
+  });
+  it("rejects below the minimum, allows custom orders", () => {
+    expect(websiteOrderProblem(mk(open, [{ name: "Beef Chang", qty: 1, sen: 700, kind: "chang" }]), shop, now)).toBe("below-minimum");
+    expect(websiteOrderProblem(mk(open, [{ name: "Beef Chang (brown grass string)", qty: 1, sen: 700, kind: "other" }]), shop, now)).toBeNull();
+  });
+  it("keeps a short grace after the cutoff", () => {
+    const d = visibleDates(shop, now)[0];
+    const justAfter = new Date(d.cutoffAt.getTime() + 30 * 60_000);
+    expect(websiteOrderProblem(mk(d.date, [{ name: "Beef Chang", qty: 2, sen: 1400, kind: "chang" }]), shop, justAfter)).toBeNull();
+    const muchLater = new Date(d.cutoffAt.getTime() + 3 * 60 * 60_000);
+    expect(websiteOrderProblem(mk(d.date, [{ name: "Beef Chang", qty: 2, sen: 1400, kind: "chang" }]), shop, muchLater)).toBe("date-closed");
+  });
+});

@@ -40,6 +40,7 @@ export function TiltCard({ children, className = "", style }: { children: React.
       ref={ref}
       onPointerMove={move}
       onPointerLeave={leave}
+      whileHover={reduce ? undefined : { y: -5 }}
       whileTap={{ scale: 0.98 }}
       style={{ ...style, rotateX, rotateY, transformPerspective: 900 }}
       className={`relative ${className}`}

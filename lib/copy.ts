@@ -5,7 +5,7 @@ export const t = {
   heroSub: "Each piece is lovingly handcrafted using carefully selected glutinous rice, savoury beef or chicken fillings and aromatic spices, wrapped in natural bamboo leaves and slowly cooked to perfection.",
   nextOpen: "Open for pre-order", noOpen: "No open order right now. Follow our Instagram for the next dates.",
   orderNow: "Order now",
-  closesIn: (day: string, left: string) => `Orders for ${day} close ${left}`, orderBy: "Next orders close", cutoffRule: "Orders close 5pm, one day before.",
+  closesIn: (left: string) => `Closes ${left}`, orderBy: "Next orders close", cutoffRule: "Orders close 5pm, one day before.",
   moreDates: (n: number) => `+ ${n} more dates on the order page`,
   stringNote: "Brown grass string = beef · Green string = chicken",
   customCta: "WhatsApp to order",
