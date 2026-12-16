@@ -94,3 +94,19 @@ describe("order book uses shop.ts", () => {
     expect(later.dates[0]).toMatchObject({ date: "2027-01-01", open: false });
   });
 });
+
+import { customBookEntry } from "../lib/whatsapp";
+
+describe("custom orders go into the order book", () => {
+  const form = { item: "Beef Chang (brown grass string)", qty: "50", date: "2027-01-09", occasion: "Event", area: "Kuching City B (10 to 25 km)", name: "Aina", phone: "0123456789", address: "Jalan Song", notes: "Office party" };
+  it("is accepted and re-priced per piece from shop.ts, Grab fee to set", () => {
+    const raw = cleanOrder("RKC-0901-ABCD", { ...customBookEntry(form, "RKC-0901-ABCD", 1), status: "new" })!;
+    const o = repriceFromShop(raw)!;
+    expect(o.items).toEqual([{ name: "Beef Chang (brown grass string)", qty: 50, sen: 35000, kind: "other" }]);
+    expect(o.deliverySen).toBeNull();
+    expect(o.notes).toBe("Custom order · Event. Office party");
+  });
+  it("lists the custom items in the book's menu", () => {
+    expect(bookSettings(shop, new Date("2026-12-14T00:00:00Z")).others.map((x) => x.sen)).toEqual([700, 600]);
+  });
+});
