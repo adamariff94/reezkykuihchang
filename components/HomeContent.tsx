@@ -172,17 +172,19 @@ export function HomeContent() {
 
         <section id="delivery" className="scroll-mt-24">
           <SectionTitle>{t.deliveryTitle}</SectionTitle>
-          <p className="mt-4">{t.deliveryIntro(shop.delivery.startTime)}</p>
+          <div className="mt-4 space-y-2">{t.deliveryText.map((p) => <p key={p}>{p}</p>)}</div>
+          <p className="mt-5 text-xs font-extrabold tracking-wide text-maroon uppercase">{t.ratesTitle}</p>
           <ul data-reveal className="mt-3 divide-y divide-maroon/10 rounded-2xl border-2 border-gold/30 bg-white">
             {shop.delivery.areas.map((a) => (
               <li key={a.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <span className="font-bold">{a.name}</span>
                 <span className={`shrink-0 font-display text-lg font-extrabold ${a.fee === null ? "text-sm text-ink/75" : "text-chili"}`}>
-                  {a.fee === null ? t.feeTbcShort : formatRM(toSen(a.fee))}
+                  {a.fee === null ? t.feeTbcShort : t.feeEstimate(formatRM(toSen(a.fee)))}
                 </span>
               </li>
             ))}
           </ul>
+          <p className="mt-3 rounded-2xl bg-gold/20 p-3 text-sm font-bold">{t.feeNotAdded}</p>
           <p className="mt-2 text-sm font-bold">{t.noPickup}</p>
           <p className="text-sm">{t.outsideNote}</p>
         </section>

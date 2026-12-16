@@ -268,7 +268,9 @@ const dayShort=(iso)=>{const d=dObj(iso);return `${DAYS[d.getDay()].slice(0,3)} 
 const todayIso=()=>isoOf(new Date());
 const pcs=(n)=>`${n} ${n===1?"pc":"pcs"}`;
 const itemsSen=(o)=>(o.items||[]).reduce((s,i)=>s+(i.sen||0),0);
-const totalSen=(o)=>itemsSen(o)+(o.deliverySen??0);
+// What the customer pays up front: chang + add-ons. The Grab fee (deliverySen) is collected separately on WhatsApp.
+const totalSen=(o)=>itemsSen(o);
+const feeOpen=(o)=>o.deliverySen==null&&o.status!=="cancelled"&&o.status!=="delivered";
 const changCount=(o)=>(o.items||[]).filter((i)=>i.kind==="chang").reduce((s,i)=>s+i.qty,0);
 const itemText=(o)=>(o.items||[]).map((i)=>i.kind==="addon"?`+ ${i.name} on ${pcs(i.qty)}`:`${i.name} × ${i.qty}`).join(", ");
 const waNumber=(p)=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="6"+d;else if(!d.startsWith("6")&&d.length<=10)d="60"+d;return d};
@@ -282,13 +284,18 @@ const findMenu=(name)=>menuAll().find((m)=>m.name.toLowerCase()===String(name).t
 const kindOf=(name)=>findMenu(name)?.kind||(/chang/i.test(name)?"chang":/peanut|egg|add-?on/i.test(name)?"addon":"other");
 const areaOrder=(name)=>{const i=SHOP.areas.findIndex((a)=>a.name===name);return i<0?99:i};
 
+/* ---- WhatsApp message with the Grab delivery fee, sent once the fee is set ---- */
+function feeMsg(o){
+  const first=String(o.name||"").trim().split(/\s+/)[0]||"there";
+  const ref=o.ref?` ${o.ref}`:"";
+  return `Hi ${first}, the Grab delivery fee for your order${ref} to ${o.area} is ${rm(o.deliverySen)}. Please pay it with our DuitNow QR and send the receipt here, then we'll send your order out. Terima kasih!`;
+}
+
 /* ---- WhatsApp update for the customer, one per status ---- */
 function update(o){
   const first=String(o.name||"").trim().split(/\s+/)[0]||"there";
   const day=o.date?dayLong(o.date):"your delivery day";
   const ref=o.ref?` ${o.ref}`:"";
-  if(o.status==="new"&&o.deliverySen==null) return "";
-  if(o.status==="new"&&o.payAfterFee) return `Hi ${first}, thank you for ordering from Reezky Kuih Chang! The delivery fee for ${o.area} is ${rm(o.deliverySen)}, so your total for order${ref} is ${rm(totalSen(o))}. Please pay with our DuitNow QR and send the receipt here. Terima kasih!`;
   return ({
     new:`Hi ${first}, thank you for ordering from Reezky Kuih Chang! We've received your order${ref} for ${day} and we're checking your payment now. We'll confirm shortly.`,
     paid:`Hi ${first}, payment received, terima kasih! Your order${ref} is confirmed for delivery on ${day}, from ${SHOP.startTime}.`,
@@ -353,20 +360,19 @@ function renderDates(){
 
 function needs(list){
   const n=list.filter((o)=>o.status==="new");
-  const fee=n.filter((o)=>o.deliverySen==null).length,pay=n.length-fee;
-  const bits=[pay&&`${pay} payment${pay>1?"s":""} to check`,fee&&`${fee} delivery fee${fee>1?"s":""} to set`].filter(Boolean);
+  const pay=n.length,fee=list.filter(feeOpen).length;
+  const bits=[pay&&`${pay} payment${pay>1?"s":""} to check`,fee&&`${fee} Grab fee${fee>1?"s":""} to set`].filter(Boolean);
   return bits.length?`<p class="todo">Needs you: ${bits.join(" · ")}</p>`:list.length?`<p class="ok">All payments checked</p>`:"";
 }
 function figures(list){
   const live=list.filter((o)=>o.status!=="cancelled");
   const paid=live.filter((o)=>o.status!=="new").reduce((s,o)=>s+totalSen(o),0);
   const owe=live.filter((o)=>o.status==="new");
-  const tbc=owe.some((o)=>o.deliverySen==null);
   return `<section class="figs" aria-label="Summary">
     <div class="fig"><div class="num">${live.length}</div><small>orders</small></div>
     <div class="fig"><div class="num">${live.filter((o)=>o.status==="new"||o.status==="paid").reduce((s,o)=>s+changCount(o),0)}</div><small>chang still to pack</small></div>
     <div class="fig"><div class="num">${rm(paid)}</div><small>paid</small></div>
-    <button type="button" class="fig owe" data-f="new"><div class="num">${rm(owe.reduce((s,o)=>s+totalSen(o),0))}</div><small>waiting on payment${tbc?" (+ fees to set)":""}</small></button></section>`;
+    <button type="button" class="fig owe" data-f="new"><div class="num">${rm(owe.reduce((s,o)=>s+totalSen(o),0))}</div><small>waiting on payment</small></button></section>`;
 }
 
 function itemList(o){
@@ -378,18 +384,19 @@ function itemList(o){
 
 function slip(o){
   const s=ST[o.status]||ST.new;
-  const tbc=o.deliverySen==null;
-  const nextLabel=s.k==="new"&&tbc?"Set delivery fee":s.next;
+  const tbc=feeOpen(o);
+  const nextLabel=s.next;
   const msg=update(o);
   return `<article class="slip ${s.k}" style="--st:${s.c}" data-id="${esc(o.id)}">
     <div class="sh"><h3>${esc(o.name||"No name")}</h3><span class="st">${esc(s.label)}</span></div>
     <div class="ref">${esc(o.ref||"")}${sel==="all"&&o.date?" · "+esc(dayShort(o.date)):""} ${o.demo?'<span class="tag">Sample</span>':""}</div>
     ${itemList(o)}
-    <div class="meta">${esc(o.area||"No area")} · ${tbc?'<span class="tbc">delivery fee to set</span>':"delivery "+rm(o.deliverySen)}</div>
+    <div class="meta">${esc(o.area||"No area")} · ${tbc?'<span class="tbc">Grab fee to set</span>':o.deliverySen==null?"":"Grab fee "+rm(o.deliverySen)+" (separate)"}</div>
     ${o.notes?`<div class="meta">Note: ${esc(o.notes)}</div>`:""}
-    <div class="tot"><span class="meta">Total</span><span class="num">${rm(totalSen(o))}${tbc?'<span class="tbc"> + fee</span>':""}</span></div>
+    <div class="tot"><span class="meta">Chang total</span><span class="num">${rm(totalSen(o))}</span></div>
     <div class="acts">
-      ${nextLabel?`<button class="btn maroon main" type="button" data-act="${nextLabel==="Set delivery fee"?"fee":"next"}">${esc(nextLabel)}</button>`:""}
+      ${nextLabel?`<button class="btn maroon main" type="button" data-act="next">${esc(nextLabel)}</button>`:""}
+      ${tbc?`<button class="btn ghost" type="button" data-act="fee">Set Grab fee</button>`:""}
       ${waNumber(o.phone).length>=10&&msg?`<a class="btn wa" href="${esc(waLink(o.phone,msg))}" target="_blank" rel="noopener">${WA_ICON}Send update</a>`:""}
       <button class="btn ghost" type="button" data-act="edit">Edit</button>
     </div>
@@ -466,7 +473,7 @@ function renderRun(){
       <div>${esc(o.address).replace(/\n/g,"<br>")}</div>
       <div class="meta">${esc(itemText(o))}</div>
       ${o.notes?`<div class="split">Note: ${esc(o.notes)}</div>`:""}
-      ${o.status==="new"?`<div class="tbc">Not paid yet: ${rm(totalSen(o))}${o.deliverySen==null?" + fee":""}</div>`:o.status==="paid"?'<div class="meta">Paid, not packed yet</div>':""}
+      ${o.status==="new"?`<div class="tbc">Not paid yet: ${rm(totalSen(o))}</div>`:o.status==="paid"?'<div class="meta">Paid, not packed yet</div>':""}
       <div class="acts">${o.status==="out"?'<button class="btn maroon" type="button" data-act="next">Delivered</button>':o.status==="packed"?'<button class="btn maroon" type="button" data-act="next">Send out</button>':""}
       ${waNumber(o.phone).length>=10&&o.status!=="delivered"?`<a class="btn wa" href="${esc(waLink(o.phone,`Hi ${String(o.name).split(/\s+/)[0]}, this is Reezky Kuih Chang. I'm outside with your order${o.ref?" "+o.ref:""}!`))}" target="_blank" rel="noopener">${WA_ICON}I'm here</a>`:""}
       <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=${esc(encodeURIComponent(String(o.address).replace(/\n/g,", ")))}" target="_blank" rel="noopener">Map</a></div>
@@ -564,10 +571,10 @@ function buildForm(o){
     ${SHOP.addons.map((a,i)=>stepper("q-a"+i,a.name,unitFor(a.name,o),qtyOf(a.name),`+${rm(unitFor(a.name,o))} per piece`)).join("")}
   </fieldset>`:""}
   <fieldset><legend>Delivery area</legend><div class="areas">
-    ${SHOP.areas.map((a)=>`<label class="area"><input type="radio" name="area" value="${esc(a.name)}" ${o.area===a.name?"checked":""}><span>${esc(a.name)}</span><span class="fee">${a.sen==null?"fee on WhatsApp":rm(a.sen)}</span></label>`).join("")}
+    ${SHOP.areas.map((a)=>`<label class="area"><input type="radio" name="area" value="${esc(a.name)}" ${o.area===a.name?"checked":""}><span>${esc(a.name)}</span><span class="fee">${a.sen==null?"fee on WhatsApp":"about "+rm(a.sen)}</span></label>`).join("")}
     ${customArea?`<label class="area"><input type="radio" name="area" value="${esc(o.area)}" checked><span>${esc(o.area)}</span></label>`:""}
   </div>
-    <div id="feeBox" hidden><label class="f" for="fFee">Delivery fee (RM)</label><input class="in" id="fFee" inputmode="decimal" placeholder="Leave blank until it's agreed" value="${o.deliverySen==null?"":(o.deliverySen/100).toFixed(2)}"></div>
+    <div id="feeBox" hidden><label class="f" for="fFee">Grab delivery fee (RM) <small>· paid separately</small></label><input class="in" id="fFee" inputmode="decimal" placeholder="Leave blank until you know the Grab price" value="${o.deliverySen==null?"":(o.deliverySen/100).toFixed(2)}"></div>
   </fieldset>
   <fieldset><legend>Customer</legend>
     <div class="grid2">
@@ -598,19 +605,19 @@ function readForm(){
   const areaName=$("fbody").querySelector('input[name=area]:checked')?.value||"";
   const area=SHOP.areas.find((a)=>a.name===areaName);
   const feeTyped=$("fFee").value.trim();
-  const deliverySen=area&&area.sen!=null?area.sen:feeTyped?toSen(feeTyped):null;
+  const deliverySen=feeTyped?toSen(feeTyped):null;
   return {items,date,areaName,area,deliverySen};
 }
 function syncForm(){
   const f=readForm();
   $("fDate").hidden=$("fbody").querySelector('input[name=day]:checked')?.value!=="other";
-  $("feeBox").hidden=!f.areaName||(f.area&&f.area.sen!=null);
+  $("feeBox").hidden=!f.areaName;
   const chang=f.items.filter((i)=>i.kind==="chang").reduce((s,i)=>s+i.qty,0);
   const items=f.items.reduce((s,i)=>s+(i.sen||0),0);
   const tooMany=f.items.some((i)=>i.kind==="addon"&&i.qty>chang);
   const warn=[tooMany&&"More add-on pieces than chang.",chang&&chang<SHOP.minChang&&`Below the minimum of ${SHOP.minChang} chang.`].filter(Boolean);
-  const fee=!f.areaName?"pick an area":f.deliverySen==null?"+ delivery fee to set":`incl. ${rm(f.deliverySen)} delivery`;
-  $("fsum").innerHTML=`<span class="num">${rm(items+(f.deliverySen??0))}</span><small>${chang} chang · ${esc(fee)}</small>${warn.length?`<small class="warn" style="color:var(--chili)">${esc(warn.join(" "))}</small>`:""}`;
+  const fee=!f.areaName?"pick an area":f.deliverySen==null?"Grab fee to set":`Grab fee ${rm(f.deliverySen)} paid separately`;
+  $("fsum").innerHTML=`<span class="num">${rm(items)}</span><small>${chang} chang · ${esc(fee)}</small>${warn.length?`<small class="warn" style="color:var(--chili)">${esc(warn.join(" "))}</small>`:""}`;
 }
 function openForm(o,focusFee){
   editing=o||null;
@@ -664,10 +671,9 @@ $("form").addEventListener("submit",async(e)=>{
     name,phone,address,notes:$("fNotes").value.trim(),status,
     createdAt:existing?.createdAt||now,updatedAt:now,history:existing&&existing.status===status?(existing.history||[]):[...(existing?.history||[]).slice(-19),{s:status,at:now}]};
   if(existing?.demo) o.demo=true;
-  if(existing?.payAfterFee||(f.area&&f.area.sen==null)||(!f.area&&existing?.deliverySen==null)) o.payAfterFee=true;
-  const feeJustSet=existing&&existing.deliverySen==null&&o.deliverySen!=null&&o.status==="new";
+  const feeJustSet=existing&&existing.deliverySen==null&&o.deliverySen!=null&&o.status!=="cancelled";
   $("saveBtn").disabled=true;
-  const m=feeJustSet?update(o):"";
+  const m=feeJustSet?feeMsg(o):"";
   const ok=await save(o,existing?{...existing}:null,existing?(feeJustSet?`Fee set for ${o.name}`:`Saved ${o.name}'s order`):`Added ${o.name}'s order`,m&&waNumber(o.phone).length>=10?waLink(o.phone,m):"");
   $("saveBtn").disabled=false;
   if(ok){closeForm(); if(sel!=="all") sel=f.date; render();}

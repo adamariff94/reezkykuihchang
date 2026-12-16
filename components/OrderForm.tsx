@@ -296,7 +296,7 @@ export function OrderForm() {
                   <option value="">Choose…</option>
                   {shop.delivery.areas.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name}: {a.fee === null ? t.feeTbc : formatRM(toSen(a.fee))}
+                      {a.name}: {a.fee === null ? t.feeTbc : t.feeEstimate(formatRM(toSen(a.fee)))}
                     </option>
                   ))}
                 </select>
@@ -354,28 +354,15 @@ export function OrderForm() {
               </div>
               <div className="mt-2 space-y-1 rounded-2xl bg-cream p-4">
                 <p className="flex justify-between"><span>{t.subtotal}</span><span className="tabular-nums">{formatRM(price.itemsSen)}</span></p>
-                <p className="flex justify-between"><span>{t.deliveryFee}</span><span className="tabular-nums">{price.deliverySen === null ? t.feeTbc : formatRM(price.deliverySen)}</span></p>
+                <p className="flex justify-between gap-3"><span className="shrink-0">{t.deliveryGrab}</span><span className="text-right text-sm">{t.feeSeparate}</span></p>
                 <p className="flex justify-between font-display text-2xl font-extrabold text-chili">
                   <span>{t.total}</span>
-                  <span className="tabular-nums">{formatRM(price.totalSen)}{price.feeToBeConfirmed && " +"}</span>
+                  <span className="tabular-nums">{formatRM(price.totalSen)}</span>
                 </p>
               </div>
             </section>
 
-            {price.feeToBeConfirmed ? (
-              <section key={shown} className={`anim-step ${card}`}>
-                <p className="rounded-2xl bg-gold/20 p-4">{t.payLater}</p>
-                <a
-                  href={whatsappLink(shop.whatsapp, message)}
-                  target="_blank"
-                  rel="noopener"
-                  onClick={send}
-                  className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-[#117a41] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]"
-                >
-                  {t.send}
-                </a>
-              </section>
-            ) : (
+            {(
               <section className={`${card} text-center`}>
                 <p className="text-xs font-extrabold tracking-wide text-maroon uppercase">A · {t.payA}</p>
                 <p className="mt-1 font-display text-3xl font-extrabold text-chili">{t.scanToPay(formatRM(price.totalSen))}</p>
@@ -417,7 +404,6 @@ export function OrderForm() {
           <div className="min-w-0 flex-1">
             <p key={price.totalSen} className="anim-pop origin-left font-display text-2xl leading-none font-extrabold tabular-nums">
               {formatRM(price.totalSen)}
-              {price.feeToBeConfirmed && <span className="text-sm"> + delivery</span>}
             </p>
             <p className="mt-1 truncate text-xs font-bold text-gold">
               {blockers.length ? t.problems[blockers[0]] : price.changCount ? t.chang(price.changCount) : t.total}

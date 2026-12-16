@@ -70,13 +70,11 @@ describe("order book uses shop.ts", () => {
   it("re-prices website orders from the menu", () => {
     const o = repriceFromShop(base)!;
     expect(o.items.map((i) => i.sen)).toEqual([2100, 200]);
-    expect(o.deliverySen).toBe(900);
   });
 
-  it("marks outside-Kuching orders as fee to confirm", () => {
-    const o = repriceFromShop({ ...base, area: "Outside Kuching" })!;
-    expect(o.deliverySen).toBeNull();
-    expect(o.payAfterFee).toBe(true);
+  it("starts every website order with the Grab fee still to set", () => {
+    expect(repriceFromShop(base)!.deliverySen).toBeNull();
+    expect(repriceFromShop({ ...base, area: "Outside Kuching" })!.deliverySen).toBeNull();
   });
 
   it("rejects unknown items, unknown areas and too many add-ons", () => {
