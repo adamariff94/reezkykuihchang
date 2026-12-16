@@ -11,6 +11,8 @@ import { formatDay, formatCutoff } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
 import { bookEntry, buildMessage, makeOrderRef, whatsappLink } from "@/lib/whatsapp";
 import { SectionTitle } from "./Brand";
+import { CountUp, SentBurst, StepSlide } from "./Fx";
+import { googleCalendarLink, icsFile } from "@/lib/calendar";
 
 /* Guided checkout: 1 Date → 2 Order → 3 Delivery → 4 Review & pay.
    One step on screen at a time; the bar at the bottom always shows the total and the next action.
@@ -179,9 +181,10 @@ export function OrderForm() {
           </button>
         )}
 
+        <StepSlide step={shown}>
         {/* ---------- 1. DATE ---------- */}
         {shown === 1 && (
-          <section key={shown} className={`anim-step ${card}`}>
+          <section key={shown} className={card}>
             <StepHeading>{t.s1}</StepHeading>
             {dates === null ? (
               <div className="mt-3 grid gap-3" aria-hidden="true">
@@ -228,7 +231,7 @@ export function OrderForm() {
 
         {/* ---------- 2. ORDER ---------- */}
         {shown === 2 && (
-          <section key={shown} className={`anim-step ${card}`}>
+          <section key={shown} className={card}>
             <StepHeading>{t.s2}</StepHeading>
             <p className="text-sm">{t.minNote(shop.minChang)}</p>
             <div className="mt-2 divide-y divide-maroon/10">
@@ -286,7 +289,7 @@ export function OrderForm() {
 
         {/* ---------- 3. DELIVERY + DETAILS ---------- */}
         {shown === 3 && (
-          <section key={shown} className={`anim-step ${card}`}>
+          <section key={shown} className={card}>
             <StepHeading>{t.s3}</StepHeading>
             <p className="text-sm">{t.deliveryFrom(shop.delivery.startTime)}</p>
             <div className="mt-3 space-y-4">
@@ -325,14 +328,28 @@ export function OrderForm() {
         {shown === 4 && (
           <>
             {sent && (
-              <div className="rounded-3xl border-2 border-[#1fa855] bg-[#117a41]/10 p-5" role="status">
-                <p className="font-display text-xl font-extrabold text-maroon-dark">{t.sentTitle}</p>
+              <div className="rounded-3xl border-2 border-[#1fa855] bg-[#117a41]/10 p-5 text-center" role="status">
+                <SentBurst logo={shop.logoMain} />
+                <p className="mt-2 font-display text-xl font-extrabold text-maroon-dark">{t.sentTitle}</p>
                 <p className="mt-1">{t.sentText}</p>
                 <p className="mt-2 text-sm text-ink/75">{t.sentAgain}</p>
+                {/* Save the delivery day in the customer's own calendar (nothing personal inside) */}
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <a
+                    href={`data:text/calendar;charset=utf-8,${encodeURIComponent(icsFile(date, shop.name, orderRef))}`}
+                    download={`${shop.name} delivery.ics`}
+                    className="press inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-maroon bg-white px-4 font-bold text-maroon"
+                  >
+                    <span aria-hidden="true">📅</span> {t.addCal}
+                  </a>
+                  <a href={googleCalendarLink(date, shop.name, orderRef)} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center px-3 text-sm font-bold text-maroon underline">
+                    {t.addCalGoogle}
+                  </a>
+                </div>
               </div>
             )}
 
-            <section key={shown} className={`anim-step ${card}`}>
+            <section key={shown} className={card}>
               <StepHeading>{t.s4}</StepHeading>
               <div className="mt-2">
                 <Row label={t.stepNames[1]} onEdit={() => go(2)}>
@@ -391,6 +408,7 @@ export function OrderForm() {
             )}
           </>
         )}
+        </StepSlide>
       </div>
 
       {/* ---------- Bottom action bar: total + one clear next action ---------- */}
@@ -402,8 +420,8 @@ export function OrderForm() {
             </button>
           )}
           <div className="min-w-0 flex-1">
-            <p key={price.totalSen} className="anim-pop origin-left font-display text-2xl leading-none font-extrabold tabular-nums">
-              {formatRM(price.totalSen)}
+            <p className="font-display text-2xl leading-none font-extrabold tabular-nums">
+              <CountUp sen={price.totalSen} format={formatRM} />
             </p>
             <p className="mt-1 truncate text-xs font-bold text-gold">
               {blockers.length ? t.problems[blockers[0]] : price.changCount ? t.chang(price.changCount) : t.total}

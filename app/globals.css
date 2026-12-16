@@ -105,3 +105,49 @@ dialog.sheet::backdrop { backdrop-filter: blur(2px); }
   [data-reveal] { opacity: 1 !important; transform: none !important; }
   .string-draw path { stroke-dashoffset: 0 !important; }
 }
+
+/* ================= MOTION v2 (Motion + GSAP) =================
+   GSAP (components/ScrollFx.tsx) takes over scroll effects once loaded; "gsap-on" marks that. */
+
+/* Header progress string: hidden until GSAP drives it */
+[data-scroll-progress] { transform: scaleX(0); }
+html:not(.gsap-on) [data-scroll-progress] { display: none; }
+
+/* Heading strings: GSAP scrubs them, so drop the CSS transition then */
+.gsap-on [data-reveal] .string-draw path { transition: none; }
+.string-knot { transform-box: fill-box; transform-origin: center; }
+html:not(.gsap-on) .motion-ready [data-reveal]:not(.is-in) .string-knot { opacity: 0; }
+
+/* Hero heading: each word rises out of a mask */
+.word-mask { display: inline-block; overflow: hidden; padding-bottom: .08em; vertical-align: bottom; }
+.word-rise { display: inline-block; animation: word-up .85s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0ms); }
+@keyframes word-up { from { transform: translateY(105%) rotate(4deg); } to { transform: none; } }
+
+/* Steam: three soft wisps drifting up and fading */
+.steam { filter: blur(5px); opacity: .9; }
+.steam path { stroke-dasharray: 40 200; stroke-dashoffset: 240; opacity: 0; animation: steam 4.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes steam { 0% { stroke-dashoffset: 240; opacity: 0; } 25% { opacity: .55; } 75% { opacity: .25; } 100% { stroke-dashoffset: 40; opacity: 0; } }
+
+/* Menu cards: subtle glare follows the mouse (TiltCard); photo settles from a zoom as it appears */
+.tilt-glare { opacity: 0; transition: opacity .3s ease; mix-blend-mode: soft-light; }
+@media (hover: hover) { .lift:hover .tilt-glare { opacity: 1; } }
+.motion-ready [data-reveal] .reveal-zoom { transition: transform 1.2s cubic-bezier(.2,.7,.2,1) .1s; }
+.motion-ready [data-reveal]:not(.is-in) .reveal-zoom { transform: scale(1.15); }
+
+/* How to order: gold fill line, and each step lights up when reached */
+.steps-fill { transform: scaleY(0); }
+html:not(.gsap-on) .steps-fill { display: none; }
+.step-item { transition: background-color .4s ease, box-shadow .4s ease, transform .4s cubic-bezier(.2,.7,.2,1); }
+.gsap-on .step-item.is-lit { background: #fff7e3; box-shadow: 0 0 0 2px var(--color-gold), 0 10px 22px -14px rgba(92,23,23,.5); transform: translateX(4px); }
+.gsap-on .step-item.is-lit > span:first-child { background: var(--color-maroon-dark); color: var(--color-gold); border-color: var(--color-gold); }
+.gsap-on .step-item > span:first-child { transition: background-color .3s, color .3s; }
+
+/* Countdown dot ticks gently */
+@keyframes tick { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+.tick-dot { animation: tick 2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .steam { display: none; }
+  .word-rise, .reveal-zoom { transform: none !important; }
+  .string-knot { opacity: 1 !important; }
+}

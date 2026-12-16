@@ -21,6 +21,8 @@ export function Header() {
           {t.navOrder}
         </Link>
       </div>
+      {/* Gold string that grows across as you read down the page */}
+      <span data-scroll-progress aria-hidden="true" className="absolute inset-x-0 -bottom-1 h-1 origin-left scale-x-0 bg-gradient-to-r from-maroon via-gold to-[#f2b632]" />
     </header>
   );
 }

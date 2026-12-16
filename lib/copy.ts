@@ -4,7 +4,8 @@ export const t = {
   heroTitle: "Reezky Kuih Chang",
   heroSub: "Each piece is lovingly handcrafted using carefully selected glutinous rice, savoury beef or chicken fillings and aromatic spices, wrapped in natural bamboo leaves and slowly cooked to perfection.",
   nextOpen: "Open for pre-order", noOpen: "No open order right now. Follow our Instagram for the next dates.",
-  orderNow: "Order now", orderBy: "Next orders close", cutoffRule: "Orders close 5pm, one day before.",
+  orderNow: "Order now",
+  closesIn: (day: string, left: string) => `Orders for ${day} close ${left}`, orderBy: "Next orders close", cutoffRule: "Orders close 5pm, one day before.",
   moreDates: (n: number) => `+ ${n} more dates on the order page`,
   stringNote: "Brown grass string = beef · Green string = chicken",
   customCta: "WhatsApp to order",
@@ -71,6 +72,7 @@ export const t = {
   sentTitle: "WhatsApp should be open now",
   sentText: "Attach your payment screenshot and press send. We'll confirm your order on WhatsApp.",
   sentAgain: "WhatsApp didn't open? Tap the green button again.",
+  addCal: "Add delivery day to calendar", addCalGoogle: "Google Calendar",
   problems: {
     date: "Pick a date", noItems: "Pick at least 2 chang", minChang: "Pick at least 2 chang",
     addonTooMany: "Add-ons can't be more than your number of chang", noArea: "Choose your delivery area",
