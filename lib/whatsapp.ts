@@ -28,17 +28,12 @@ export function buildMessage(args: {
 
   const area = shop.delivery.areas.find((a) => a.id === cart.areaId);
   out.push(`*Delivery:* ${area?.name ?? ""}`);
-  out.push(`Delivery fee: ${price.deliverySen === null ? "to be confirmed" : formatRM(price.deliverySen)}`);
-
-  out.push(
-    price.feeToBeConfirmed
-      ? `*TOTAL:* ${formatRM(price.totalSen)} + delivery fee (to be confirmed)`
-      : `*TOTAL:* ${formatRM(price.totalSen)}`,
-  );
+  out.push(`Delivery fee: by Grab, to be confirmed on WhatsApp before sending out`);
+  out.push(`*TOTAL (paid now):* ${formatRM(price.totalSen)}`);
   out.push("", `*Name:* ${customer.name.trim()}`, `*Phone:* ${customer.phone.trim()}`);
   out.push(`*Address:* ${customer.address.trim()}`);
   if (customer.notes.trim()) out.push(`*Notes:* ${customer.notes.trim()}`);
-  out.push("", price.feeToBeConfirmed ? "I'll pay once the delivery fee is confirmed." : "Receipt attached below.");
+  out.push("", "Receipt attached below.");
   return out.join("\n");
 }
 
@@ -75,7 +70,7 @@ export type CustomOrder = {
   item: string; qty: string; date: string; occasion: string; area: string;
   name: string; phone: string; address: string; notes: string;
 };
-export type CustomPricing = { unitSen: number; itemsSen: number; feeSen: number | null; totalSen: number };
+export type CustomPricing = { unitSen: number; itemsSen: number; totalSen: number };
 export function buildCustomMessage(o: CustomOrder, pr?: CustomPricing): string {
   const lines = [
     `Hi Reezky Kuih Chang, I'd like a custom order:`,
@@ -83,15 +78,15 @@ export function buildCustomMessage(o: CustomOrder, pr?: CustomPricing): string {
     ``,
     pr ? `Quantity: ${o.qty} x ${formatRM(pr.unitSen)} = ${formatRM(pr.itemsSen)}` : `Quantity: ${o.qty}`,
     `Date needed: ${o.date ? formatDay(o.date) : ""}`,
-    `Occasion: ${o.occasion}`,
+    ...(o.occasion ? [`Occasion: ${o.occasion}`] : []),
     `Delivery area: ${o.area}`,
-    ...(pr ? [pr.feeSen === null ? `Delivery fee: to be confirmed` : `Delivery fee: ${formatRM(pr.feeSen)}`, `*TOTAL:* ${formatRM(pr.totalSen)}${pr.feeSen === null ? " + delivery" : ""}`] : []),
+    ...(pr ? [`Delivery fee: by Grab, to be confirmed on WhatsApp before sending out`, `*TOTAL (paid now):* ${formatRM(pr.totalSen)}`] : []),
     ``,
     `Name: ${o.name}`,
     `Phone: ${o.phone}`,
     `Address: ${o.address}`,
   ];
   if (o.notes.trim()) lines.push(`Notes: ${o.notes.trim()}`);
-  lines.push(``, !pr ? `Please let me know the price and availability. Thank you!` : pr.feeSen === null ? `Please confirm the delivery fee and I'll pay. Thank you!` : `Receipt attached below.`);
+  lines.push(``, !pr ? `Please let me know the price and availability. Thank you!` : `Receipt attached below.`);
   return lines.join("\n");
 }

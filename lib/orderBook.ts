@@ -218,7 +218,6 @@ export function sampleOrders(now: Date): Order[] {
       items: items.map(([n, qty, sen, kind]) => ({ name: n, qty, sen, kind })),
       phone: "012-585 0767", address: `Sample address, ${area.includes("Outside") ? "Sibu" : "Kuching"}`,
       createdAt: ts, updatedAt: ts, history: [{ s: status, at: ts }], demo: true,
-      ...(fee === null ? { payAfterFee: true } : {}),
     };
   });
 }
@@ -311,6 +310,6 @@ export function repriceFromShop(o: Order, shop: Shop = theShop): Order | null {
   if (items.some((i) => i.kind === "addon" && i.qty > chang)) return null;
   const area = shop.delivery.areas.find((a) => a.name === o.area);
   if (!area) return null;
-  const deliverySen = area.fee === null ? null : toSen(area.fee);
-  return { ...o, items, deliverySen, ...(deliverySen === null ? { payAfterFee: true } : {}) };
+  // The real Grab fee is set by the shop later and paid separately on WhatsApp, so website orders start without one.
+  return { ...o, items, deliverySen: null };
 }

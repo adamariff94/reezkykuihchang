@@ -16,9 +16,8 @@ export type PriceResult = {
   lines: Line[];
   changCount: number;
   itemsSen: number;
-  deliverySen: number | null; // null = fee to be confirmed on WhatsApp
-  totalSen: number; // items + delivery (delivery counted as 0 when unknown)
-  feeToBeConfirmed: boolean;
+  deliverySen: number | null; // indicative Grab fee for the area only, never added (null = no estimate)
+  totalSen: number; // what the customer pays now: items only. The real Grab fee is settled on WhatsApp before dispatch.
   problems: PriceProblem[];
 };
 
@@ -64,8 +63,7 @@ export function calculate(cart: Cart, shop: Shop): PriceResult {
     changCount,
     itemsSen,
     deliverySen,
-    totalSen: itemsSen + (deliverySen ?? 0),
-    feeToBeConfirmed: deliverySen === null,
+    totalSen: itemsSen,
     problems: [...new Set(problems)],
   };
 }

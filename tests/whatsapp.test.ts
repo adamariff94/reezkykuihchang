@@ -28,8 +28,8 @@ describe("WhatsApp message", () => {
     expect(m).toContain("Chicken Chang x 2 = RM12.00");
     expect(m).toContain("+ Add-on: Ground peanuts (2 pcs) = RM1.00");
     expect(m).toContain("*Delivery:* Kuching Near");
-    expect(m).toContain("Delivery fee: RM5.00");
-    expect(m).toContain("*TOTAL:* RM39.00");
+    expect(m).toContain("Delivery fee: by Grab, to be confirmed on WhatsApp before sending out");
+    expect(m).toContain("*TOTAL (paid now):* RM34.00");
     expect(m).toContain("*Name:* Ana");
     expect(m).toContain("*Phone:* 012-345 6789");
     expect(m).toContain("*Address:* No 1, Jalan Song");
@@ -38,10 +38,10 @@ describe("WhatsApp message", () => {
   });
 
 
-  it("says fee to be confirmed for send-outs", () => {
+  it("pays the chang up front for every area, send-outs too", () => {
     const m = msg({ ...delivery, areaId: "miri" });
-    expect(m).toContain("RM34.00 + delivery fee (to be confirmed)");
-    expect(m).toContain("I'll pay once the delivery fee is confirmed.");
+    expect(m).toContain("*TOTAL (paid now):* RM34.00");
+    expect(m).toContain("Receipt attached below.");
   });
 
   it("adds the order ref near the top when given", () => {
@@ -88,17 +88,11 @@ describe("custom order message", () => {
 
 describe("custom order message with payment", () => {
   const base = { item: "Beef Chang (brown grass string)", qty: "30", date: "2027-01-09", occasion: "", area: "Kuching City A (within 10 km)", name: "Aina", phone: "0123456789", address: "Jalan Song", notes: "" };
-  it("shows the price, fee, total and receipt line", () => {
-    const m = buildCustomMessage(base, { unitSen: 700, itemsSen: 21000, feeSen: 900, totalSen: 21900 });
+  it("shows the price, Grab fee note, total (chang only) and receipt line", () => {
+    const m = buildCustomMessage(base, { unitSen: 700, itemsSen: 21000, totalSen: 21000 });
     expect(m).toContain("Quantity: 30 x RM7.00 = RM210.00");
-    expect(m).toContain("Delivery fee: RM9.00");
-    expect(m).toContain("*TOTAL:* RM219.00");
+    expect(m).toContain("Delivery fee: by Grab, to be confirmed on WhatsApp before sending out");
+    expect(m).toContain("*TOTAL (paid now):* RM210.00");
     expect(m).toContain("Receipt attached below.");
-  });
-  it("asks to confirm the fee when the area has none", () => {
-    const m = buildCustomMessage({ ...base, area: "Outside Kuching" }, { unitSen: 700, itemsSen: 21000, feeSen: null, totalSen: 21000 });
-    expect(m).toContain("Delivery fee: to be confirmed");
-    expect(m).toContain("*TOTAL:* RM210.00 + delivery");
-    expect(m).not.toContain("Receipt attached");
   });
 });

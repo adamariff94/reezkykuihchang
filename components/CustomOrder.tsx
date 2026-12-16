@@ -43,12 +43,10 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
   const qty = Number(f.qty) || 0;
   const missing1 = qty < 1 ? t.custom.needQty : !f.date ? t.custom.needDate : !f.area ? t.custom.needArea : "";
   const missing2 = !f.name.trim() ? t.custom.needName : f.phone.replace(/\D/g, "").length < 9 ? t.custom.needPhone : !f.address.trim() ? t.custom.needAddress : "";
-  // Same prices as the menu, plus the area's delivery fee (null = confirmed on WhatsApp, pay after)
+  // Same prices as the menu. The Grab delivery fee is never added: it's settled on WhatsApp before sending out.
   const unitSen = unitPrice ? toSen(unitPrice) : 0;
-  const area = shop.delivery.areas.find((a) => a.name === f.area);
-  const feeSen = area && area.fee !== null ? toSen(area.fee) : null;
-  const pricing: CustomPricing | undefined = unitSen ? { unitSen, itemsSen: unitSen * qty, feeSen, totalSen: unitSen * qty + (feeSen ?? 0) } : undefined;
-  const payLater = !pricing || feeSen === null;
+  const pricing: CustomPricing | undefined = unitSen ? { unitSen, itemsSen: unitSen * qty, totalSen: unitSen * qty } : undefined;
+  const payLater = !pricing;
   const waHref = whatsappLink(shop.whatsapp, buildCustomMessage(f, pricing));
   const openWa = () => window.open(waHref, "_blank", "noopener");
   const copyAmount = async () => {
@@ -148,8 +146,8 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
               <div key="s3" className="anim-step space-y-3">
                 <div className="rounded-2xl bg-cream p-4">
                   <p className="flex justify-between gap-3"><span>{f.qty} × {formatRM(unitSen)}</span><span className="tabular-nums">{formatRM(pricing.itemsSen)}</span></p>
-                  <p className="flex justify-between gap-3"><span>{t.deliveryFee}</span><span className="tabular-nums">{feeSen === null ? t.feeTbcShort : formatRM(feeSen)}</span></p>
-                  <p className="mt-1 flex justify-between gap-3 border-t border-maroon/15 pt-1 font-display text-xl font-extrabold text-maroon-dark"><span>{t.total}</span><span className="tabular-nums">{formatRM(pricing.totalSen)}{feeSen === null && " +"}</span></p>
+                  <p className="flex justify-between gap-3"><span className="shrink-0">{t.deliveryGrab}</span><span className="text-right text-sm">{t.feeSeparate}</span></p>
+                  <p className="mt-1 flex justify-between gap-3 border-t border-maroon/15 pt-1 font-display text-xl font-extrabold text-maroon-dark"><span>{t.total}</span><span className="tabular-nums">{formatRM(pricing.totalSen)}</span></p>
                 </div>
                 {payLater ? (
                   <p className="rounded-2xl bg-gold/20 p-4">{t.payLater}</p>
