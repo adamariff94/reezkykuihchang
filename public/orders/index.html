@@ -175,6 +175,61 @@ textarea.in{min-height:84px;resize:vertical}
 .card p{margin:4px 0 0;color:var(--mute);text-align:center}
 .card .btn{width:100%;margin-top:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ================= MOTION (same feel as the website) =================
+   Plays when you open a tab or a day, not on the quiet 2-minute refresh, and never while typing a search.
+   Everything sits still if the phone has "reduce motion" on. */
+.progress{position:fixed;left:0;right:0;top:0;height:4px;z-index:8;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--maroon),var(--gold),#f2b632);pointer-events:none}
+.string{overflow:visible}
+.string path{stroke-dasharray:140;stroke-dashoffset:0}
+.string .knot{transform-box:fill-box;transform-origin:center}
+.fresh .string path{animation:draw 1s .15s cubic-bezier(.6,.1,.2,1) both}
+.fresh .string .knot{animation:knot .4s 1s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes draw{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+@keyframes knot{from{transform:scale(0)}to{transform:scale(1)}}
+.fresh .lead,.fresh .fig,.fresh .slip,.fresh .krow,.fresh .pack,.fresh .stop,.fresh .tools{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.fresh.from-right>*{animation:slide-l .4s cubic-bezier(.2,.7,.2,1) both}
+.fresh.from-left>*{animation:slide-r .4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes slide-l{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes slide-r{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+.fresh .meter i{animation:fill 1s .3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fill{from{width:0}}
+.meter i{transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.btn,.chip,.pill,.tab,.fig,.area,.step button{transition:transform .12s ease,box-shadow .12s ease,filter .2s ease,background-color .2s ease}
+.btn:active,.chip:active,.pill:active,button.fig:active{transform:translateY(2px) scale(.98);box-shadow:none}
+@media(hover:hover){.btn:hover{filter:brightness(1.06)}.slip{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease}.slip:hover{transform:translateY(-3px);box-shadow:0 14px 26px -16px rgba(92,23,23,.45)}}
+.tab[aria-selected=true]{transition:box-shadow .3s ease}
+.red.shine{position:relative;overflow:hidden;isolation:isolate}
+.red.shine::after{content:"";position:absolute;inset:0 auto 0 0;width:35%;z-index:-1;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shine 4.5s ease-in-out 1.5s infinite}
+@keyframes shine{0%,70%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(320%) skewX(-20deg)}}
+/* A slip that just changed status gives a little bounce, and its status label pops */
+.slip.bump{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+.slip.bump .st,.stop.bump .n{animation:pop .45s ease-out}
+@keyframes bump{0%{transform:scale(.97)}60%{transform:scale(1.015)}100%{transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.slip::before{transition:background-color .4s ease}
+/* Delivered: gold string pieces burst and the chang logo swings, like the website's "order sent" */
+.burst{position:absolute;right:18px;top:8px;width:84px;height:84px;pointer-events:none;z-index:2}
+.burst i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4px;border-radius:50%;background:var(--gold);animation:fly 1s ease-out both}
+.burst i:nth-child(even){width:15px;height:5px;border-radius:9px;background:#a8814f}
+.burst img{position:absolute;inset:0;margin:auto;width:70px;height:auto;transform-origin:50% 0;animation:swing 1.6s ease-out both}
+@keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1);opacity:0}}
+@keyframes swing{0%{transform:scale(.3) rotate(-18deg);opacity:0}25%{transform:scale(1.05) rotate(14deg);opacity:1}45%{transform:rotate(-9deg)}65%{transform:rotate(5deg)}82%{transform:rotate(-2deg)}100%{transform:none;opacity:0}}
+.stop .n{transition:background-color .3s ease,color .3s ease}
+/* Toast slides up, order form slides up like a sheet, sign-in logo sways in */
+.toast:not([hidden]){animation:toast-up .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes toast-up{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+dialog[open]{animation:sheet .35s cubic-bezier(.2,.7,.2,1)}
+dialog[open]::backdrop{animation:fade .3s ease}
+@keyframes sheet{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+.card img{transform-origin:50% 0;animation:sway 1.4s cubic-bezier(.3,.7,.3,1) both}
+.card{animation:rise .6s .1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sway{0%{opacity:0;transform:translateY(-18px) rotate(-6deg)}55%{opacity:1;transform:translateY(0) rotate(3deg)}80%{transform:rotate(-1.2deg)}100%{transform:none}}
+.df .sum .num{display:inline-block}
+.df .sum .num.tick{animation:pop .35s ease-out}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.burst{display:none}.progress{display:none}}
+
 @media(max-width:640px){
   .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .brand img{height:52px}.brand small{font-size:12px}
@@ -206,7 +261,7 @@ textarea.in{min-height:84px;resize:vertical}
       <img src="/images/logo-small.webp" alt="Reezky Kuih Chang" width="400" height="313">
       <small>Order book</small>
     </div>
-    <button class="btn red" id="newBtn" type="button"><span>+ New</span><span class="long">order</span></button>
+    <button class="btn red shine" id="newBtn" type="button"><span>+ New</span><span class="long">order</span></button>
   </div>
   <nav class="dates" id="dates" aria-label="Delivery day"></nav>
   <div class="tabs" role="tablist">
@@ -214,6 +269,7 @@ textarea.in{min-height:84px;resize:vertical}
     <button class="tab" role="tab" data-v="kitchen" aria-selected="false">Kitchen</button>
     <button class="tab" role="tab" data-v="run" aria-selected="false">Delivery</button>
   </div>
+  <span class="progress" id="progress" aria-hidden="true"></span>
 </header>
 <main id="main"><p class="empty"><b>Opening the order book…</b>Loading your orders.</p></main>
 
@@ -254,7 +310,7 @@ const STATUS=[
 const ST=Object.fromEntries(STATUS.map((s,i)=>[s.k,{...s,i}]));
 const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const STRING='<svg class="string" viewBox="0 0 120 10" aria-hidden="true"><path d="M2 6 C 20 1, 30 9, 50 5 S 85 1, 100 5 S 115 8, 118 4" fill="none" stroke="#d9a23a" stroke-width="3" stroke-linecap="round"/></svg>';
+const STRING='<svg class="string" viewBox="0 0 132 12" aria-hidden="true"><path d="M2 6 C 20 1, 30 9, 50 5 S 85 1, 100 5 S 115 8, 118 4" fill="none" stroke="#d9a23a" stroke-width="3" stroke-linecap="round"/><g class="knot"><circle cx="122" cy="5" r="4" fill="#d9a23a" stroke="#8c2a22" stroke-width="1.5"/><path d="M122 9 l-3 3 M122 9 l3 3" stroke="#d9a23a" stroke-width="2" stroke-linecap="round"/></g></svg>';
 const WA_ICON='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3z"/></svg>';
 
 const $=(id)=>document.getElementById(id);
@@ -330,6 +386,7 @@ function parseOrder(txt){
 }
 
 /* ---- State ---- */
+let lastKey="",lastView="",justChanged=null,freshTimer=0;const lastNums={};
 let authed=false,orders=[],loaded=false,stale=false,view="orders",sel=null,filter="all",q="",editing=null,undo=null,toastTimer=0;
 const main=$("main");
 
@@ -369,11 +426,13 @@ function figures(list){
   const live=list.filter((o)=>o.status!=="cancelled");
   const paid=live.filter((o)=>o.status!=="new").reduce((s,o)=>s+totalSen(o),0);
   const owe=live.filter((o)=>o.status==="new");
+  const toPack=live.filter((o)=>o.status==="new"||o.status==="paid").reduce((s,o)=>s+changCount(o),0);
+  const oweSen=owe.reduce((s,o)=>s+totalSen(o),0);
   return `<section class="figs" aria-label="Summary">
-    <div class="fig"><div class="num">${live.length}</div><small>orders</small></div>
-    <div class="fig"><div class="num">${live.filter((o)=>o.status==="new"||o.status==="paid").reduce((s,o)=>s+changCount(o),0)}</div><small>chang still to pack</small></div>
-    <div class="fig"><div class="num">${rm(paid)}</div><small>paid</small></div>
-    <button type="button" class="fig owe" data-f="new"><div class="num">${rm(owe.reduce((s,o)=>s+totalSen(o),0))}</div><small>waiting on payment</small></button></section>`;
+    <div class="fig"><div class="num" data-count="orders" data-v="${live.length}">${live.length}</div><small>orders</small></div>
+    <div class="fig"><div class="num" data-count="pack" data-v="${toPack}">${toPack}</div><small>chang still to pack</small></div>
+    <div class="fig"><div class="num" data-count="paid" data-v="${paid}" data-rm>${rm(paid)}</div><small>paid</small></div>
+    <button type="button" class="fig owe" data-f="new"><div class="num" data-count="owe" data-v="${oweSen}" data-rm>${rm(oweSen)}</div><small>waiting on payment</small></button></section>`;
 }
 
 function itemList(o){
@@ -489,6 +548,7 @@ function render(){
   const top=(stale?`<div class="note"><p>Couldn't reach the latest orders. What you see may be out of date.</p></div>`:"")
     +(demo?`<div class="note"><p><b>${demo} sample order${demo>1?"s":""}</b> are here so you can try everything. Clear them before real orders start.</p><button class="btn ghost" type="button" id="clearDemo">Clear samples</button></div>`:"");
   main.innerHTML=top+(view==="orders"?renderOrders():view==="kitchen"?renderKitchen():renderRun())+'<button class="signout" type="button" id="signOut">Sign out on this phone</button>';
+  afterRender();
 }
 
 /* ---- Talking to the website ---- */
@@ -534,6 +594,7 @@ function toast(text,prev,wa){
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>{$("toast").hidden=true;undo=null},wa?9000:6000);
 }
 function setStatus(o,k){
+  justChanged={id:o.id,k};
   const prev={...o}, now=new Date().toISOString();
   const nu={...o,status:k,updatedAt:now,history:[...(o.history||[]).slice(-19),{s:k,at:now}]};
   const msg=update(nu);
@@ -707,6 +768,50 @@ main.addEventListener("click",async(e)=>{
   else if(a.dataset.act==="cancel") await setStatus(o,"cancelled");
   else if(a.dataset.act==="restore") await setStatus(o,"new");
 });
+/* ---- Motion: entrance when the view changes, counting numbers, bounce + burst on status change ---- */
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+const TAB_ORDER=["orders","kitchen","run"];
+function countTo(el,to,isRm){
+  const key=el.dataset.count, from=lastNums[key]??(isRm?0:0); lastNums[key]=to;
+  if(calm.matches||from===to) return;
+  const t0=performance.now(), dur=650;
+  const step=(t)=>{const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3), v=Math.round(from+(to-from)*e);
+    el.textContent=isRm?rm(v):String(v); if(p<1) requestAnimationFrame(step)};
+  el.textContent=isRm?rm(from):String(from); requestAnimationFrame(step);
+}
+function afterRender(){
+  const key=view+"|"+sel+"|"+filter;
+  if(key!==lastKey&&!calm.matches){
+    // new tab or day: things rise in one after another; tabs slide in from the side they're on
+    main.classList.remove("fresh","from-left","from-right"); void main.offsetWidth;
+    const dir=lastView&&lastView!==view?(TAB_ORDER.indexOf(view)>TAB_ORDER.indexOf(lastView)?"from-right":"from-left"):"";
+    main.classList.add("fresh"); if(dir) main.classList.add(dir);
+    main.querySelectorAll(".lead,.tools,.fig,.slip,.krow,.pack,.stop").forEach((el,i)=>el.style.setProperty("--i",Math.min(i,12)));
+    clearTimeout(freshTimer); freshTimer=setTimeout(()=>main.classList.remove("fresh","from-left","from-right"),1600);
+  }
+  lastKey=key; lastView=view;
+  main.querySelectorAll("[data-count]").forEach((el)=>countTo(el,Number(el.dataset.v)||0,el.hasAttribute("data-rm")));
+  if(justChanged){
+    const {id,k}=justChanged; justChanged=null;
+    const card=main.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if(card&&!calm.matches){
+      card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump");
+      setTimeout(()=>card.classList.remove("bump"),700);
+      if(k==="delivered"&&card.classList.contains("slip")) burst(card);
+    }
+  }
+}
+function burst(card){
+  const b=document.createElement("span"); b.className="burst"; b.setAttribute("aria-hidden","true");
+  b.innerHTML=Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2,r=40+(i%3)*14;
+    return `<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r*.8)}px;--r:${i*47%360}deg"></i>`}).join("")+'<img src="/images/logo-small.webp" alt="">';
+  card.appendChild(b); setTimeout(()=>b.remove(),1700);
+}
+// Gold string under the header grows as you scroll down the list
+{let raf=0;const onScroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const max=document.documentElement.scrollHeight-innerHeight;$("progress").style.transform=`scaleX(${max>0?Math.min(1,scrollY/max):0})`})};addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll)}
+// Order form total gives a small pop when it changes
+{let lastSum="";new MutationObserver(()=>{const n=$("fsum").querySelector(".num");if(!n||calm.matches)return;if(n.textContent!==lastSum){if(lastSum)n.classList.add("tick");lastSum=n.textContent}}).observe($("fsum"),{childList:true})}
+
 const fromHash=()=>{const h=location.hash.slice(1);view=["kitchen","run"].includes(h)?h:"orders"};
 fromHash();
 
