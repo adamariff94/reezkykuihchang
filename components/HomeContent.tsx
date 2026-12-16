@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
-import { shop } from "@/lib/shop";
+import { shop, type MenuItem } from "@/lib/shop";
 import { CustomOrderButton } from "./CustomOrder";
 import { formatCutoff, formatDayGroup, groupConsecutive } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
@@ -59,7 +59,7 @@ function OpenOrderTag() {
 }
 
 export function HomeContent() {
-  const menu = [...shop.chang, ...shop.duckRice];
+  const menu: MenuItem[] = [...shop.chang, ...shop.duckRice];
 
   return (
     <main>
@@ -67,12 +67,12 @@ export function HomeContent() {
       <section className="champagne-bg px-4 pt-6 pb-10 text-ink md:py-14">
         <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-10">
           <div className="md:order-2">
-            <div className="anim-rise relative aspect-square overflow-hidden rounded-3xl border-4 border-gold bg-cream shadow-[0_10px_30px_-12px_rgba(92,23,23,.45)]">
+            <div className="relative aspect-square overflow-hidden rounded-3xl border-4 border-gold bg-cream shadow-[0_10px_30px_-12px_rgba(92,23,23,.45)]">
               <Image src={shop.heroImage} alt="Reezky Kuih Chang bakchang tied in a bunch, with one cut open to show the filling" fill priority className="anim-breathe object-cover" sizes="(min-width:768px) 520px, 100vw" />
             </div>
           </div>
           <div className="-order-1 md:order-1">
-            <Image src={shop.logoMain} alt="Reezky Kuih Chang logo" width={1000} height={782} loading="eager" sizes="(min-width:768px) 288px, (min-width:640px) 256px, 176px" className="anim-sway h-auto w-44 sm:w-64 md:w-72" />
+            <Image src={shop.logoMain} alt="Reezky Kuih Chang logo" width={1000} height={782} loading="eager" sizes="(min-width:768px) 224px, (min-width:640px) 192px, 128px" className="anim-sway h-auto w-32 sm:w-48 md:w-56" />
             <HalalStamp label={shop.halalLabel} className="anim-rise mt-4 [--d:250ms]" />
             <h1 className="anim-rise mt-4 [--d:400ms] font-display text-[2.4rem] leading-[1.05] font-extrabold text-balance text-maroon-dark sm:text-5xl lg:text-6xl">{t.heroTitle}</h1>
             <p className="anim-rise mt-3 max-w-xl text-lg text-ink/85 [--d:550ms]">{t.heroSub}</p>
@@ -125,7 +125,8 @@ export function HomeContent() {
                     {soon ? (
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-gold/20 px-3 py-0.5 text-sm font-extrabold tracking-wide whitespace-nowrap text-maroon uppercase">{t.comingSoon}</span>
-<CustomOrderButton item={m.name} />
+                        {m.customPrice && <span className="text-sm font-bold text-ink/75">{formatRM(toSen(m.customPrice))} {t.perPiece}</span>}
+<CustomOrderButton item={m.name} unitPrice={m.customPrice} />
                       </span>
                     ) : (
                       <>

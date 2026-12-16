@@ -16,6 +16,7 @@
 
 html { scroll-behavior: smooth; }
 :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
 body { background: var(--color-cream); color: var(--color-ink); }
 
 /* Champagne bands (hero, gifts, order header) with a faint oriental lattice */

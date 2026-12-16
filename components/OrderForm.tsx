@@ -273,7 +273,7 @@ export function OrderForm() {
                     <p className="font-display text-lg leading-tight font-extrabold">{d.name}</p>
                     <p className="text-sm">{d.desc}</p>
                     <div className="font-bold text-chili">{d.price === null ? (
-                      <CustomOrderButton item={d.name} className="mt-1" />
+                      <CustomOrderButton item={d.name} unitPrice={d.customPrice} className="mt-1" />
                     ) : formatRM(toSen(d.price))}</div>
                   </div>
                   </div>

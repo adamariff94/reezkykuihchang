@@ -63,10 +63,11 @@ export const shop = {
     { id: "saltedEgg", name: "Salted egg yolk", price: 1 },
   ] as Addon[],
 
-  // Custom orders. price: null → shown as "Custom order" (WhatsApp us), can't be ordered on the site.
+  // Custom orders: price: null keeps them out of the normal order form; they're ordered through the
+  // custom-order sheet instead. customPrice = price per piece there (same as the menu), paid up front.
   duckRice: [
-    { id: "beefCustom", name: "Beef Chang (brown grass string)", desc: "Tied with natural brown grass string. WhatsApp us for custom orders.", price: null, image: "/images/chang-beef-custom.jpg" },
-    { id: "chickenCustom", name: "Chicken Chang (green string)", desc: "Tied with green string. WhatsApp us for custom orders.", price: null, image: "/images/chang-chicken-custom.jpg" },
+    { id: "beefCustom", name: "Beef Chang (brown grass string)", desc: "Tied with natural brown grass string. Perfect for gifts and events.", price: null, customPrice: 7, image: "/images/chang-beef-custom.jpg" },
+    { id: "chickenCustom", name: "Chicken Chang (green string)", desc: "Tied with green string. Perfect for gifts and events.", price: null, customPrice: 6, image: "/images/chang-chicken-custom.jpg" },
   ] as MenuItem[],
 
   // ---------------- OPEN ORDER DATES ----------------
@@ -137,7 +138,7 @@ Now everyone can serve Kuih Chang during festivals, parties and gatherings, shar
 };
 
 export type Addon = { id: string; name: string; price: number | null };
-export type MenuItem = { id: string; name: string; desc: string; price: number | null; image: string };
+export type MenuItem = { id: string; name: string; desc: string; price: number | null; customPrice?: number; image: string };
 export type OpenDate = { date: string; cutoff?: string; soldOut?: boolean };
 export type Area = { id: string; name: string; fee: number | null };
 export type Shop = typeof shop;
