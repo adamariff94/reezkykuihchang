@@ -271,7 +271,8 @@ const itemsSen=(o)=>(o.items||[]).reduce((s,i)=>s+(i.sen||0),0);
 // What the customer pays up front: chang + add-ons. The Grab fee (deliverySen) is collected separately on WhatsApp.
 const totalSen=(o)=>itemsSen(o);
 const feeOpen=(o)=>o.deliverySen==null&&o.status!=="cancelled"&&o.status!=="delivered";
-const changCount=(o)=>(o.items||[]).filter((i)=>i.kind==="chang").reduce((s,i)=>s+i.qty,0);
+// Custom-order chang (kind "other", e.g. "Beef Chang (brown grass string)") count as chang to pack too
+const changCount=(o)=>(o.items||[]).filter((i)=>i.kind==="chang"||(i.kind==="other"&&/chang/i.test(i.name))).reduce((s,i)=>s+i.qty,0);
 const itemText=(o)=>(o.items||[]).map((i)=>i.kind==="addon"?`+ ${i.name} on ${pcs(i.qty)}`:`${i.name} × ${i.qty}`).join(", ");
 const waNumber=(p)=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="6"+d;else if(!d.startsWith("6")&&d.length<=10)d="60"+d;return d};
 const waLink=(phone,text)=>`https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(text)}`;

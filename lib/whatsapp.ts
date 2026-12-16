@@ -49,6 +49,17 @@ export function makeOrderRef(date: string, rand: () => number = Math.random): st
 export const whatsappLink = (number: string, message: string) =>
   `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
+/** A custom order, as the order book stores it (custom items are priced per piece from shop.ts on the server). */
+export function customBookEntry(o: CustomOrder, ref: string, unitSen: number) {
+  const qty = Math.floor(Number(o.qty)) || 0;
+  const notes = [o.occasion && `Custom order · ${o.occasion}`, !o.occasion && "Custom order", o.notes.trim()].filter(Boolean).join(". ");
+  return {
+    ref, date: o.date, area: o.area, deliverySen: null,
+    items: [{ name: o.item, qty, sen: qty * unitSen, kind: "other" }],
+    name: o.name.trim(), phone: o.phone.trim(), address: o.address.trim(), notes,
+  };
+}
+
 /** The same order, as the owners' order book stores it. Sent when the customer taps "Send on WhatsApp". */
 export function bookEntry(args: { shop: Shop; date: string; cart: Cart; price: PriceResult; customer: Customer; orderRef: string }) {
   const { shop, date, cart, price, customer, orderRef } = args;
@@ -71,9 +82,10 @@ export type CustomOrder = {
   name: string; phone: string; address: string; notes: string;
 };
 export type CustomPricing = { unitSen: number; itemsSen: number; totalSen: number };
-export function buildCustomMessage(o: CustomOrder, pr?: CustomPricing): string {
+export function buildCustomMessage(o: CustomOrder, pr?: CustomPricing, ref?: string): string {
   const lines = [
     `Hi Reezky Kuih Chang, I'd like a custom order:`,
+    ...(ref ? [`*Order ref:* ${ref}`] : []),
     `*${o.item}*`,
     ``,
     pr ? `Quantity: ${o.qty} x ${formatRM(pr.unitSen)} = ${formatRM(pr.itemsSen)}` : `Quantity: ${o.qty}`,
