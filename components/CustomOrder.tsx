@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { shop } from "@/lib/shop";
 import { t } from "@/lib/copy";
-import { buildCustomMessage, whatsappLink, type CustomOrder as Form, type CustomPricing } from "@/lib/whatsapp";
+import { buildCustomMessage, customBookEntry, makeOrderRef, whatsappLink, type CustomOrder as Form, type CustomPricing } from "@/lib/whatsapp";
 import { formatRM, toSen } from "@/lib/money";
 import { visibleDates, formatDayShort, type DateOption } from "@/lib/dates";
 
@@ -24,6 +24,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [copied, setCopied] = useState(false);
+  const [orderRef, setOrderRef] = useState("");
   // Same pre-order dates as /order (lib/dates.ts), worked out when the sheet opens
   const [dates, setDates] = useState<DateOption[]>([]);
   const [f, setF] = useState<Form>({ item, qty: "", date: "", occasion: "", area: "", name: "", phone: "", address: "", notes: "" });
@@ -47,18 +48,28 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
   const unitSen = unitPrice ? toSen(unitPrice) : 0;
   const pricing: CustomPricing | undefined = unitSen ? { unitSen, itemsSen: unitSen * qty, totalSen: unitSen * qty } : undefined;
   const payLater = !pricing;
-  const waHref = whatsappLink(shop.whatsapp, buildCustomMessage(f, pricing));
+  const waHref = whatsappLink(shop.whatsapp, buildCustomMessage(f, pricing, orderRef || undefined));
   const openWa = () => window.open(waHref, "_blank", "noopener");
   const copyAmount = async () => {
     if (!pricing) return;
     try { await navigator.clipboard.writeText((pricing.totalSen / 100).toFixed(2)); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
   };
 
+  // Tapping "Send" also saves the order in the owners' order book (as "Check payment", Grab fee to set).
+  // Runs in the background so WhatsApp opens straight away; the same ref twice is ignored by the server.
+  const sendToBook = () => {
+    setStep(4);
+    if (!orderRef || !pricing) return;
+    try {
+      fetch("/api/orders/new", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(customBookEntry(f, orderRef, unitSen)) }).catch(() => {});
+    } catch {}
+  };
+
   const next = (e: React.FormEvent) => {
     e.preventDefault();
     if (step === 1 && !missing1) setStep(2);
     else if (step === 2 && !missing2) {
-      if (pricing) setStep(3);
+      if (pricing) { if (!orderRef.startsWith(makeOrderRef(f.date).slice(0, 8))) setOrderRef(makeOrderRef(f.date)); setStep(3); }
       else { openWa(); setStep(4); }
     }
   };
@@ -187,7 +198,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
                 <span>{(step === 1 ? missing1 : missing2) || (step === 1 ? t.custom.next : pricing ? t.custom.toPay : t.custom.send)}</span>
               </button>
             ) : step === 3 ? (
-              <a href={waHref} target="_blank" rel="noopener" onClick={() => setStep(4)} className="press flex h-12 flex-1 items-center justify-center rounded-full bg-[#117a41] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]">{t.send}</a>
+              <a href={waHref} target="_blank" rel="noopener" onClick={sendToBook} className="press flex h-12 flex-1 items-center justify-center rounded-full bg-[#117a41] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]">{t.send}</a>
             ) : (
               <button type="button" onClick={openWa} className="press flex h-12 flex-1 items-center justify-center rounded-full bg-[#117a41] text-lg font-extrabold text-white shadow-[0_4px_0_#0b5a2f]">{t.custom.again}</button>
             )}

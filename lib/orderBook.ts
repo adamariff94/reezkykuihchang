@@ -284,7 +284,8 @@ export function bookSettings(shop: Shop = theShop, now = new Date()) {
     minChang: shop.minChang,
     chang: shop.chang.map((c) => ({ id: c.id, name: c.name, sen: toSen(c.price) })),
     addons: shop.addons.filter((a) => a.price !== null).map((a) => ({ id: a.id, name: a.name, sen: toSen(a.price as number) })),
-    others: shop.duckRice.filter((d) => d.price !== null).map((d) => ({ id: d.id, name: d.name, sen: toSen(d.price as number) })),
+    // Custom-order items (price null) are sold per piece at customPrice, so they show in the book too
+    others: shop.duckRice.filter((d) => (d.price ?? d.customPrice) != null).map((d) => ({ id: d.id, name: d.name, sen: toSen((d.price ?? d.customPrice) as number) })),
     areas: shop.delivery.areas.map((a) => ({ id: a.id, name: a.name, sen: a.fee === null ? null : toSen(a.fee) })),
     dates: [...listed.values()]
       .filter((od) => !shop.closedDates.includes(od.date))
@@ -299,7 +300,10 @@ export function repriceFromShop(o: Order, shop: Shop = theShop): Order | null {
   const menu = new Map<string, { sen: number; kind: Item["kind"] }>();
   for (const c of shop.chang) menu.set(c.name.toLowerCase(), { sen: toSen(c.price), kind: "chang" });
   for (const a of shop.addons) if (a.price !== null) menu.set(a.name.toLowerCase(), { sen: toSen(a.price), kind: "addon" });
-  for (const d of shop.duckRice) if (d.price !== null) menu.set(d.name.toLowerCase(), { sen: toSen(d.price), kind: "other" });
+  for (const d of shop.duckRice) {
+    const unit = d.price ?? d.customPrice;
+    if (unit != null) menu.set(d.name.toLowerCase(), { sen: toSen(unit), kind: "other" });
+  }
   const items: Item[] = [];
   for (const i of o.items) {
     const m = menu.get(i.name.toLowerCase());
