@@ -109,6 +109,8 @@ export function clientIp(request: Request) {
 type Store = {
   all(): Promise<Order[]>;
   exists(id: string): Promise<boolean>;
+  /** The saved copy of one order, read fresh (used to spot a change made on another phone). */
+  one(id: string): Promise<Order | null>;
   put(o: Order): Promise<"ok" | "full">;
   remove(id: string): Promise<void>;
   seeded(): Promise<boolean>;
@@ -168,6 +170,11 @@ function blobStore(): Store {
       if (listCache?.blobs.some((b) => b.pathname === pathFor(id))) return true;
       return !!(await get(pathFor(id), { access: "private", useCache: false }).catch(() => null));
     },
+    async one(id) {
+      const r = await get(pathFor(id), { access: "private", useCache: false }).catch(() => null);
+      if (!r || r.statusCode !== 200) return null;
+      return JSON.parse(await new Response(r.stream).text()) as Order;
+    },
     async put(o) {
       const r = await put(pathFor(o.id), JSON.stringify(o), opts);
       bodies.set(pathFor(o.id), { etag: r.etag, order: o });
@@ -200,6 +207,9 @@ const memoryStore: Store = {
   },
   async exists(id) {
     return mem.has(id);
+  },
+  async one(id) {
+    return mem.get(id) ?? null;
   },
   async put(o) {
     if (!mem.has(o.id) && mem.size >= MAX_ORDERS) return "full";
@@ -326,7 +336,9 @@ export function bookSettings(shop: Shop = theShop, now = new Date()) {
   return {
     startTime: shop.delivery.startTime,
     minChang: shop.minChang,
-    chang: shop.chang.map((c) => ({ id: c.id, name: c.name, sen: toSen(c.price) })),
+    chang: shop.chang.map((c) => ({ id: c.id, name: c.name, sen: toSen(c.price), group: c.group, option: c.option })),
+    // Beef / Chicken headings, so the kitchen and the order form can group the fillings under them
+    groups: shop.changGroups.map((g) => ({ id: g.id, name: g.name })),
     // Add-ons are now their own menu items (e.g. "Beef Chang with Ground Peanuts"). Older orders that still
     // list "Ground peanuts" or "Salted egg yolk" as add-ons keep showing them as they were saved.
     addons: [] as { id: string; name: string; sen: number }[],
@@ -378,6 +390,16 @@ export function websiteOrderProblem(o: Order, shop: Shop = theShop, now = new Da
   if (chang === 0 && custom === 0) return "no-items";
   if (chang > 0 && chang < shop.minChang) return "below-minimum";
   return null;
+}
+
+/** Two phones, one order: each save says which version of the order the phone was looking at
+ *  (its updatedAt, or "" for a new one). If the saved copy has moved on since, the save is refused
+ *  and the phone is sent the latest copy instead, so a stale screen can't undo the other phone's change.
+ *  Returns the latest copy (or null if it was deleted) when there's a clash, undefined when it's fine. */
+export function clash(saved: Order | null, base: unknown): Order | null | undefined {
+  if (typeof base !== "string") return undefined; // older pages that don't send it: save as before
+  if (!saved) return base === "" ? undefined : null;
+  return saved.updatedAt === base ? undefined : saved;
 }
 
 /** Wrong passcode tries wait a moment before the answer, which slows guessing even across servers. */

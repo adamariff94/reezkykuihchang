@@ -23,7 +23,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lattice{background-color:var(--champ);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23b8863b' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Cpath d='M32 18 L46 32 L32 46 L18 32 Z'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(170deg,#fbf3e2 0%,var(--champ) 55%,var(--champd) 100%)}
-.top{border-bottom:4px solid var(--gold);padding:10px max(4vw,14px) 0}
+.top{border-bottom:4px solid var(--gold);padding:10px max(4vw,14px) 0;position:sticky;top:calc(-1*var(--lift,0px));z-index:5}
+/* the logo row scrolls away; the day chips and tabs stay at the top of the screen */
 .bar{display:flex;align-items:center;gap:12px;max-width:1240px;margin:auto}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand img{height:60px;width:auto;display:block}
@@ -100,6 +101,8 @@ details.more summary{cursor:pointer;font-weight:800;color:var(--maroon);min-heig
 .krow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .krow b{font-size:19px}.krow .num{font-size:42px;font-weight:800;text-align:right}
 .krow.small .num{font-size:30px}
+.krow.sub{padding:8px 0 8px 14px;border-left:3px solid var(--champd)}.krow.sub b{font-size:17px}.krow.sub .num{font-size:28px}
+.sub-h{margin:14px 0 0;font-weight:800;color:var(--maroon);font-size:15px;text-transform:uppercase;letter-spacing:.03em}
 .meter{grid-column:1/-1;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--gold)}
 .split{font-size:14px;color:var(--chili);font-weight:800}
@@ -250,7 +253,7 @@ dialog[open]::backdrop{animation:fade .3s ease}
     <input class="in" id="pass" type="password" autocomplete="current-password" required>
     <p class="msg bad" id="gateMsg" aria-live="polite"></p>
     <button class="btn maroon" type="submit" id="gateBtn">Open order book</button>
-    <p style="font-size:14px;margin-top:12px">This phone stays signed in for 6 months.</p>
+    <p style="font-size:14px;margin-top:12px">This phone stays signed in for 2 months.</p>
   </form>
 </section>
 
@@ -297,7 +300,7 @@ dialog[open]::backdrop{animation:fade .3s ease}
 {
 /* Prices, add-ons, delivery areas and open dates come from lib/shop.ts on the website (sent with the orders).
    Change them there only. */
-let SHOP={startTime:"10am",minChang:2,chang:[],addons:[],others:[],areas:[],dates:[]};
+let SHOP={startTime:"10am",minChang:2,groups:[],chang:[],addons:[],others:[],areas:[],dates:[]};
 
 const STATUS=[
   {k:"new",label:"Check payment",c:"#b3261e",next:"Mark paid"},
@@ -483,6 +486,17 @@ function renderOrders(){
     +(list.length?`<div class="slips">${list.map(slip).join("")}</div>`:`<p class="empty"><b>${day.length?"No orders match":"No orders for this day yet"}</b>${day.length?"Try another filter.":"Website orders appear here by themselves. For a WhatsApp or phone order, tap + New order."}</p>`);
 }
 
+// Beef first, then Chicken: one total per filling, then how many of each (Original, with peanuts, ...)
+function groupRows(chang,row){
+  const gOf=(r)=>findMenu(r.name)?.group;
+  const known=SHOP.groups.filter((g)=>chang.some((r)=>gOf(r)===g.id));
+  const loose=chang.filter((r)=>!known.some((g)=>g.id===gOf(r)));
+  return known.map((g)=>{
+    const rs=chang.filter((r)=>gOf(r)===g.id);
+    const sum=rs.reduce((a,r)=>({name:g.name,qty:a.qty+r.qty,ready:a.ready+r.ready,unpaid:a.unpaid+r.unpaid}),{qty:0,ready:0,unpaid:0});
+    return row(sum)+rs.map((r)=>row({...r,name:findMenu(r.name)?.option||r.name},"sub")).join("");
+  }).join("")+loose.map((r)=>row(r)).join("");
+}
 function renderKitchen(){
   const day=orders.filter(inDay).filter((o)=>o.status!=="cancelled");
   const tally=new Map();
@@ -497,13 +511,13 @@ function renderKitchen(){
   const adds=rows.filter((r)=>r.kind==="addon").sort((a,b)=>pos(a)-pos(b));
   if(!rows.length) return `<p class="empty"><b>Nothing to make yet</b>Orders for ${esc(dayTitle())} add up here.</p>`;
   const total=chang.reduce((s,r)=>s+r.qty,0);
-  const row=(r,small)=>`<div class="krow ${small?"small":""}"><div><b>${esc(r.name)}</b><div class="meta">${r.ready} of ${r.qty} packed</div>${r.unpaid?`<div class="split">${r.unpaid} not paid yet</div>`:""}</div><div class="num">${r.qty}</div><div class="meter"><i style="width:${r.qty?Math.round(r.ready/r.qty*100):0}%"></i></div></div>`;
+  const row=(r,small)=>`<div class="krow ${small===true?"small":small||""}"><div><b>${esc(r.name)}</b><div class="meta">${r.ready} of ${r.qty} packed</div>${r.unpaid?`<div class="split">${r.unpaid} not paid yet</div>`:""}</div><div class="num">${r.qty}</div><div class="meter"><i style="width:${r.qty?Math.round(r.ready/r.qty*100):0}%"></i></div></div>`;
   const toPack=day.slice().sort((a,b)=>(ST[a.status]?.i??0)-(ST[b.status]?.i??0)||String(a.createdAt).localeCompare(String(b.createdAt)));
   const notes=day.filter((o)=>o.notes);
   return `<div class="lead"><h2>To make: ${esc(dayTitle())}</h2>${STRING}</div>
   <div class="cols"><section class="sec">
     ${total?`<div class="big"><span class="num">${total}</span><span>chang in total</span></div>`:""}
-    ${chang.map((r)=>row(r)).join("")}${other.map((r)=>row(r)).join("")}
+    ${groupRows(chang,row)}${other.length?`<p class="sub-h">Custom orders</p>${other.map((r)=>row(r)).join("")}`:""}
     ${adds.length?`<h2 style="margin-top:22px;font-size:24px">Add-ons</h2>${STRING}<p class="meta" style="margin:0">Number of chang pieces that get each add-on.</p>${adds.map((r)=>row(r,true)).join("")}`:""}
   </section><section class="sec"><h2>Packing list</h2>${STRING}
     ${toPack.map((o)=>{const s=ST[o.status]||ST.new;return `<div class="pack" data-id="${esc(o.id)}"><div><b>${esc(o.name)}</b> <span class="st" style="--st:${s.c};background:${s.c}">${esc(s.label)}</span><div class="meta">${esc(itemText(o))}</div>${o.notes?`<div class="split">Note: ${esc(o.notes)}</div>`:""}</div>
@@ -558,18 +572,27 @@ async function call(method,path,body){
   const r=await fetch(path,{method,headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin",cache:"no-store"});
   let j={}; try{j=await r.json()}catch{}
   if(r.status===401&&path!=="/api/session"){signedOut();throw {code:"signed-out"}}
-  if(!r.ok) throw {code:j.error||"http-"+r.status};
+  if(!r.ok) throw {code:j.error||"http-"+r.status,order:j.order};
   return j;
 }
 function take(j){orders=Array.isArray(j.orders)?j.orders:[];if(j.shop)SHOP=j.shop}
 function upsertLocal(o){orders=[...orders.filter((x)=>x.id!==o.id),o]}
 async function save(o,prevForUndo,text,wa){
   try{
-    await call("PUT","/api/orders/"+encodeURIComponent(o.id),o);
+    // base: the version this phone was looking at, so a stale screen can't undo the other phone's change
+    const base=orders.find((x)=>x.id===o.id)?.updatedAt??"";
+    await call("PUT","/api/orders/"+encodeURIComponent(o.id),{...o,base});
     upsertLocal(o); render();
     if(text) toast(text,prevForUndo,wa);
     return true;
-  }catch(e){if(e.code!=="signed-out")toast(e.code==="full"?"The order book is full. Delete old orders, then try again.":SETUP[e.code]||"Couldn't save. Check your connection and try again.");return false}
+  }catch(e){
+    if(e.code==="changed"){
+      if(e.order) upsertLocal(e.order); else orders=orders.filter((x)=>x.id!==o.id);
+      closeForm(); render();
+      toast(e.order?`${e.order.name||"This"}'s order was just changed on another phone. Showing the latest, please check it.`:"This order was deleted on another phone.");
+      return false;
+    }
+    if(e.code!=="signed-out")toast(e.code==="full"?"The order book is full. Delete old orders, then try again.":SETUP[e.code]||"Couldn't save. Check your connection and try again.");return false}
 }
 async function remove(id){
   await call("DELETE","/api/orders/"+encodeURIComponent(id));
@@ -579,7 +602,11 @@ let busy=false,lastFetch=0;
 async function refresh(){
   if(busy||!authed) return; busy=true; lastFetch=Date.now();
   try{
+    const seen=loaded?new Set(orders.map((o)=>o.id)):null;
     take(await call("GET","/api/orders")); stale=false;
+    // A website order came in while the book was open: say so (unless an Undo is still on screen)
+    const fresh=seen?orders.filter((o)=>!seen.has(o.id)&&!o.demo):[];
+    if(fresh.length&&!undo) toast(fresh.length===1?`New order: ${fresh[0].name}${fresh[0].date?", "+dayShort(fresh[0].date):""}`:`${fresh.length} new orders came in`);
     if(!loaded||sel==null||(sel!=="all"&&!dayList().includes(sel))) sel=pickDefaultDate();
     loaded=true;
   }catch(e){if(e.code==="signed-out"){busy=false;return} stale=true; loaded=true; if(SETUP[e.code]){main.innerHTML=`<p class="empty"><b>Almost ready</b>${esc(SETUP[e.code])}</p>`;busy=false;return}}
@@ -605,8 +632,8 @@ function setStatus(o,k){
 /* ---- Order form: built from the shop's menu, add-ons, areas and dates ---- */
 // unit price: an existing order keeps the price it was sold at; new lines use today's menu price
 const unitFor=(name,base)=>{const old=(base?.items||[]).find((i)=>i.name===name&&i.qty>0&&i.sen!=null);return old?Math.round(old.sen/old.qty):findMenu(name)?.sen??0};
-function stepper(id,name,unit,qty,hint){
-  return `<div class="qrow"><div><b>${esc(name)}</b><small>${esc(hint||rm(unit)+" each")}</small></div>
+function stepper(id,name,unit,qty,hint,label){
+  return `<div class="qrow"><div><b>${esc(label||name)}</b><small>${esc(hint||rm(unit)+" each")}</small></div>
     <div class="step" data-name="${esc(name)}" data-unit="${unit}"><button type="button" data-d="-1" aria-label="One less ${esc(name)}">−</button><input id="${id}" inputmode="numeric" pattern="[0-9]*" aria-label="${esc(name)} quantity" value="${qty||0}"><button type="button" data-d="1" aria-label="One more ${esc(name)}">+</button></div></div>`;
 }
 function buildForm(o){
@@ -626,8 +653,11 @@ function buildForm(o){
     <input class="in" type="date" id="fDate" aria-label="Other delivery day" value="${o.date&&!inList?esc(o.date):""}" ${o.date&&!inList?"":"hidden"} style="margin-top:8px">
   </fieldset>
   <fieldset><legend>Kuih chang <small>· minimum ${SHOP.minChang}</small></legend>
-    ${SHOP.chang.map((c,i)=>stepper("q-c"+i,c.name,unitFor(c.name,o),qtyOf(c.name))).join("")}
-    ${SHOP.others.map((c,i)=>stepper("q-o"+i,c.name,unitFor(c.name,o),qtyOf(c.name))).join("")}
+    ${(()=>{const gs=SHOP.groups.length?SHOP.groups:[{id:"",name:""}];
+      return gs.map((g)=>{const cs=SHOP.chang.map((c,i)=>[c,i]).filter(([c])=>!g.id||c.group===g.id);
+        return (g.name?`<p class="sub-h">${esc(g.name)}</p>`:"")+cs.map(([c,i])=>stepper("q-c"+i,c.name,unitFor(c.name,o),qtyOf(c.name),"",g.id?c.option:"")).join("")}).join("")
+        +SHOP.chang.map((c,i)=>[c,i]).filter(([c])=>SHOP.groups.length&&!SHOP.groups.some((g)=>g.id===c.group)).map(([c,i])=>stepper("q-c"+i,c.name,unitFor(c.name,o),qtyOf(c.name))).join("")})()}
+    ${SHOP.others.length?`<p class="sub-h">Custom orders</p>`:""}${SHOP.others.map((c,i)=>stepper("q-o"+i,c.name,unitFor(c.name,o),qtyOf(c.name))).join("")}
     ${extras.length?`<div id="extras">${extras.map((i,k)=>`<div class="extra" data-k="${k}"><span><b>${esc(i.name)}</b> × ${i.qty}</span><span style="flex:none">${i.sen==null?"":rm(i.sen)}</span><button class="xbtn" type="button" data-x="${k}" aria-label="Remove ${esc(i.name)}">×</button></div>`).join("")}</div>`:""}
   </fieldset>
   ${SHOP.addons.length?`<fieldset><legend>Add-ons <small>· how many pieces get it</small></legend>
@@ -816,6 +846,8 @@ function burst(card){
 // Order form total gives a small pop when it changes
 {let lastSum="";new MutationObserver(()=>{const n=$("fsum").querySelector(".num");if(!n||calm.matches)return;if(n.textContent!==lastSum){if(lastSum)n.classList.add("tick");lastSum=n.textContent}}).observe($("fsum"),{childList:true})}
 
+// How far the header slides up before it sticks: just the logo row
+{const lift=()=>document.documentElement.style.setProperty("--lift",(document.querySelector(".top .bar").offsetHeight+10)+"px");addEventListener("resize",lift);new ResizeObserver(lift).observe(document.querySelector(".top .bar"))}
 const fromHash=()=>{const h=location.hash.slice(1);view=["kitchen","run"].includes(h)?h:"orders"};
 fromHash();
 
