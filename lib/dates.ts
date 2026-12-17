@@ -45,6 +45,20 @@ export function visibleDates(shop: Shop, now: Date): DateOption[] {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/** Custom orders: any day from today + daysNotice to today + daysAhead (Kuching dates, "YYYY-MM-DD"). */
+export function customDateRange(shop: Shop, now: Date): { min: string; max: string } {
+  const [y, m, d] = kuchingToday(now).split("-").map(Number);
+  const at = (n: number) => new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+  return { min: at(shop.customOrders.daysNotice), max: at(shop.customOrders.daysAhead) };
+}
+
+/** Is this a date customers can pick for a custom order? */
+export function isCustomDate(date: string, shop: Shop, now: Date): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const { min, max } = customDateRange(shop, now);
+  return date >= min && date <= max && !shop.closedDates.includes(date);
+}
+
 /** "Friday, 11 December 2026" */
 export function formatDay(date: string): string {
   return new Intl.DateTimeFormat("en-MY", {

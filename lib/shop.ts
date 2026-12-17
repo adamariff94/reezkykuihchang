@@ -75,6 +75,11 @@ export const shop = {
     { id: "chickenCustom", name: "Chicken Chang (green string)", desc: "Tied with green string. Perfect for gifts and events.", price: null, customPrice: 6, image: "/images/chang-chicken-custom.jpg" },
   ] as MenuItem[],
 
+  // Custom orders (client, 2026-12-17): any day of the week, minimum 15 pieces.
+  //   daysNotice: earliest date = today + this many days (2 = order on Mon for Wed or later).
+  //   daysAhead: how far ahead customers can pick. closedDates below also apply.
+  customOrders: { minQty: 15, daysNotice: 2, daysAhead: 90 },
+
   // ---------------- OPEN ORDER DATES ----------------
   // Every Saturday and Sunday for the next few weeks opens by itself, so customers can pre-order.
   //   weeksAhead: how far ahead to show weekends.  on: false → only the dates listed below.

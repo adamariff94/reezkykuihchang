@@ -7,12 +7,13 @@ import { shop } from "@/lib/shop";
 import { t } from "@/lib/copy";
 import { buildCustomMessage, customBookEntry, makeOrderRef, whatsappLink, type CustomOrder as Form, type CustomPricing } from "@/lib/whatsapp";
 import { formatRM, toSen } from "@/lib/money";
-import { visibleDates, formatDayShort, type DateOption } from "@/lib/dates";
+import { customDateRange, isCustomDate, formatDayShort } from "@/lib/dates";
 
 // min-w-0 + appearance-none: iPhone date fields otherwise ignore the width and spill out of the sheet
 const input = "mt-1 block w-full min-w-0 appearance-none rounded-2xl border-2 border-maroon/30 bg-cream px-4 py-3 text-lg focus:border-maroon focus:outline-none";
 const label = "block font-bold";
-const QTY_CHIPS = [10, 20, 50, 100];
+const MIN = shop.customOrders.minQty;
+const QTY_CHIPS = [MIN, 30, 50, 100];
 
 function chip(on: boolean) {
   return `press rounded-full border-2 px-4 py-2 text-base font-bold ${on ? "border-maroon bg-maroon text-white" : "border-maroon/25 bg-white text-maroon-dark"}`;
@@ -25,9 +26,9 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [copied, setCopied] = useState(false);
   const [orderRef, setOrderRef] = useState("");
-  // Same pre-order dates as /order (lib/dates.ts), worked out when the sheet opens
-  const [dates, setDates] = useState<DateOption[]>([]);
-  const [f, setF] = useState<Form>({ item, qty: "", date: "", occasion: "", area: "", name: "", phone: "", address: "", notes: "" });
+  // Any day of the week in the custom-order window (shop.customOrders), worked out when the sheet opens
+  const [range, setRange] = useState({ min: "", max: "" });
+  const [f, setF] = useState<Form>({ item, qty: String(MIN), date: "", occasion: "", area: "", name: "", phone: "", address: "", notes: "" });
   const put = (k: keyof Form, v: string) => setF((o) => ({ ...o, [k]: v }));
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => put(k, e.target.value);
 
@@ -42,7 +43,8 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
   }, [open]);
 
   const qty = Number(f.qty) || 0;
-  const missing1 = qty < 1 ? t.custom.needQty : !f.date ? t.custom.needDate : !f.area ? t.custom.needArea : "";
+  const missing1 = qty < 1 ? t.custom.needQty : qty < MIN ? t.custom.minQty(MIN) : !f.date ? t.custom.needDate
+    : !isCustomDate(f.date, shop, new Date()) ? t.custom.needValidDate : !f.area ? t.custom.needArea : "";
   const missing2 = !f.name.trim() ? t.custom.needName : f.phone.replace(/\D/g, "").length < 9 ? t.custom.needPhone : !f.address.trim() ? t.custom.needAddress : "";
   // Same prices as the menu. The Grab delivery fee is never added: it's settled on WhatsApp before sending out.
   const unitSen = unitPrice ? toSen(unitPrice) : 0;
@@ -76,7 +78,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
 
   return (
     <>
-      <button type="button" onClick={() => { setStep(1); setDates(visibleDates(shop, new Date())); setOpen(true); }} className={`press inline-flex min-h-11 items-center rounded-full bg-[#117a41] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b5a2f] ${className}`}>
+      <button type="button" onClick={() => { setStep(1); setRange(customDateRange(shop, new Date())); setOpen(true); }} className={`press inline-flex min-h-11 items-center rounded-full bg-[#117a41] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b5a2f] ${className}`}>
         {t.customCta}
       </button>
       <dialog
@@ -104,21 +106,16 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
             {step === 1 && (
               <div key="s1" className="anim-step space-y-5">
                 <div>
-                  <p className={label}>{t.custom.qty}</p>
+                  <p className={label}>{t.custom.qty} <span className="font-normal text-ink/60">· {t.custom.minQty(MIN).toLowerCase()}</span></p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {QTY_CHIPS.map((n) => <button key={n} type="button" className={chip(qty === n)} onClick={() => put("qty", String(n))}>{n}</button>)}
-                    <input aria-label={t.custom.qtyOther} className="w-24 min-w-0 rounded-full border-2 border-maroon/25 bg-cream px-4 py-2 text-base font-bold focus:border-maroon focus:outline-none" type="number" inputMode="numeric" min={1} placeholder={t.custom.qtyOther} value={QTY_CHIPS.includes(qty) ? "" : f.qty} onChange={set("qty")} />
+                    <input aria-label={t.custom.qtyOther} className="w-24 min-w-0 rounded-full border-2 border-maroon/25 bg-cream px-4 py-2 text-base font-bold focus:border-maroon focus:outline-none" type="number" inputMode="numeric" min={MIN} placeholder={t.custom.qtyOther} value={QTY_CHIPS.includes(qty) ? "" : f.qty} onChange={set("qty")} />
                   </div>
                 </div>
                 <fieldset>
                   <legend className={label}>{t.custom.date}</legend>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {dates.map((d) => (
-                      <button key={d.date} type="button" disabled={d.soldOut} aria-pressed={f.date === d.date} onClick={() => put("date", d.date)} className={`${chip(f.date === d.date)} disabled:opacity-40`}>
-                        {formatDayShort(d.date)}{d.soldOut ? ` · ${t.soldOut}` : ""}
-                      </button>
-                    ))}
-                  </div>
+                  <input className={input} type="date" min={range.min} max={range.max} value={f.date} onChange={set("date")} aria-describedby={`co-${item}-dh`} />
+                  <p id={`co-${item}-dh`} className="mt-1 text-sm text-ink/70">{range.min && t.custom.anyDay(formatDayShort(range.min))}</p>
                 </fieldset>
                 <div>
                   <p className={label}>{t.custom.occasion} <span className="font-normal text-ink/60">{t.custom.optional}</span></p>

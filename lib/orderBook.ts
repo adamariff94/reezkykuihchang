@@ -9,7 +9,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { del, get, list, put } from "@vercel/blob";
 import { shop as theShop, type Shop } from "./shop";
-import { visibleDates, cutoffFor } from "./dates";
+import { visibleDates, cutoffFor, isCustomDate } from "./dates";
 import { toSen } from "./money";
 
 export const COOKIE = "rkc_orders";
@@ -368,9 +368,15 @@ export function repriceFromShop(o: Order, shop: Shop = theShop): Order | null {
 
 /** Website orders must be for a date that is still open (with a short grace after the 5pm cutoff, for
  *  customers who opened the page just before it), and meet the minimum of chang. Custom orders
- *  (kind "other") have no minimum. Stops junk orders filling the book and using up the storage allowance. */
+ *  (kind "other" only) can be any day in shop.customOrders' window, minimum customOrders.minQty pieces. Stops junk orders filling the book and using up the storage allowance. */
 export const CUTOFF_GRACE_MS = 2 * 60 * 60 * 1000;
 export function websiteOrderProblem(o: Order, shop: Shop = theShop, now = new Date()): string | null {
+  // Custom orders (only custom items): any day within the custom window, at least minQty pieces in total
+  if (o.items.length && o.items.every((i) => i.kind === "other")) {
+    if (!isCustomDate(o.date, shop, new Date(now.getTime() - CUTOFF_GRACE_MS))) return "date-closed";
+    if (o.items.reduce((s, i) => s + i.qty, 0) < shop.customOrders.minQty) return "below-minimum";
+    return null;
+  }
   const open = visibleDates(shop, new Date(now.getTime() - CUTOFF_GRACE_MS)).find((d) => d.date === o.date);
   if (!open || open.soldOut) return "date-closed";
   const chang = o.items.filter((i) => i.kind === "chang").reduce((s, i) => s + i.qty, 0);
