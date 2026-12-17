@@ -87,7 +87,48 @@ export function HomeContent() {
     const options = shop.chang.filter((c) => c.group === g.id);
     return { ...g, price: Math.min(...options.map((o) => o.price)), options } as MenuItem & { options?: typeof options };
   });
-  const menu: (MenuItem & { options?: typeof shop.chang })[] = [...groups, ...shop.duckRice];
+  const card = (m: MenuItem & { options?: typeof shop.chang }, i: number) => {
+              const soon = m.price === null;
+              const logoPic = m.image === shop.logoMain || m.image === shop.logoBadge;
+              return (
+                <div key={m.id} data-reveal style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties} className="flex">
+                <TiltCard className="lift flex w-full overflow-hidden rounded-3xl border-2 border-gold/30 bg-white sm:flex-col">
+                  <div className={`relative aspect-square w-32 shrink-0 sm:w-auto ${logoPic ? "bg-champagne" : "bg-white"}`}>
+                    <Image src={m.image} alt={soon ? `${m.name}, custom order` : m.name} fill className={`lift-img reveal-zoom ${logoPic ? "object-contain p-4" : "object-cover"}`} sizes="(min-width:1024px) 240px, (min-width:640px) 50vw, 128px" />
+                  </div>
+                  <div className="flex flex-1 flex-col p-4">
+                    <h3 className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{m.name}</h3>
+                    <p className="text-sm">{m.desc}</p>
+                    {m.options && (
+                      <ul className="mt-2 space-y-0.5 text-sm">
+                        {m.options.map((o) => (
+                          <li key={o.id} className="flex justify-between gap-2 border-b border-dashed border-gold/40 pb-0.5 last:border-0">
+                            <span>{o.option}</span>
+                            <b className="shrink-0 tabular-nums text-chili">{formatRM(toSen(o.price))}</b>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div className="mt-auto pt-2">
+                      {soon ? (
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-full bg-gold/20 px-3 py-0.5 text-sm font-extrabold tracking-wide whitespace-nowrap text-maroon uppercase">{t.comingSoon}</span>
+                          {m.customPrice && <span className="text-sm font-bold text-ink/75">{formatRM(toSen(m.customPrice))} {t.perPiece}</span>}
+  <CustomOrderButton item={m.name} unitPrice={m.customPrice} />
+                        </span>
+                      ) : (
+                        <>
+                          {m.options && <span className="mr-1.5 text-sm font-bold text-ink/75">from</span>}
+                          <span className="rounded-full border-2 border-gold bg-chili px-3 py-0.5 font-display text-xl font-extrabold text-white">{formatRM(toSen(m.price!))}</span>
+                          {!m.options && <span className="ml-2 text-sm font-bold text-ink/75">{t.perPiece}</span>}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </TiltCard>
+                </div>
+              );
+  };
 
   return (
     <main>
@@ -138,51 +179,7 @@ export function HomeContent() {
       <section className={`${wrap} mt-14 scroll-mt-24`} id="menu">
         <SectionTitle>{t.menuTitle}</SectionTitle>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {menu.map((m, i) => {
-            const soon = m.price === null;
-            const logoPic = m.image === shop.logoMain || m.image === shop.logoBadge;
-            return (
-              <div key={m.id} data-reveal style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties} className="flex">
-              <TiltCard className="lift flex w-full overflow-hidden rounded-3xl border-2 border-gold/30 bg-white sm:flex-col">
-                <div className={`relative aspect-square w-32 shrink-0 sm:w-auto ${logoPic ? "bg-champagne" : "bg-white"}`}>
-                  <Image src={m.image} alt={soon ? `${m.name}, custom order` : m.name} fill className={`lift-img reveal-zoom ${logoPic ? "object-contain p-4" : "object-cover"}`} sizes="(min-width:1024px) 240px, (min-width:640px) 50vw, 128px" />
-                </div>
-                <div className="flex flex-1 flex-col p-4">
-                  <h3 className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{m.name}</h3>
-                  <p className="text-sm">{m.desc}</p>
-                  {m.options && (
-                    <ul className="mt-2 space-y-0.5 text-sm">
-                      {m.options.map((o) => (
-                        <li key={o.id} className="flex justify-between gap-2 border-b border-dashed border-gold/40 pb-0.5 last:border-0">
-                          <span>{o.option}</span>
-                          <b className="shrink-0 tabular-nums text-chili">{formatRM(toSen(o.price))}</b>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <div className="mt-auto pt-2">
-                    {soon ? (
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-gold/20 px-3 py-0.5 text-sm font-extrabold tracking-wide whitespace-nowrap text-maroon uppercase">{t.comingSoon}</span>
-                        {m.customPrice && <span className="text-sm font-bold text-ink/75">{formatRM(toSen(m.customPrice))} {t.perPiece}</span>}
-<CustomOrderButton item={m.name} unitPrice={m.customPrice} />
-                      </span>
-                    ) : (
-                      <>
-                        {m.options && <span className="mr-1.5 text-sm font-bold text-ink/75">from</span>}
-                        <span className="rounded-full border-2 border-gold bg-chili px-3 py-0.5 font-display text-xl font-extrabold text-white">{formatRM(toSen(m.price!))}</span>
-                        {!m.options && <span className="ml-2 text-sm font-bold text-ink/75">{t.perPiece}</span>}
-                      </>
-                    )}
-                  </div>
-                </div>
-              </TiltCard>
-              </div>
-            );
-          })}
-        </div>
-        <div data-reveal>
-          <CustomDateNote className="mt-5" />
+          {groups.map(card)}
         </div>
         <div data-reveal="zoom" className="mt-5 flex flex-col items-center gap-4 rounded-3xl border-2 border-gold bg-white p-4 sm:flex-row sm:items-center">
           <Image src={shop.logoMain} alt="" width={1000} height={782} sizes="160px" className="anim-float h-auto w-40 shrink-0" />
@@ -191,6 +188,17 @@ export function HomeContent() {
             <p>{t.mixNote}</p>
             <p className="mt-1 text-sm font-bold">{t.minNote(shop.minChang)}</p>
           </div>
+        </div>
+        {/* Custom orders: separate from the pre-order menu, ordered through their own WhatsApp sheet */}
+        <div data-reveal className="mt-10">
+          <h3 className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{t.customTitle}</h3>
+          <p className="mt-1">{t.customSub(shop.customOrders.minQty)}</p>
+        </div>
+        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {shop.duckRice.map(card)}
+        </div>
+        <div data-reveal>
+          <CustomDateNote className="mt-5" />
         </div>
       </section>
 
