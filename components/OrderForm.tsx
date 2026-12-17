@@ -252,7 +252,12 @@ export function OrderForm() {
               ))}
             </div>
 
-            <div className="mt-2">
+            {/* Custom orders: not part of this pre-order, each opens its own WhatsApp sheet */}
+            <div className="mt-6 border-t-2 border-dashed border-gold/60 pt-4">
+              <p className="font-display text-xl leading-tight font-extrabold text-maroon-dark">{t.customTitle}</p>
+              <p className="text-sm">{t.customSub(shop.customOrders.minQty)}</p>
+            </div>
+            <div className="mt-1">
               {shop.duckRice.map((d) => (
                 <div key={d.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="flex min-w-0 items-center gap-2.5">
