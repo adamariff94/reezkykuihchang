@@ -115,7 +115,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
                 <fieldset>
                   <legend className={label}>{t.custom.date}</legend>
                   <input className={input} type="date" min={range.min} max={range.max} value={f.date} onChange={set("date")} aria-describedby={`co-${item}-dh`} />
-                  <p id={`co-${item}-dh`} className="mt-1 text-sm text-ink/70">{range.min && t.custom.anyDay(formatDayShort(range.min))}</p>
+                  <p id={`co-${item}-dh`} className="mt-1 text-sm text-ink/70">{range.min && t.custom.anyDay(formatDayShort(range.min), shop.customOrders.daysNotice)}</p>
                 </fieldset>
                 <div>
                   <p className={label}>{t.custom.occasion} <span className="font-normal text-ink/60">{t.custom.optional}</span></p>

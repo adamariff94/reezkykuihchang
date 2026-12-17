@@ -76,9 +76,10 @@ export const shop = {
   ] as MenuItem[],
 
   // Custom orders (client, 2026-12-17): any day of the week, minimum 15 pieces.
-  //   daysNotice: earliest date = today + this many days (2 = order on Mon for Wed or later).
+  //   daysNotice: earliest date = today + this many days (3 = order on Mon for Thu or later).
+  //   3 days gives time to buy fresh ingredients, wrap 15+ by hand and boil them. Shown on the site automatically.
   //   daysAhead: how far ahead customers can pick. closedDates below also apply.
-  customOrders: { minQty: 15, daysNotice: 2, daysAhead: 90 },
+  customOrders: { minQty: 15, daysNotice: 3, daysAhead: 90 },
 
   // ---------------- OPEN ORDER DATES ----------------
   // Every Saturday and Sunday for the next few weeks opens by itself, so customers can pre-order.
