@@ -56,20 +56,22 @@ npm run build   # same build Vercel runs
 2. Keep the defaults (Framework: Next.js) and click **Deploy**.
 3. From then on, every push to `main` goes live automatically, and other branches get preview links.
 
-## Connect a Hostinger domain
+## Domain: reezkykuihchang.com (Hostinger)
 
-1. In Vercel, open the project, then **Settings → Domains**. Add `yourdomain.com` and `www.yourdomain.com`.
+The live address is **https://reezkykuihchang.com**. `www.reezkykuihchang.com` redirects to it.
+
+1. In Vercel, open the project, then **Settings → Domains**. `reezkykuihchang.com` is the main domain and `www.reezkykuihchang.com` redirects to it (already set up).
 2. In Hostinger, open **hPanel → Domains → (domain) → DNS / Nameservers**:
 
 | Type | Name | Value |
 |---|---|---|
-| A | `@` | `76.76.21.21` |
-| CNAME | `www` | `cname.vercel-dns.com` |
+| A | `@` | `216.198.79.1` |
+| CNAME | `www` | `d8943e70004555d7.vercel-dns-017.com` |
 
    Delete any old `A` record on `@` and any old `CNAME` on `www` first, such as Hostinger's parking page.
    If Vercel shows different values on its Domains page, use Vercel's.
 3. Wait from a few minutes up to a few hours. Vercel adds HTTPS on its own.
-4. Nothing to change in the code: the site picks up the new domain by itself on the next deploy (used for Google, the sitemap and link previews).
+4. The site address used for Google, the sitemap and link previews is `siteUrl` in `lib/shop.ts`.
 
 ## Order book (for the owners)
 
