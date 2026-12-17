@@ -28,7 +28,11 @@ export function buildMessage(args: {
 
   const area = shop.delivery.areas.find((a) => a.id === cart.areaId);
   out.push(`*Delivery:* ${area?.name ?? ""}`);
-  out.push(`Delivery fee: by Grab, to be confirmed on WhatsApp before sending out`);
+  out.push(
+    price.deliverySen === null
+      ? `Delivery fee: to be confirmed on WhatsApp before sending out`
+      : `Delivery fee: ${formatRM(price.deliverySen)} (included in total)`,
+  );
   out.push(`*TOTAL (paid now):* ${formatRM(price.totalSen)}`);
   out.push("", `*Name:* ${customer.name.trim()}`, `*Phone:* ${customer.phone.trim()}`);
   out.push(`*Address:* ${customer.address.trim()}`);
@@ -69,6 +73,7 @@ export function bookEntry(args: { shop: Shop; date: string; cart: Cart; price: P
     items: price.lines.map((l) => ({ name: l.name, qty: l.qty, sen: l.totalSen, kind: l.kind === "duck" ? "other" : l.kind })),
     area: shop.delivery.areas.find((a) => a.id === cart.areaId)?.name ?? "",
     deliverySen: price.deliverySen,
+    feeIncluded: price.deliverySen !== null,
     name: customer.name.trim(),
     phone: customer.phone.trim(),
     address: customer.address.trim(),

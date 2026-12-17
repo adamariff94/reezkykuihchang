@@ -21,7 +21,7 @@ describe("price calculator", () => {
   it("adds up chang", () => {
     const r = calculate(cart({ chang: { beef: 2, chicken: 3 } }), s);
     expect(r.itemsSen).toBe(2 * 700 + 3 * 600);
-    expect(r.totalSen).toBe(2 * 700 + 3 * 600);
+    expect(r.totalSen).toBe(2 * 700 + 3 * 600 + 500); // + the "near" area's delivery fee
     expect(r.problems).toEqual([]);
   });
 
@@ -49,11 +49,14 @@ describe("price calculator", () => {
     expect(r.itemsSen).toBe(1400);
   });
 
-  it("keeps the area's fee as an estimate only, never added to the total (Grab fee settled on WhatsApp)", () => {
+  it("adds the area's delivery fee to the total; areas without a fee are settled on WhatsApp", () => {
     const r = calculate(cart({ chang: { beef: 2 }, areaId: "near" }), s);
     expect(r.deliverySen).toBe(500);
-    expect(r.totalSen).toBe(1400);
-    expect(calculate(cart({ chang: { beef: 2 }, areaId: "miri" }), s).totalSen).toBe(1400);
+    expect(r.totalSen).toBe(1900);
+    expect(r.feeToBeConfirmed).toBe(false);
+    const far = calculate(cart({ chang: { beef: 2 }, areaId: "miri" }), s);
+    expect(far.totalSen).toBe(1400);
+    expect(far.feeToBeConfirmed).toBe(true);
   });
 
   it("needs a delivery area", () => {

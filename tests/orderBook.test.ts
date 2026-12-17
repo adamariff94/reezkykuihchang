@@ -71,6 +71,7 @@ describe("order checks", () => {
 
 import { bookSettings, repriceFromShop } from "../lib/orderBook";
 import { shop } from "../lib/shop";
+import { toSen } from "../lib/money";
 
 describe("order book uses shop.ts", () => {
   const base = cleanOrder("RKC-0201-ABCD", {
@@ -84,9 +85,13 @@ describe("order book uses shop.ts", () => {
     expect(o.items.map((i) => i.sen)).toEqual([2100, 200]);
   });
 
-  it("starts every website order with the Grab fee still to set", () => {
-    expect(repriceFromShop(base)!.deliverySen).toBeNull();
-    expect(repriceFromShop({ ...base, area: "Outside Kuching" })!.deliverySen).toBeNull();
+  it("pre-orders get the area's delivery fee from shop.ts, inside the total", () => {
+    const o = repriceFromShop({ ...base, deliverySen: 1 })!;
+    expect(o.deliverySen).toBe(toSen(shop.delivery.areas.find((a) => a.name === base.area)!.fee as number));
+    expect(o.feeIncluded).toBe(true);
+    const out = repriceFromShop({ ...base, area: "Outside Kuching", feeIncluded: true })!;
+    expect(out.deliverySen).toBeNull();
+    expect(out.feeIncluded).toBeUndefined();
   });
 
   it("rejects unknown items, unknown areas and too many add-ons", () => {

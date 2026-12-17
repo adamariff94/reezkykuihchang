@@ -28,8 +28,8 @@ describe("WhatsApp message", () => {
     expect(m).toContain("Chicken Chang x 2 = RM12.00");
     expect(m).toContain("+ Add-on: Ground peanuts (2 pcs) = RM1.00");
     expect(m).toContain("*Delivery:* Kuching Near");
-    expect(m).toContain("Delivery fee: by Grab, to be confirmed on WhatsApp before sending out");
-    expect(m).toContain("*TOTAL (paid now):* RM34.00");
+    expect(m).toContain("Delivery fee: RM5.00 (included in total)");
+    expect(m).toContain("*TOTAL (paid now):* RM39.00");
     expect(m).toContain("*Name:* Ana");
     expect(m).toContain("*Phone:* 012-345 6789");
     expect(m).toContain("*Address:* No 1, Jalan Song");
@@ -38,8 +38,9 @@ describe("WhatsApp message", () => {
   });
 
 
-  it("pays the chang up front for every area, send-outs too", () => {
+  it("send-outs pay the chang up front, fee confirmed on WhatsApp", () => {
     const m = msg({ ...delivery, areaId: "miri" });
+    expect(m).toContain("Delivery fee: to be confirmed on WhatsApp before sending out");
     expect(m).toContain("*TOTAL (paid now):* RM34.00");
     expect(m).toContain("Receipt attached below.");
   });
