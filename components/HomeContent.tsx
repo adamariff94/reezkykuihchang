@@ -5,6 +5,7 @@ import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { shop, type MenuItem } from "@/lib/shop";
 import { CustomOrderButton } from "./CustomOrder";
+import { CustomDateNote } from "./CustomDateNote";
 import { formatCutoff, formatDayGroup, groupConsecutive } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
 import { HalalStamp, RiseWords, SectionTitle, StepBadge, Steam } from "./Brand";
@@ -136,11 +137,6 @@ export function HomeContent() {
       {/* MENU */}
       <section className={`${wrap} mt-14 scroll-mt-24`} id="menu">
         <SectionTitle>{t.menuTitle}</SectionTitle>
-        <p data-reveal className="mt-3 inline-flex items-center gap-2 rounded-2xl border-2 border-gold/40 bg-white px-4 py-1.5 text-sm font-bold text-maroon-dark">
-          <span className="h-3 w-3 rounded-full bg-[#a8814f]" aria-hidden="true" />
-          <span className="h-3 w-3 rounded-full bg-[#3fbf3f]" aria-hidden="true" />
-          {t.stringNote}
-        </p>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {menu.map((m, i) => {
             const soon = m.price === null;
@@ -184,6 +180,9 @@ export function HomeContent() {
               </div>
             );
           })}
+        </div>
+        <div data-reveal>
+          <CustomDateNote className="mt-5" />
         </div>
         <div data-reveal="zoom" className="mt-5 flex flex-col items-center gap-4 rounded-3xl border-2 border-gold bg-white p-4 sm:flex-row sm:items-center">
           <Image src={shop.logoMain} alt="" width={1000} height={782} sizes="160px" className="anim-float h-auto w-40 shrink-0" />

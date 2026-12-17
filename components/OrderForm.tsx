@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
+import { CustomDateNote } from "./CustomDateNote";
 import { Stepper } from "./Stepper";
 import { shop } from "@/lib/shop";
 import { CustomOrderButton } from "./CustomOrder";
@@ -270,6 +271,7 @@ export function OrderForm() {
                 </div>
               ))}
             </div>
+            <CustomDateNote className="mt-2" />
           </section>
         )}
 
