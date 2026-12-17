@@ -81,7 +81,12 @@ function Countdown({ cutoff }: { cutoff: Date }) {
 }
 
 export function HomeContent() {
-  const menu: MenuItem[] = [...shop.chang, ...shop.duckRice];
+  // Beef and Chicken cards list their 4 fillings with prices; custom-order cards follow
+  const groups = shop.changGroups.map((g) => {
+    const options = shop.chang.filter((c) => c.group === g.id);
+    return { ...g, price: Math.min(...options.map((o) => o.price)), options } as MenuItem & { options?: typeof options };
+  });
+  const menu: (MenuItem & { options?: typeof shop.chang })[] = [...groups, ...shop.duckRice];
 
   return (
     <main>
@@ -149,6 +154,16 @@ export function HomeContent() {
                 <div className="flex flex-1 flex-col p-4">
                   <h3 className="font-display text-2xl leading-tight font-extrabold text-maroon-dark">{m.name}</h3>
                   <p className="text-sm">{m.desc}</p>
+                  {m.options && (
+                    <ul className="mt-2 space-y-0.5 text-sm">
+                      {m.options.map((o) => (
+                        <li key={o.id} className="flex justify-between gap-2 border-b border-dashed border-gold/40 pb-0.5 last:border-0">
+                          <span>{o.option}</span>
+                          <b className="shrink-0 tabular-nums text-chili">{formatRM(toSen(o.price))}</b>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <div className="mt-auto pt-2">
                     {soon ? (
                       <span className="flex flex-wrap items-center gap-2">
@@ -158,8 +173,9 @@ export function HomeContent() {
                       </span>
                     ) : (
                       <>
+                        {m.options && <span className="mr-1.5 text-sm font-bold text-ink/75">from</span>}
                         <span className="rounded-full border-2 border-gold bg-chili px-3 py-0.5 font-display text-xl font-extrabold text-white">{formatRM(toSen(m.price!))}</span>
-                        <span className="ml-2 text-sm font-bold text-ink/75">{t.perPiece}</span>
+                        {!m.options && <span className="ml-2 text-sm font-bold text-ink/75">{t.perPiece}</span>}
                       </>
                     )}
                   </div>
@@ -172,14 +188,8 @@ export function HomeContent() {
         <div data-reveal="zoom" className="mt-5 flex flex-col items-center gap-4 rounded-3xl border-2 border-gold bg-white p-4 sm:flex-row sm:items-center">
           <Image src={shop.logoMain} alt="" width={1000} height={782} sizes="160px" className="anim-float h-auto w-40 shrink-0" />
           <div className="text-center sm:text-left">
-            <p className="font-display text-lg font-extrabold text-maroon-dark">{t.addonsTitle}</p>
-            <ul>
-              {shop.addons.map((a) => (
-                <li key={a.id}>
-                  {a.name}: <b className="text-chili">{a.price === null ? t.comingSoon : `+${formatRM(toSen(a.price))}`}</b>
-                </li>
-              ))}
-            </ul>
+            <p className="font-display text-lg font-extrabold text-maroon-dark">{t.mixTitle}</p>
+            <p>{t.mixNote}</p>
             <p className="mt-1 text-sm font-bold">{t.minNote(shop.minChang)}</p>
           </div>
         </div>

@@ -76,13 +76,13 @@ import { toSen } from "../lib/money";
 describe("order book uses shop.ts", () => {
   const base = cleanOrder("RKC-0201-ABCD", {
     date: "2027-01-02", area: "Kuching City A (within 10 km)", deliverySen: 1,
-    items: [{ name: "Beef Chang", qty: 3, sen: 1, kind: "chang" }, { name: "Salted egg yolk", qty: 2, sen: 1, kind: "addon" }],
+    items: [{ name: "Beef Chang", qty: 3, sen: 1, kind: "chang" }, { name: "Chicken Chang with Ground Peanuts & Salted Egg Yolk", qty: 2, sen: 1, kind: "chang" }],
     name: "Ana", phone: "012", address: "No 1",
   })!;
 
   it("re-prices website orders from the menu", () => {
     const o = repriceFromShop(base)!;
-    expect(o.items.map((i) => i.sen)).toEqual([2100, 200]);
+    expect(o.items.map((i) => i.sen)).toEqual([2100, 1500]);
   });
 
   it("pre-orders get the area's delivery fee from shop.ts, inside the total", () => {
@@ -94,7 +94,7 @@ describe("order book uses shop.ts", () => {
     expect(out.feeIncluded).toBeUndefined();
   });
 
-  it("rejects unknown items, unknown areas and too many add-ons", () => {
+  it("rejects unknown items, unknown areas and the old add-ons", () => {
     expect(repriceFromShop({ ...base, items: [{ name: "Gold bar", qty: 1, sen: 1, kind: "other" }] })).toBeNull();
     expect(repriceFromShop({ ...base, area: "Mars" })).toBeNull();
     expect(repriceFromShop({ ...base, items: [{ name: "Chicken Chang", qty: 1, sen: 600, kind: "chang" }, { name: "Ground peanuts", qty: 2, sen: 100, kind: "addon" }] })).toBeNull();
@@ -102,8 +102,8 @@ describe("order book uses shop.ts", () => {
 
   it("gives the page the menu, areas and January dates", () => {
     const s = bookSettings(shop, new Date("2026-12-14T00:00:00Z"));
-    expect(s.chang.map((c) => c.sen)).toEqual([700, 600]);
-    expect(s.addons.map((a) => a.sen)).toEqual([50, 100]);
+    expect(s.chang.map((c) => c.sen)).toEqual([700, 750, 800, 850, 600, 650, 700, 750]);
+    expect(s.addons).toEqual([]);
     expect(s.areas.map((a) => a.sen)).toEqual([900, 1300, null]);
     expect(s.dates[0]).toMatchObject({ date: "2027-01-01", open: true });
     expect(s.dates).toHaveLength(10);

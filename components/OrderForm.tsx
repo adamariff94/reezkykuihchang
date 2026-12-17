@@ -74,7 +74,7 @@ export function OrderForm() {
   const dates = useOpenDates();
   const [step, setStep] = useState<Step>(1);
   const [date, setDate] = useState("");
-  const [cart, setCart] = useState<Cart>({ chang: {}, addons: {}, duckRice: {}, areaId: "" });
+  const [cart, setCart] = useState<Cart>({ chang: {}, duckRice: {}, areaId: "" });
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", notes: "" });
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -122,15 +122,8 @@ export function OrderForm() {
   // If something earlier becomes invalid (e.g. a date sells out), fall back to that step
   const shown: Step = step > reachable ? (reachable as Step) : step;
 
-  const set = (group: "chang" | "addons" | "duckRice", id: string, n: number) =>
-    setCart((c) => {
-      const next = { ...c, [group]: { ...c[group], [id]: n } };
-      if (group === "chang") {
-        const total = Object.values(next.chang).reduce((s, v) => s + v, 0);
-        next.addons = Object.fromEntries(Object.entries(next.addons).map(([k, v]) => [k, Math.min(v, total)]));
-      }
-      return next;
-    });
+  const set = (group: "chang" | "duckRice", id: string, n: number) =>
+    setCart((c) => ({ ...c, [group]: { ...c[group], [id]: n } }));
 
   // Ref follows the chosen date: RKC-DDMM-XXXX
   const orderRef = refCode && date ? `RKC-${date.slice(8, 10)}${date.slice(5, 7)}-${refCode}` : undefined;
@@ -234,33 +227,26 @@ export function OrderForm() {
           <section key={shown} className={card}>
             <StepHeading>{t.s2}</StepHeading>
             <p className="text-sm">{t.minNote(shop.minChang)}</p>
-            <div className="mt-2 divide-y divide-maroon/10">
-              {shop.chang.map((c) => (
-                <div key={c.id} className="flex items-center justify-between gap-3 py-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
+            <div className="mt-3 space-y-4">
+              {shop.changGroups.map((g) => (
+                <div key={g.id} className="overflow-hidden rounded-2xl border-2 border-gold/50">
+                  <div className="flex items-center gap-3 bg-gold/15 px-3 py-2.5">
                     <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border-2 border-gold/60 min-[400px]:h-14 min-[400px]:w-14">
-                      <Image src={c.image} alt="" fill className="object-cover" sizes="64px" />
+                      <Image src={g.image} alt="" fill className="object-cover" sizes="64px" />
                     </span>
-                    <div>
-                      <p className="font-display text-lg leading-tight font-extrabold">{c.name}</p>
-                      <p className="font-extrabold text-chili">{formatRM(toSen(c.price))}</p>
-                    </div>
+                    <p className="font-display text-xl leading-tight font-extrabold text-maroon-dark">{g.name}</p>
                   </div>
-                  <Stepper label={c.name} value={cart.chang[c.id] ?? 0} onChange={(n) => set("chang", c.id, n)} />
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-3 rounded-2xl border-2 border-gold/60 bg-gold/15 p-4">
-              <p className="font-display text-lg font-extrabold text-maroon-dark">{t.addonsTitle}</p>
-              <p className="text-sm">{price.changCount ? t.addonHelp : t.minNote(shop.minChang)}</p>
-              {shop.addons.map((a) => (
-                <div key={a.id} className="flex items-center justify-between gap-3 py-2">
-                  <div>
-                    <p className="font-bold">{a.name}</p>
-                    <p className="font-bold text-chili">{a.price === null ? <span className="text-ink/75">{t.comingSoon}</span> : `+${formatRM(toSen(a.price))}`}</p>
+                  <div className="divide-y divide-maroon/10 px-3">
+                    {shop.chang.filter((c) => c.group === g.id).map((c) => (
+                      <div key={c.id} className="flex items-center justify-between gap-3 py-2.5">
+                        <div className="min-w-0">
+                          <p className="leading-tight font-bold">{c.option}</p>
+                          <p className="font-extrabold text-chili">{formatRM(toSen(c.price))}</p>
+                        </div>
+                        <Stepper label={c.name} value={cart.chang[c.id] ?? 0} onChange={(n) => set("chang", c.id, n)} />
+                      </div>
+                    ))}
                   </div>
-                  {a.price !== null && <Stepper label={a.name} value={cart.addons[a.id] ?? 0} max={price.changCount} onChange={(n) => set("addons", a.id, n)} />}
                 </div>
               ))}
             </div>
@@ -356,7 +342,7 @@ export function OrderForm() {
                   <ul>
                     {price.lines.map((l) => (
                       <li key={l.id} className="flex justify-between gap-4">
-                        <span>{l.kind === "addon" ? "+ " : ""}{l.name} × {l.qty}</span>
+                        <span>{l.name} × {l.qty}</span>
                         <span className="tabular-nums">{formatRM(l.totalSen)}</span>
                       </li>
                     ))}

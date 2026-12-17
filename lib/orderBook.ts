@@ -248,7 +248,7 @@ export function sampleOrders(now: Date): Order[] {
   const ts = now.toISOString();
   const A = "Kuching City A (within 10 km)", B = "Kuching City B (10 to 25 km)";
   const rows: [string, string, string, [string, number, number, Item["kind"]][], string, number | null, Order["status"], string][] = [
-    ["SMP1", d1, "Aina", [["Beef Chang", 4, 2800, "chang"], ["Chicken Chang", 2, 1200, "chang"], ["Ground peanuts", 4, 200, "addon"]], A, 900, "new", "Extra sambal if you have"],
+    ["SMP1", d1, "Aina", [["Beef Chang", 4, 2800, "chang"], ["Chicken Chang", 2, 1200, "chang"], ["Beef Chang with Ground Peanuts", 2, 1500, "chang"]], A, 900, "new", "Extra sambal if you have"],
     ["SMP2", d1, "Hafiz", [["Beef Chang", 10, 7000, "chang"]], B, 1300, "paid", ""],
     ["SMP3", d1, "Mei Ling", [["Chicken Chang", 6, 3600, "chang"]], A, 900, "packed", ""],
     ["SMP4", d1, "Rahman", [["Beef Chang", 5, 3500, "chang"], ["Chicken Chang", 5, 3000, "chang"]], "Outside Kuching", null, "new", ""],
@@ -315,7 +315,7 @@ export function cleanOrder(id: string, body: unknown): Order | null {
 }
 
 /* ---------------- shop settings for the order book page ---------------- */
-// The order book reads prices, add-ons, areas and open dates from lib/shop.ts through this,
+// The order book reads prices, areas and open dates from lib/shop.ts through this,
 // so there is only ONE place to change them.
 
 export function bookSettings(shop: Shop = theShop, now = new Date()) {
@@ -327,7 +327,9 @@ export function bookSettings(shop: Shop = theShop, now = new Date()) {
     startTime: shop.delivery.startTime,
     minChang: shop.minChang,
     chang: shop.chang.map((c) => ({ id: c.id, name: c.name, sen: toSen(c.price) })),
-    addons: shop.addons.filter((a) => a.price !== null).map((a) => ({ id: a.id, name: a.name, sen: toSen(a.price as number) })),
+    // Add-ons are now their own menu items (e.g. "Beef Chang with Ground Peanuts"). Older orders that still
+    // list "Ground peanuts" or "Salted egg yolk" as add-ons keep showing them as they were saved.
+    addons: [] as { id: string; name: string; sen: number }[],
     // Custom-order items (price null) are sold per piece at customPrice, so they show in the book too
     others: shop.duckRice.filter((d) => (d.price ?? d.customPrice) != null).map((d) => ({ id: d.id, name: d.name, sen: toSen((d.price ?? d.customPrice) as number) })),
     areas: shop.delivery.areas.map((a) => ({ id: a.id, name: a.name, sen: a.fee === null ? null : toSen(a.fee) })),
@@ -343,7 +345,6 @@ export function bookSettings(shop: Shop = theShop, now = new Date()) {
 export function repriceFromShop(o: Order, shop: Shop = theShop): Order | null {
   const menu = new Map<string, { sen: number; kind: Item["kind"] }>();
   for (const c of shop.chang) menu.set(c.name.toLowerCase(), { sen: toSen(c.price), kind: "chang" });
-  for (const a of shop.addons) if (a.price !== null) menu.set(a.name.toLowerCase(), { sen: toSen(a.price), kind: "addon" });
   for (const d of shop.duckRice) {
     const unit = d.price ?? d.customPrice;
     if (unit != null) menu.set(d.name.toLowerCase(), { sen: toSen(unit), kind: "other" });
@@ -354,8 +355,6 @@ export function repriceFromShop(o: Order, shop: Shop = theShop): Order | null {
     if (!m) return null;
     items.push({ name: i.name, qty: i.qty, sen: i.qty * m.sen, kind: m.kind });
   }
-  const chang = items.filter((i) => i.kind === "chang").reduce((s, i) => s + i.qty, 0);
-  if (items.some((i) => i.kind === "addon" && i.qty > chang)) return null;
   const area = shop.delivery.areas.find((a) => a.name === o.area);
   if (!area) return null;
   // Pre-orders (from /order) pay the area's delivery fee up front, inside the total.

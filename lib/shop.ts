@@ -31,35 +31,42 @@ export const shop = {
   qrImage: "/images/duitnow-qr-code.png", // just the QR code, cropped from their bank QR
   qrName: "NUR PATRICIA NEITA BINTI ATIEN", // the name customers see when they scan, shown under the QR
 
-  // Logo (logo.reezky.latest from the owners), used everywhere: header, hero, add-ons, footer, 404
+  // Logo (logo.reezky.latest from the owners), used everywhere: header, hero, menu, footer, 404
   logoMain: "/images/logo-latest.webp",
   logoBadge: "/images/logo-latest.webp",
 
   minChang: 2,
 
   // ---------------- MENU ----------------
-  chang: [
+  // Each filling is its own menu item, so customers pick exactly what they want.
+  // group: which photo + heading it sits under on the order page ("beef" or "chicken").
+  // option: the short label shown under that heading. name: what the WhatsApp message and order book show.
+  // To change a price, change price. To stop selling one, delete its line.
+  changGroups: [
     {
       id: "beef",
       name: "Beef Chang",
       desc: "Traditional glutinous rice dumpling filled with flavourful, tender beef, wrapped in fragrant bamboo leaves.",
-      price: 7,
       image: "/images/chang-daging.jpg",
     },
     {
       id: "chicken",
       name: "Chicken Chang",
       desc: "Traditional glutinous rice dumpling filled with savoury, tender chicken, wrapped in fragrant bamboo leaves.",
-      price: 6,
       image: "/images/chang-ayam.jpg",
     },
-  ],
+  ] as ChangGroup[],
 
-  // Charged per chang piece (customer picks how many pieces get it)
-  addons: [
-    { id: "peanut", name: "Ground peanuts", price: 0.5 },
-    { id: "saltedEgg", name: "Salted egg yolk", price: 1 },
-  ] as Addon[],
+  chang: [
+    { id: "beef", group: "beef", option: "Original", name: "Beef Chang", price: 7 },
+    { id: "beef-peanut", group: "beef", option: "With ground peanuts", name: "Beef Chang with Ground Peanuts", price: 7.5 },
+    { id: "beef-egg", group: "beef", option: "With salted egg yolk", name: "Beef Chang with Salted Egg Yolk", price: 8 },
+    { id: "beef-peanut-egg", group: "beef", option: "With peanuts & salted egg yolk", name: "Beef Chang with Ground Peanuts & Salted Egg Yolk", price: 8.5 },
+    { id: "chicken", group: "chicken", option: "Original", name: "Chicken Chang", price: 6 },
+    { id: "chicken-peanut", group: "chicken", option: "With ground peanuts", name: "Chicken Chang with Ground Peanuts", price: 6.5 },
+    { id: "chicken-egg", group: "chicken", option: "With salted egg yolk", name: "Chicken Chang with Salted Egg Yolk", price: 7 },
+    { id: "chicken-peanut-egg", group: "chicken", option: "With peanuts & salted egg yolk", name: "Chicken Chang with Ground Peanuts & Salted Egg Yolk", price: 7.5 },
+  ] as ChangItem[],
 
   // Custom orders: price: null keeps them out of the normal order form; they're ordered through the
   // custom-order sheet instead. customPrice = price per piece there (same as the menu), paid up front.
@@ -135,7 +142,8 @@ Now everyone can serve Kuih Chang during festivals, parties and gatherings, shar
   reviews: [] as { quote: string; name: string }[],
 };
 
-export type Addon = { id: string; name: string; price: number | null };
+export type ChangGroup = { id: string; name: string; desc: string; image: string };
+export type ChangItem = { id: string; group: string; option: string; name: string; price: number };
 export type MenuItem = { id: string; name: string; desc: string; price: number | null; customPrice?: number; image: string };
 export type OpenDate = { date: string; cutoff?: string; soldOut?: boolean };
 export type Area = { id: string; name: string; fee: number | null };
