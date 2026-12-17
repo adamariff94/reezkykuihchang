@@ -7,19 +7,14 @@ import { shop } from "@/lib/shop";
 import { t } from "@/lib/copy";
 import { buildCustomMessage, customBookEntry, makeOrderRef, whatsappLink, type CustomOrder as Form, type CustomPricing } from "@/lib/whatsapp";
 import { formatRM, toSen } from "@/lib/money";
-import { customDateRange, isCustomDate, formatDayShort } from "@/lib/dates";
+import { customDateRange, isCustomDate, formatDayShort, kuchingToday } from "@/lib/dates";
+import { DatePicker } from "./DatePicker";
 
 // min-w-0 + appearance-none: iPhone date fields otherwise ignore the width and spill out of the sheet
 const input = "mt-1 block w-full min-w-0 appearance-none rounded-2xl border-2 border-maroon/30 bg-cream px-4 py-3 text-lg focus:border-maroon focus:outline-none";
 const label = "block font-bold";
 const MIN = shop.customOrders.minQty;
 const QTY_CHIPS = [MIN, 30, 50, 100];
-
-// iPhone Safari ignores min/max on date fields, so a day outside the range snaps to the nearest allowed day
-function clampDate(v: string, r: { min: string; max: string }) {
-  if (!v || !r.min) return v;
-  return v < r.min ? r.min : v > r.max ? r.max : v;
-}
 
 function chip(on: boolean) {
   return `press rounded-full border-2 px-4 py-2 text-base font-bold ${on ? "border-maroon bg-maroon text-white" : "border-maroon/25 bg-white text-maroon-dark"}`;
@@ -33,7 +28,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
   const [copied, setCopied] = useState(false);
   const [orderRef, setOrderRef] = useState("");
   // Any day of the week in the custom-order window (shop.customOrders), worked out when the sheet opens
-  const [range, setRange] = useState({ min: "", max: "" });
+  const [range, setRange] = useState({ min: "", max: "", today: "" });
   const [f, setF] = useState<Form>({ item, qty: String(MIN), date: "", occasion: "", area: "", name: "", phone: "", address: "", notes: "" });
   const put = (k: keyof Form, v: string) => setF((o) => ({ ...o, [k]: v }));
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => put(k, e.target.value);
@@ -84,7 +79,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
 
   return (
     <>
-      <button type="button" onClick={() => { setStep(1); setRange(customDateRange(shop, new Date())); setOpen(true); }} className={`press inline-flex min-h-11 items-center rounded-full bg-[#117a41] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b5a2f] ${className}`}>
+      <button type="button" onClick={() => { setStep(1); { const now = new Date(); setRange({ ...customDateRange(shop, now), today: kuchingToday(now) }); } setOpen(true); }} className={`press inline-flex min-h-11 items-center rounded-full bg-[#117a41] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b5a2f] ${className}`}>
         {t.customCta}
       </button>
       <dialog
@@ -120,7 +115,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
                 </div>
                 <fieldset>
                   <legend className={label}>{t.custom.date}</legend>
-                  <input className={input} type="date" min={range.min} max={range.max} value={f.date} onChange={(e) => put("date", clampDate(e.target.value, range))} />
+                  {range.min && <DatePicker label={t.custom.date} value={f.date} onChange={(d) => put("date", d)} min={range.min} max={range.max} today={range.today} closed={shop.closedDates} />}
                 </fieldset>
                 <div>
                   <p className={label}>{t.custom.occasion} <span className="font-normal text-ink/60">{t.custom.optional}</span></p>
