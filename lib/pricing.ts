@@ -16,8 +16,9 @@ export type PriceResult = {
   lines: Line[];
   changCount: number;
   itemsSen: number;
-  deliverySen: number | null; // indicative Grab fee for the area only, never added (null = no estimate)
-  totalSen: number; // what the customer pays now: items only. The real Grab fee is settled on WhatsApp before dispatch.
+  deliverySen: number | null; // delivery fee for the area, added to the total (null = outside Kuching, confirmed on WhatsApp)
+  totalSen: number; // what the customer pays now: items + delivery fee (outside Kuching: items only, fee settled on WhatsApp)
+  feeToBeConfirmed: boolean; // true when the area has no set fee (outside Kuching)
   problems: PriceProblem[];
 };
 
@@ -63,7 +64,8 @@ export function calculate(cart: Cart, shop: Shop): PriceResult {
     changCount,
     itemsSen,
     deliverySen,
-    totalSen: itemsSen,
+    totalSen: itemsSen + (deliverySen ?? 0),
+    feeToBeConfirmed: !!area && deliverySen === null,
     problems: [...new Set(problems)],
   };
 }

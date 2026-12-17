@@ -299,10 +299,11 @@ export function OrderForm() {
                   <option value="">Choose…</option>
                   {shop.delivery.areas.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name}: {a.fee === null ? t.feeTbc : t.feeEstimate(formatRM(toSen(a.fee)))}
+                      {a.name}: {a.fee === null ? t.feeTbc : formatRM(toSen(a.fee))}
                     </option>
                   ))}
                 </select>
+                {area && <span className="mt-1 block text-sm font-normal">{area.fee === null ? t.feeNotAddedOutside : t.feeAdded}</span>}
               </label>
               <label className="block font-bold">
                 {t.name}
@@ -370,7 +371,10 @@ export function OrderForm() {
               </div>
               <div className="mt-2 space-y-1 rounded-2xl bg-cream p-4">
                 <p className="flex justify-between"><span>{t.subtotal}</span><span className="tabular-nums">{formatRM(price.itemsSen)}</span></p>
-                <p className="flex justify-between gap-3"><span className="shrink-0">{t.deliveryGrab}</span><span className="text-right text-sm">{t.feeSeparate}</span></p>
+                <p className="flex justify-between gap-3">
+                  <span className="shrink-0">{t.deliveryFee}</span>
+                  {price.deliverySen === null ? <span className="text-right text-sm">{t.feeSeparate}</span> : <span className="tabular-nums">{formatRM(price.deliverySen)}</span>}
+                </p>
                 <p className="flex justify-between font-display text-2xl font-extrabold text-chili">
                   <span>{t.total}</span>
                   <span className="tabular-nums">{formatRM(price.totalSen)}</span>
@@ -421,6 +425,7 @@ export function OrderForm() {
           <div className="min-w-0 flex-1">
             <p className="font-display text-2xl leading-none font-extrabold tabular-nums">
               <CountUp sen={price.totalSen} format={formatRM} />
+              {price.feeToBeConfirmed && <span className="text-sm"> + delivery</span>}
             </p>
             <p className="mt-1 truncate text-xs font-bold text-gold">
               {blockers.length ? t.problems[blockers[0]] : price.changCount ? t.chang(price.changCount) : t.total}

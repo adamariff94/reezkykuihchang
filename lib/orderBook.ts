@@ -35,6 +35,8 @@ export type Order = {
   updatedAt: string;
   history: { s: string; at: string }[];
   payAfterFee?: boolean;
+  /** Pre-orders from /order: the delivery fee is part of the total the customer already paid. */
+  feeIncluded?: boolean;
   demo?: boolean;
 };
 
@@ -307,6 +309,7 @@ export function cleanOrder(id: string, body: unknown): Order | null {
     history,
   };
   if (b.payAfterFee === true) o.payAfterFee = true;
+  if (b.feeIncluded === true && o.deliverySen !== null) o.feeIncluded = true;
   if (b.demo === true) o.demo = true;
   return o;
 }
@@ -355,8 +358,13 @@ export function repriceFromShop(o: Order, shop: Shop = theShop): Order | null {
   if (items.some((i) => i.kind === "addon" && i.qty > chang)) return null;
   const area = shop.delivery.areas.find((a) => a.name === o.area);
   if (!area) return null;
-  // The real Grab fee is set by the shop later and paid separately on WhatsApp, so website orders start without one.
-  return { ...o, items, deliverySen: null };
+  // Pre-orders (from /order) pay the area's delivery fee up front, inside the total.
+  // Custom orders (only custom items) and areas without a set fee start with "Grab fee to set", settled on WhatsApp.
+  const customOnly = items.every((i) => i.kind === "other");
+  const { feeIncluded: _ignored, ...rest } = o;
+  void _ignored;
+  if (customOnly || area.fee === null) return { ...rest, items, deliverySen: null };
+  return { ...rest, items, deliverySen: toSen(area.fee), feeIncluded: true };
 }
 
 /** Website orders must be for a date that is still open (with a short grace after the 5pm cutoff, for
