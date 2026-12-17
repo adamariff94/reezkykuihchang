@@ -5,6 +5,7 @@ import { t } from "@/lib/copy";
 import { useOpenDates } from "./useOpenDates";
 import { shop, type MenuItem } from "@/lib/shop";
 import { CustomOrderButton } from "./CustomOrder";
+import { CustomDateNote } from "./CustomDateNote";
 import { formatCutoff, formatDayGroup, groupConsecutive } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
 import { HalalStamp, RiseWords, SectionTitle, StepBadge, Steam } from "./Brand";
@@ -179,6 +180,9 @@ export function HomeContent() {
               </div>
             );
           })}
+        </div>
+        <div data-reveal>
+          <CustomDateNote className="mt-5" />
         </div>
         <div data-reveal="zoom" className="mt-5 flex flex-col items-center gap-4 rounded-3xl border-2 border-gold bg-white p-4 sm:flex-row sm:items-center">
           <Image src={shop.logoMain} alt="" width={1000} height={782} sizes="160px" className="anim-float h-auto w-40 shrink-0" />

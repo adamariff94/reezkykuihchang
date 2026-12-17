@@ -8,6 +8,9 @@ export const t = {
   closesIn: (left: string) => `Closes ${left}`, orderBy: "Next orders close", cutoffRule: "Orders close 5pm, one day before.",
   moreDates: (n: number) => `+ ${n} more dates on the order page`,
   customCta: "WhatsApp to order",
+  // Client copy (2026-12-17): shown below the custom-order cards
+  customDateTitle: "Custom orders: your preferred date",
+  customDateText: "Enjoy freshly prepared Reezky Kuih Chang on any day of the week, with a minimum order of 15 pieces. We are happy to accommodate your preferred date.",
   custom: {
     intro: "Tell us what you need. You pay up front with DuitNow, then send the order on WhatsApp.",
     qty: "How many chang", qtyOther: "Other", date: "Date needed", occasion: "Occasion", optional: "(optional)", choose: "Choose…",
