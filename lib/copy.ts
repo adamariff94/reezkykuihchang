@@ -7,7 +7,6 @@ export const t = {
   orderNow: "Order now",
   closesIn: (left: string) => `Closes ${left}`, orderBy: "Next orders close", cutoffRule: "Orders close 5pm, one day before.",
   moreDates: (n: number) => `+ ${n} more dates on the order page`,
-  stringNote: "Brown grass string = beef · Green string = chicken",
   customCta: "WhatsApp to order",
   custom: {
     intro: "Tell us what you need. You pay up front with DuitNow, then send the order on WhatsApp.",
