@@ -15,6 +15,12 @@ const label = "block font-bold";
 const MIN = shop.customOrders.minQty;
 const QTY_CHIPS = [MIN, 30, 50, 100];
 
+// iPhone Safari ignores min/max on date fields, so a day outside the range snaps to the nearest allowed day
+function clampDate(v: string, r: { min: string; max: string }) {
+  if (!v || !r.min) return v;
+  return v < r.min ? r.min : v > r.max ? r.max : v;
+}
+
 function chip(on: boolean) {
   return `press rounded-full border-2 px-4 py-2 text-base font-bold ${on ? "border-maroon bg-maroon text-white" : "border-maroon/25 bg-white text-maroon-dark"}`;
 }
@@ -44,7 +50,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
 
   const qty = Number(f.qty) || 0;
   const missing1 = qty < 1 ? t.custom.needQty : qty < MIN ? t.custom.minQty(MIN) : !f.date ? t.custom.needDate
-    : !isCustomDate(f.date, shop, new Date()) ? t.custom.needValidDate : !f.area ? t.custom.needArea : "";
+    : !isCustomDate(f.date, shop, new Date()) ? (shop.closedDates.includes(f.date) ? t.custom.closedDay : t.custom.fromDate(formatDayShort(range.min))) : !f.area ? t.custom.needArea : "";
   const missing2 = !f.name.trim() ? t.custom.needName : f.phone.replace(/\D/g, "").length < 9 ? t.custom.needPhone : !f.address.trim() ? t.custom.needAddress : "";
   // Same prices as the menu. The Grab delivery fee is never added: it's settled on WhatsApp before sending out.
   const unitSen = unitPrice ? toSen(unitPrice) : 0;
@@ -114,8 +120,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
                 </div>
                 <fieldset>
                   <legend className={label}>{t.custom.date}</legend>
-                  <input className={input} type="date" min={range.min} max={range.max} value={f.date} onChange={set("date")} aria-describedby={`co-${item}-dh`} />
-                  <p id={`co-${item}-dh`} className="mt-1 text-sm text-ink/70">{range.min && t.custom.anyDay(formatDayShort(range.min), shop.customOrders.daysNotice)}</p>
+                  <input className={input} type="date" min={range.min} max={range.max} value={f.date} onChange={(e) => put("date", clampDate(e.target.value, range))} />
                 </fieldset>
                 <div>
                   <p className={label}>{t.custom.occasion} <span className="font-normal text-ink/60">{t.custom.optional}</span></p>

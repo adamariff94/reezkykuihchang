@@ -21,7 +21,7 @@ export const t = {
     send: "Send on WhatsApp", again: "Open WhatsApp again",
     sentText: "Attach your payment screenshot and press send. We'll confirm your custom order on WhatsApp.",
     privacy: "Your details are only sent to us on WhatsApp, to arrange your order.",
-    needQty: "Enter how many", minQty: (n: number) => `Minimum ${n} pieces`, anyDay: (d: string, days: number) => `Any day from ${d} (${days} days' notice).`, needValidDate: "Pick a date in the range shown", needDate: "Pick a date", needArea: "Choose your area",
+    needQty: "Enter how many", minQty: (n: number) => `Minimum ${n} pieces`, fromDate: (d: string) => `Pick a date from ${d}`, closedDay: "We're closed that day, pick another", needDate: "Pick a date", needArea: "Choose your area",
     needName: "Enter your name", needPhone: "Enter your phone number", needAddress: "Enter your address",
   },
   menuTitle: "Menu", perPiece: "per piece", comingSoon: "Custom order", mixTitle: "Mix and match", mixNote: "Every filling comes original, with ground peanuts, with salted egg yolk, or with both.",
