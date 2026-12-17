@@ -146,12 +146,12 @@ describe("website order checks", () => {
   });
   it("custom orders: any day of the week in the window, minimum 15 pieces", () => {
     const B = "Beef Chang (brown grass string)";
-    // now = Sun 20 Dec 2026 8am Kuching. Earliest custom date = Tue 22 Dec (2 days' notice).
-    expect(websiteOrderProblem(mk("2026-12-22", [{ name: B, qty: 15, sen: 10500, kind: "other" }]), shop, now)).toBeNull(); // a Tuesday
-    expect(websiteOrderProblem(mk("2026-12-21", [{ name: B, qty: 15, sen: 10500, kind: "other" }]), shop, now)).toBe("date-closed");
+    // now = Sun 20 Dec 2026 8am Kuching. Earliest custom date = Wed 23 Dec (3 days' notice).
+    expect(websiteOrderProblem(mk("2026-12-23", [{ name: B, qty: 15, sen: 10500, kind: "other" }]), shop, now)).toBeNull(); // a Wednesday
+    expect(websiteOrderProblem(mk("2026-12-22", [{ name: B, qty: 15, sen: 10500, kind: "other" }]), shop, now)).toBe("date-closed");
     expect(websiteOrderProblem(mk("2027-06-01", [{ name: B, qty: 15, sen: 10500, kind: "other" }]), shop, now)).toBe("date-closed"); // past 90 days
-    expect(websiteOrderProblem(mk("2026-12-22", [{ name: B, qty: 14, sen: 9800, kind: "other" }]), shop, now)).toBe("below-minimum");
-    expect(websiteOrderProblem(mk("2026-12-22", [{ name: B, qty: 10, sen: 7000, kind: "other" }, { name: "Chicken Chang (green string)", qty: 5, sen: 3000, kind: "other" }]), shop, now)).toBeNull();
+    expect(websiteOrderProblem(mk("2026-12-23", [{ name: B, qty: 14, sen: 9800, kind: "other" }]), shop, now)).toBe("below-minimum");
+    expect(websiteOrderProblem(mk("2026-12-23", [{ name: B, qty: 10, sen: 7000, kind: "other" }, { name: "Chicken Chang (green string)", qty: 5, sen: 3000, kind: "other" }]), shop, now)).toBeNull();
   });
   it("keeps a short grace after the cutoff", () => {
     const d = visibleDates(shop, now)[0];
