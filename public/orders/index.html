@@ -324,7 +324,8 @@ const dObj=(iso)=>{const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-
 const isoOf=(d)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const dayLong=(iso)=>{const d=dObj(iso);return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`};
 const dayShort=(iso)=>{const d=dObj(iso);return `${DAYS[d.getDay()].slice(0,3)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`};
-const todayIso=()=>isoOf(new Date());
+// "Today" is always Kuching's date, whatever time zone the phone is set to
+const todayIso=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kuala_Lumpur"}).format(new Date());
 const pcs=(n)=>`${n} ${n===1?"pc":"pcs"}`;
 const itemsSen=(o)=>(o.items||[]).reduce((s,i)=>s+(i.sen||0),0);
 // What the customer pays up front: chang + add-ons, plus the delivery fee for pre-orders from the website
@@ -400,7 +401,7 @@ function dayList(){
   return [...set].sort();
 }
 function chipDays(){
-  const cut=new Date(); cut.setDate(cut.getDate()-7);
+  const cut=dObj(todayIso()); cut.setDate(cut.getDate()-7);
   return dayList().filter((d)=>d>=isoOf(cut)||d===sel);
 }
 function pickDefaultDate(){
