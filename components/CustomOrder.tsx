@@ -28,7 +28,7 @@ export function CustomOrderButton({ item, unitPrice, className = "" }: { item: s
   const [orderRef, setOrderRef] = useState("");
   // Any day of the week in the custom-order window (shop.customOrders), worked out when the sheet opens
   const [range, setRange] = useState({ min: "", max: "" });
-  const [f, setF] = useState<Form>({ item, qty: "", date: "", occasion: "", area: "", name: "", phone: "", address: "", notes: "" });
+  const [f, setF] = useState<Form>({ item, qty: String(MIN), date: "", occasion: "", area: "", name: "", phone: "", address: "", notes: "" });
   const put = (k: keyof Form, v: string) => setF((o) => ({ ...o, [k]: v }));
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => put(k, e.target.value);
 
