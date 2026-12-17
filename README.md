@@ -97,3 +97,19 @@ Changing `ORDER_BOOK_PASSCODE` (then redeploying) signs every phone out.
 The free plan's Blob storage allows about 2,000 saves and lists and 10,000 reads a month. If it goes over, the order book stops working for 30 days.
 The order book is built to stay well under that: it checks for new orders every 2 minutes, and only downloads orders that changed.
 Avoid browsing the Blob store in the Vercel dashboard (each click counts). If the shop gets much busier, move to Vercel Pro.
+
+## Security (checked 17 Dec 2026)
+
+What the site does by itself:
+- HTTPS only (HSTS), security headers and a Content Security Policy on every page (`next.config.ts`).
+- The order book (`/orders`) only runs its own script, is never cached, and is hidden from Google.
+- Sign-in: 6 tries per 15 minutes per phone, 60 for everyone together, a pause after each wrong try.
+  A signed-in phone stays signed in for 60 days, then asks for the passcode again.
+- Orders and owner actions are only accepted from the site's own pages. Website orders are re-priced
+  from `lib/shop.ts`, must be for an open date, and are capped per phone and in total.
+- Vercel Firewall rate-limits `/api/session` and `/api/orders/new` before they reach the site.
+
+What only the owner can do (Vercel → project → Settings → Environment Variables):
+- Use a passcode of 12+ characters for `ORDER_BOOK_PASSCODE`, tick **Sensitive**, and limit it to
+  **Production**. Changing it signs every phone out. Redeploy after changing it.
+- Keep 2-factor sign-in on for the GitHub, Vercel and Hostinger accounts.

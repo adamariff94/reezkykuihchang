@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { checkPasscode, cleanOrder, isSignedIn, sessionToken, validId } from "../lib/orderBook";
+import { SESSION_DAYS, checkPasscode, cleanOrder, fromOwnSite, isSignedIn, sessionToken, validId } from "../lib/orderBook";
 
 describe("order book passcode", () => {
   beforeEach(() => {
@@ -18,6 +18,18 @@ describe("order book passcode", () => {
     expect(isSignedIn(token)).toBe(true);
     process.env.ORDER_BOOK_PASSCODE = "newcode99";
     expect(isSignedIn(token)).toBe(false);
+  });
+
+  it("signs phones out after SESSION_DAYS and rejects made-up cookies", () => {
+    const now = Date.now();
+    const token = sessionToken(undefined, now);
+    expect(isSignedIn(token, now + (SESSION_DAYS - 1) * 86400_000)).toBe(true);
+    expect(isSignedIn(token, now + (SESSION_DAYS + 1) * 86400_000)).toBe(false);
+    const [issued] = token.split(".");
+    expect(isSignedIn(`${issued}.forged`)).toBe(false);
+    expect(isSignedIn(`${(parseInt(issued, 36) + 999).toString(36)}.${token.split(".")[1]}`)).toBe(false);
+    expect(isSignedIn("")).toBe(false);
+    expect(isSignedIn(`${token}.x`)).toBe(false);
   });
 
   it("stays locked when no passcode (or a too-short one) is set", () => {
@@ -134,5 +146,15 @@ describe("website order checks", () => {
     expect(websiteOrderProblem(mk(d.date, [{ name: "Beef Chang", qty: 2, sen: 1400, kind: "chang" }]), shop, justAfter)).toBeNull();
     const muchLater = new Date(d.cutoffAt.getTime() + 3 * 60 * 60_000);
     expect(websiteOrderProblem(mk(d.date, [{ name: "Beef Chang", qty: 2, sen: 1400, kind: "chang" }]), shop, muchLater)).toBe("date-closed");
+  });
+});
+
+describe("own-site check", () => {
+  const req = (h: Record<string, string>) => new Request("https://reezkykuihchang.com/api/session", { method: "POST", headers: h });
+  it("allows the site's own pages only", () => {
+    expect(fromOwnSite(req({ origin: "https://reezkykuihchang.com", host: "reezkykuihchang.com" }))).toBe(true);
+    expect(fromOwnSite(req({ origin: "https://evil.example", host: "reezkykuihchang.com" }))).toBe(false);
+    expect(fromOwnSite(req({ host: "reezkykuihchang.com" }))).toBe(false);
+    expect(fromOwnSite(req({ origin: "null", host: "reezkykuihchang.com" }))).toBe(false);
   });
 });

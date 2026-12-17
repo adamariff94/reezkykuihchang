@@ -42,9 +42,17 @@ export type Order = {
 
 const passcode = () => process.env.ORDER_BOOK_PASSCODE?.trim() || "";
 
-/** Cookie value: a signature of the passcode, so the passcode itself never sits in the browser. */
-export function sessionToken(code = passcode()): string {
-  return createHmac("sha256", code).update("reezky-order-book-v1").digest("base64url");
+/** How long a phone stays signed in before it must type the passcode again. */
+export const SESSION_DAYS = 60;
+
+const sign = (code: string, issued: string) =>
+  createHmac("sha256", code).update(`reezky-order-book-v2:${issued}`).digest("base64url");
+
+/** Cookie value: "<when it was issued>.<signature>". The passcode itself never sits in the browser,
+ *  a cookie can't be made without knowing the passcode, and it stops working after SESSION_DAYS. */
+export function sessionToken(code = passcode(), now = Date.now()): string {
+  const issued = Math.floor(now / 1000).toString(36);
+  return `${issued}.${sign(code, issued)}`;
 }
 
 const same = (a: string, b: string) => {
@@ -55,11 +63,42 @@ const same = (a: string, b: string) => {
 export function passcodeSet() {
   return passcode().length >= 6;
 }
+/** True when the passcode is long enough to resist guessing (shown as a warning in the order book otherwise). */
+export function passcodeStrong() {
+  return passcode().length >= 12;
+}
 export function checkPasscode(tried: string) {
   return passcodeSet() && same(String(tried).trim(), passcode());
 }
-export function isSignedIn(cookieValue: string | undefined) {
-  return passcodeSet() && !!cookieValue && same(cookieValue, sessionToken());
+export function isSignedIn(cookieValue: string | undefined, now = Date.now()) {
+  if (!passcodeSet() || !cookieValue) return false;
+  const [issued, sig, extra] = cookieValue.split(".");
+  if (!issued || !sig || extra !== undefined || !/^[0-9a-z]{1,10}$/.test(issued)) return false;
+  const age = now / 1000 - parseInt(issued, 36);
+  if (!(age >= -300 && age < SESSION_DAYS * 86400)) return false;
+  return same(sig, sign(passcode(), issued));
+}
+
+/** Requests that change something must come from this site's own pages (stops other sites
+ *  from posting orders or acting for a signed-in owner). Browsers always send Origin on these. */
+export function fromOwnSite(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  try {
+    return !!host && new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+/** The visitor's IP as Vercel sees it (Vercel sets x-real-ip itself; it can't be faked by the visitor). */
+export function clientIp(request: Request) {
+  return (
+    request.headers.get("x-real-ip") ||
+    (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() ||
+    "unknown"
+  );
 }
 
 /* ---------------- storage ---------------- */
@@ -185,6 +224,8 @@ export function store(): Store | null {
 const hits = new Map<string, { n: number; until: number }>();
 export function tooMany(key: string, max: number, windowSec: number) {
   const now = Date.now(), h = hits.get(key);
+  // Keep memory small if someone sprays many IPs
+  if (hits.size > 5000) for (const [k, v] of hits) if (v.until <= now) hits.delete(k);
   const next = h && h.until > now ? { n: h.n + 1, until: h.until } : { n: 1, until: now + windowSec * 1000 };
   hits.set(key, next);
   return next.n > max;
