@@ -171,3 +171,23 @@ describe("own-site check", () => {
     expect(fromOwnSite(req({ origin: "null", host: "reezkykuihchang.com" }))).toBe(false);
   });
 });
+
+import { clash, sampleOrders } from "../lib/orderBook";
+
+describe("two phones saving the same order", () => {
+  const [o] = sampleOrders(new Date("2026-12-15T02:00:00Z"));
+  it("saves when the phone saw the latest copy", () => {
+    expect(clash(o, o.updatedAt)).toBeUndefined();
+    expect(clash(null, "")).toBeUndefined(); // brand-new order
+    expect(clash(o, undefined)).toBeUndefined(); // older page without the check
+  });
+  it("refuses a stale save and hands back the latest copy", () => {
+    expect(clash(o, "2026-12-14T00:00:00.000Z")).toEqual(o);
+    expect(clash(null, o.updatedAt)).toBeNull(); // deleted on the other phone
+  });
+  it("sends the Beef and Chicken headings with each menu item", () => {
+    const b = bookSettings();
+    expect(b.groups.map((g) => g.id)).toEqual(["beef", "chicken"]);
+    expect(b.chang.every((c) => b.groups.some((g) => g.id === c.group) && c.option)).toBe(true);
+  });
+});

@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { COOKIE, cleanOrder, fromOwnSite, isSignedIn, store, validId } from "@/lib/orderBook";
+import { COOKIE, clash, cleanOrder, fromOwnSite, isSignedIn, store, validId } from "@/lib/orderBook";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -27,6 +27,11 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
   }
   const order = cleanOrder(id, body);
   if (!order) return Response.json({ error: "bad-order" }, { status: 400 });
+  const base = (body as { base?: unknown }).base;
+  if (typeof base === "string") {
+    const latest = clash(await g.s.one(id), base);
+    if (latest !== undefined) return Response.json({ error: "changed", order: latest }, { status: 409 });
+  }
   if ((await g.s.put(order)) === "full") return Response.json({ error: "full" }, { status: 507 });
   return Response.json({ ok: true });
 }
