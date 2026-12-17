@@ -124,9 +124,10 @@ html:not(.gsap-on) .motion-ready [data-reveal]:not(.is-in) .string-knot { opacit
 @keyframes word-up { from { transform: translateY(105%) rotate(4deg); } to { transform: none; } }
 
 /* Steam: three soft wisps drifting up and fading */
-.steam { filter: blur(5px); opacity: .9; }
-.steam path { stroke-dasharray: 40 200; stroke-dashoffset: 240; opacity: 0; animation: steam 4.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
-@keyframes steam { 0% { stroke-dashoffset: 240; opacity: 0; } 25% { opacity: .55; } 75% { opacity: .25; } 100% { stroke-dashoffset: 40; opacity: 0; } }
+/* Soft white wisps with a faint warm edge, so they read on the green leaves and the bright rice */
+.steam { filter: blur(4px) drop-shadow(0 0 6px rgba(255,248,230,.9)); mix-blend-mode: screen; }
+.steam path { stroke-dasharray: 110 260; stroke-dashoffset: 370; opacity: 0; animation: steam 4.8s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes steam { 0% { stroke-dashoffset: 370; opacity: 0; } 20% { opacity: .8; } 70% { opacity: .45; } 100% { stroke-dashoffset: 110; opacity: 0; } }
 
 /* Menu cards: subtle glare follows the mouse (TiltCard); photo settles from a zoom as it appears */
 .tilt-glare { opacity: 0; transition: opacity .3s ease; mix-blend-mode: soft-light; }

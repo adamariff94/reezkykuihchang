@@ -12,7 +12,7 @@ import { formatRM, toSen } from "@/lib/money";
 import { bookEntry, buildMessage, makeOrderRef, whatsappLink } from "@/lib/whatsapp";
 import { SectionTitle } from "./Brand";
 import { CountUp, SentBurst, StepSlide } from "./Fx";
-import { googleCalendarLink, icsFile } from "@/lib/calendar";
+import { googleCalendarLink } from "@/lib/calendar";
 
 /* Guided checkout: 1 Date → 2 Order → 3 Delivery → 4 Review & pay.
    One step on screen at a time; the bar at the bottom always shows the total and the next action.
@@ -336,8 +336,7 @@ export function OrderForm() {
                 {/* Save the delivery day in the customer's own calendar (nothing personal inside) */}
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                   <a
-                    href={`data:text/calendar;charset=utf-8,${encodeURIComponent(icsFile(date, shop.name, orderRef))}`}
-                    download={`${shop.name} delivery.ics`}
+                    href={`/api/calendar?date=${date}${orderRef ? `&ref=${orderRef}` : ""}`}
                     className="press inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-maroon bg-white px-4 font-bold text-maroon"
                   >
                     <span aria-hidden="true">📅</span> {t.addCal}

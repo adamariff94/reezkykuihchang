@@ -1,9 +1,10 @@
 import type { NextRequest } from "next/server";
-import { COOKIE, cleanOrder, isSignedIn, store, validId } from "@/lib/orderBook";
+import { COOKIE, cleanOrder, fromOwnSite, isSignedIn, store, validId } from "@/lib/orderBook";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 async function guard(request: NextRequest) {
+  if (!fromOwnSite(request)) return { error: Response.json({ error: "bad-origin" }, { status: 403 }) };
   if (!isSignedIn(request.cookies.get(COOKIE)?.value)) return { error: Response.json({ error: "signed-out" }, { status: 401 }) };
   const s = store();
   if (!s) return { error: Response.json({ error: "no-storage" }, { status: 503 }) };
@@ -15,6 +16,7 @@ export async function PUT(request: NextRequest, { params }: Ctx) {
   const g = await guard(request);
   if (g.error) return g.error;
   const { id } = await params;
+  if (!validId(id)) return Response.json({ error: "bad-id" }, { status: 400 });
   const text = await request.text();
   if (text.length > 30_000) return Response.json({ error: "too-big" }, { status: 413 });
   let body: unknown;

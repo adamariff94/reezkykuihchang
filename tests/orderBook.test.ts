@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { checkPasscode, cleanOrder, isSignedIn, sessionToken, validId } from "../lib/orderBook";
+import { SESSION_DAYS, checkPasscode, cleanOrder, fromOwnSite, isSignedIn, sessionToken, validId } from "../lib/orderBook";
 
 describe("order book passcode", () => {
   beforeEach(() => {
@@ -18,6 +18,18 @@ describe("order book passcode", () => {
     expect(isSignedIn(token)).toBe(true);
     process.env.ORDER_BOOK_PASSCODE = "newcode99";
     expect(isSignedIn(token)).toBe(false);
+  });
+
+  it("signs phones out after SESSION_DAYS and rejects made-up cookies", () => {
+    const now = Date.now();
+    const token = sessionToken(undefined, now);
+    expect(isSignedIn(token, now + (SESSION_DAYS - 1) * 86400_000)).toBe(true);
+    expect(isSignedIn(token, now + (SESSION_DAYS + 1) * 86400_000)).toBe(false);
+    const [issued] = token.split(".");
+    expect(isSignedIn(`${issued}.forged`)).toBe(false);
+    expect(isSignedIn(`${(parseInt(issued, 36) + 999).toString(36)}.${token.split(".")[1]}`)).toBe(false);
+    expect(isSignedIn("")).toBe(false);
+    expect(isSignedIn(`${token}.x`)).toBe(false);
   });
 
   it("stays locked when no passcode (or a too-short one) is set", () => {
@@ -108,5 +120,41 @@ describe("custom orders go into the order book", () => {
   });
   it("lists the custom items in the book's menu", () => {
     expect(bookSettings(shop, new Date("2026-12-14T00:00:00Z")).others.map((x) => x.sen)).toEqual([700, 600]);
+  });
+});
+
+import { websiteOrderProblem } from "../lib/orderBook";
+import { visibleDates } from "../lib/dates";
+describe("website order checks", () => {
+  const now = new Date("2026-12-20T00:00:00Z");
+  const open = visibleDates(shop, now)[0].date;
+  const mk = (date: string, items: { name: string; qty: number; sen: number; kind: "chang" | "addon" | "other" }[]) =>
+    ({ id: "RKC-0101-ABCD", ref: "RKC-0101-ABCD", date, items, area: "x", deliverySen: null, name: "A", phone: "0123456789", address: "a", notes: "", status: "new" as const, createdAt: "", updatedAt: "", history: [] });
+  it("accepts an open date with 2 chang", () => {
+    expect(websiteOrderProblem(mk(open, [{ name: "Beef Chang", qty: 2, sen: 1400, kind: "chang" }]), shop, now)).toBeNull();
+  });
+  it("rejects a closed or unknown date", () => {
+    expect(websiteOrderProblem(mk("2026-12-01", [{ name: "Beef Chang", qty: 2, sen: 1400, kind: "chang" }]), shop, now)).toBe("date-closed");
+  });
+  it("rejects below the minimum, allows custom orders", () => {
+    expect(websiteOrderProblem(mk(open, [{ name: "Beef Chang", qty: 1, sen: 700, kind: "chang" }]), shop, now)).toBe("below-minimum");
+    expect(websiteOrderProblem(mk(open, [{ name: "Beef Chang (brown grass string)", qty: 1, sen: 700, kind: "other" }]), shop, now)).toBeNull();
+  });
+  it("keeps a short grace after the cutoff", () => {
+    const d = visibleDates(shop, now)[0];
+    const justAfter = new Date(d.cutoffAt.getTime() + 30 * 60_000);
+    expect(websiteOrderProblem(mk(d.date, [{ name: "Beef Chang", qty: 2, sen: 1400, kind: "chang" }]), shop, justAfter)).toBeNull();
+    const muchLater = new Date(d.cutoffAt.getTime() + 3 * 60 * 60_000);
+    expect(websiteOrderProblem(mk(d.date, [{ name: "Beef Chang", qty: 2, sen: 1400, kind: "chang" }]), shop, muchLater)).toBe("date-closed");
+  });
+});
+
+describe("own-site check", () => {
+  const req = (h: Record<string, string>) => new Request("https://reezkykuihchang.com/api/session", { method: "POST", headers: h });
+  it("allows the site's own pages only", () => {
+    expect(fromOwnSite(req({ origin: "https://reezkykuihchang.com", host: "reezkykuihchang.com" }))).toBe(true);
+    expect(fromOwnSite(req({ origin: "https://evil.example", host: "reezkykuihchang.com" }))).toBe(false);
+    expect(fromOwnSite(req({ host: "reezkykuihchang.com" }))).toBe(false);
+    expect(fromOwnSite(req({ origin: "null", host: "reezkykuihchang.com" }))).toBe(false);
   });
 });
