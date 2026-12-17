@@ -107,9 +107,10 @@ What the site does by itself:
   A signed-in phone stays signed in for 60 days, then asks for the passcode again.
 - Orders and owner actions are only accepted from the site's own pages. Website orders are re-priced
   from `lib/shop.ts`, must be for an open date, and are capped per phone and in total.
-- Vercel Firewall rate-limits `/api/session` and `/api/orders/new` before they reach the site.
 
 What only the owner can do (Vercel → project → Settings → Environment Variables):
 - Use a passcode of 12+ characters for `ORDER_BOOK_PASSCODE`, tick **Sensitive**, and limit it to
   **Production**. Changing it signs every phone out. Redeploy after changing it.
+- Vercel → project → Firewall → add a Rate Limit rule: path `/api/session`, 10 requests per 10 minutes
+  per IP, then deny (stops passcode guessing across all servers).
 - Keep 2-factor sign-in on for the GitHub, Vercel and Hostinger accounts.
