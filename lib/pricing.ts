@@ -3,14 +3,13 @@ import { toSen } from "./money";
 
 export type Cart = {
   chang: Record<string, number>;
-  addons: Record<string, number>; // number of chang pieces that get this add-on
   duckRice: Record<string, number>;
   areaId: string; // delivery area ("" = not chosen yet)
 };
 
-export type Line = { id: string; name: string; qty: number; unitSen: number; totalSen: number; kind: "chang" | "addon" | "duck" };
+export type Line = { id: string; name: string; qty: number; unitSen: number; totalSen: number; kind: "chang" | "duck" };
 
-export type PriceProblem = "noItems" | "minChang" | "addonTooMany" | "noArea";
+export type PriceProblem = "noItems" | "minChang" | "noArea";
 
 export type PriceResult = {
   lines: Line[];
@@ -33,13 +32,6 @@ export function calculate(cart: Cart, shop: Shop): PriceResult {
     const q = qty(cart.chang[c.id]);
     changCount += q;
     if (q) lines.push({ id: c.id, name: c.name, qty: q, unitSen: toSen(c.price), totalSen: q * toSen(c.price), kind: "chang" });
-  }
-
-  for (const a of shop.addons) {
-    if (a.price === null) continue; // not on sale yet
-    const q = qty(cart.addons[a.id]);
-    if (q > changCount) problems.push("addonTooMany");
-    if (q) lines.push({ id: a.id, name: a.name, qty: q, unitSen: toSen(a.price), totalSen: q * toSen(a.price), kind: "addon" });
   }
 
   let duckCount = 0;

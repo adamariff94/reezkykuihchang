@@ -5,17 +5,13 @@ import { visibleDates, cutoffFor, upcomingWeekends } from "../lib/dates";
 
 // Test copy with every price filled, so tests don't depend on TODOs in shop.ts
 const s = structuredClone(shop);
-s.addons = [
-  { id: "peanut", name: "Peanuts", price: 0.5 },
-  { id: "saltedEgg", name: "Salted egg", price: 1.5 },
-];
 s.duckRice = [{ ...shop.duckRice[0], price: 12 }];
 s.delivery.areas = [
   { id: "near", name: "Near", fee: 5 },
   { id: "miri", name: "Miri", fee: null },
 ];
 
-const cart = (p: Partial<Cart>): Cart => ({ chang: {}, addons: {}, duckRice: {}, areaId: "near", ...p });
+const cart = (p: Partial<Cart>): Cart => ({ chang: {}, duckRice: {}, areaId: "near", ...p });
 
 describe("price calculator", () => {
   it("adds up chang", () => {
@@ -35,18 +31,27 @@ describe("price calculator", () => {
     expect(calculate(cart({ duckRice: { [s.duckRice[0].id]: 2 } }), s).problems).toContain("minChang");
   });
 
-  it("charges add-ons per piece without float errors", () => {
-    const r = calculate(cart({ chang: { beef: 3 }, addons: { peanut: 3, saltedEgg: 1 } }), s);
-    expect(r.itemsSen).toBe(2100 + 150 + 150);
+  it("prices all 8 menu items without float errors", () => {
+    const all = { beef: 1, "beef-peanut": 1, "beef-egg": 1, "beef-peanut-egg": 1, chicken: 1, "chicken-peanut": 1, "chicken-egg": 1, "chicken-peanut-egg": 1 };
+    const r = calculate(cart({ chang: all }), s);
+    expect(r.lines.map((l) => l.unitSen)).toEqual([700, 750, 800, 850, 600, 650, 700, 750]);
+    expect(r.itemsSen).toBe(5800);
+    expect(r.changCount).toBe(8);
+    expect(calculate(cart({ chang: { "beef-peanut-egg": 3 } }), s).itemsSen).toBe(2550);
   });
 
-  it("blocks more add-ons than chang", () => {
-    expect(calculate(cart({ chang: { beef: 2 }, addons: { peanut: 3 } }), s).problems).toContain("addonTooMany");
+  it("menu prices are the base price plus peanuts RM0.50 and salted egg yolk RM1.00", () => {
+    const base = { beef: 7, chicken: 6 } as Record<string, number>;
+    for (const c of shop.chang) {
+      const extra = (c.id.includes("peanut") ? 0.5 : 0) + (c.id.includes("egg") ? 1 : 0);
+      expect(c.price).toBe(base[c.group] + extra);
+    }
+    expect(shop.chang).toHaveLength(8);
   });
 
-  it("ignores items with no price yet", () => {
-    const r = calculate(cart({ chang: { beef: 2 }, addons: { saltedEgg: 2 } }), { ...shop, addons: [{ id: "saltedEgg", name: "Salted egg yolk", price: null }] });
-    expect(r.itemsSen).toBe(1400);
+  it("the 2-chang minimum counts every filling together", () => {
+    expect(calculate(cart({ chang: { "beef-egg": 1 } }), s).problems).toContain("minChang");
+    expect(calculate(cart({ chang: { "beef-egg": 1, "chicken-peanut": 1 } }), s).problems).toEqual([]);
   });
 
   it("adds the area's delivery fee to the total; areas without a fee are settled on WhatsApp", () => {

@@ -15,21 +15,18 @@ function msg(c: Cart) {
 }
 
 describe("WhatsApp message", () => {
-  const delivery: Cart = { chang: { beef: 3, chicken: 2 }, addons: { peanut: 2 }, duckRice: {}, areaId: "near" };
+  const delivery: Cart = { chang: { beef: 3, chicken: 2, "beef-peanut": 2 }, duckRice: {}, areaId: "near" };
 
-  it("says 1 pc for a single add-on", () => {
-    expect(msg({ ...delivery, addons: { peanut: 1 } })).toContain("+ Add-on: Ground peanuts (1 pc) = RM0.50");
-  });
-
-  it("has date, items, add-ons, area, total, details and receipt line", () => {
+  it("has date, items, area, total, details and receipt line", () => {
     const m = msg(delivery);
     expect(m).toContain("*Date:* Friday, 11 December 2026");
     expect(m).toContain("Beef Chang x 3 = RM21.00");
     expect(m).toContain("Chicken Chang x 2 = RM12.00");
-    expect(m).toContain("+ Add-on: Ground peanuts (2 pcs) = RM1.00");
+    expect(m).toContain("Beef Chang with Ground Peanuts x 2 = RM15.00");
+    expect(m).not.toContain("Add-on");
     expect(m).toContain("*Delivery:* Kuching Near");
     expect(m).toContain("Delivery fee: RM5.00 (included in total)");
-    expect(m).toContain("*TOTAL (paid now):* RM39.00");
+    expect(m).toContain("*TOTAL (paid now):* RM53.00");
     expect(m).toContain("*Name:* Ana");
     expect(m).toContain("*Phone:* 012-345 6789");
     expect(m).toContain("*Address:* No 1, Jalan Song");
@@ -41,7 +38,7 @@ describe("WhatsApp message", () => {
   it("send-outs pay the chang up front, fee confirmed on WhatsApp", () => {
     const m = msg({ ...delivery, areaId: "miri" });
     expect(m).toContain("Delivery fee: to be confirmed on WhatsApp before sending out");
-    expect(m).toContain("*TOTAL (paid now):* RM34.00");
+    expect(m).toContain("*TOTAL (paid now):* RM48.00");
     expect(m).toContain("Receipt attached below.");
   });
 
@@ -62,8 +59,8 @@ describe("WhatsApp message", () => {
     expect(e).toMatchObject({ ref: "RKC-1212-7KQ4", date: "2026-12-12", area: "Kuching Near", deliverySen: 500, name: "Ana", phone: "012-345 6789" });
     expect(e.items).toEqual([
       { name: "Beef Chang", qty: 3, sen: 2100, kind: "chang" },
+      { name: "Beef Chang with Ground Peanuts", qty: 2, sen: 1500, kind: "chang" },
       { name: "Chicken Chang", qty: 2, sen: 1200, kind: "chang" },
-      { name: "Ground peanuts", qty: 2, sen: 100, kind: "addon" },
     ]);
     const miri = { ...delivery, areaId: "miri" };
     expect(bookEntry({ shop: s, date: "2026-12-12", cart: miri, price: calculate(miri, s), customer, orderRef: "RKC-1212-7KQ4" }).deliverySen).toBeNull();
