@@ -5,13 +5,17 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 
-type Photo = { src: string; caption: string };
+/* width/height set: shown in full at its own shape (posters with text). Not set: cropped to 3:2. */
+type Photo = { src: string; caption: string; alt?: string; width?: number; height?: number };
 
 function Figure({ g, sizes }: { g: Photo; sizes: string }) {
   return (
     <figure>
-      <div className="lift relative aspect-[3/2] overflow-hidden rounded-3xl border-4 border-white bg-white shadow-[0_4px_0_#d9c193]">
-        <Image src={g.src} alt={g.caption} fill className="lift-img object-cover" sizes={sizes} />
+      <div
+        className={`lift relative overflow-hidden rounded-3xl border-4 border-white bg-white shadow-[0_4px_0_#d9c193] ${g.width && g.height ? "" : "aspect-[3/2]"}`}
+        style={g.width && g.height ? { aspectRatio: `${g.width} / ${g.height}` } : undefined}
+      >
+        <Image src={g.src} alt={g.alt ?? g.caption} fill className="lift-img object-cover" sizes={sizes} />
       </div>
       <figcaption className="mt-2 font-display text-lg leading-snug font-extrabold text-maroon-dark italic">“{g.caption}”</figcaption>
     </figure>
