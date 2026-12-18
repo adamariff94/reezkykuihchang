@@ -232,8 +232,7 @@ export function HomeContent() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 rounded-2xl bg-gold/20 p-3 text-sm font-bold">{t.feeNotAdded}</p>
-          <p className="mt-2 text-sm font-bold">{t.noPickup}</p>
+          <p className="mt-4 text-sm font-bold">{t.noPickup}</p>
           <p className="text-sm">{t.outsideNote}</p>
         </section>
       </div>

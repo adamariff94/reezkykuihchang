@@ -109,7 +109,7 @@ export const shop = {
   // Used when a date has no cutoff: orders close 5pm, 1 day before.
   defaultCutoff: { daysBefore: 1, time: "17:00" },
 
-  // ---------------- DELIVERY (delivery only, no self-pickup) ----------------
+  // ---------------- DELIVERY (self-pickup can be arranged on WhatsApp) ----------------
   delivery: {
     startTime: "10am",
     areas: [
@@ -124,7 +124,14 @@ export const shop = {
   heroImage: "/images/hero-chang.jpg",
   // "Gifts for every occasion" photos with captions. Add/remove here (put files in public/images).
   gallery: [
-    { src: "/images/gift-01.jpg", caption: "A tradition worth sharing, a taste worth remembering" },
+    {
+      src: "/images/gift-cny-open-orders.jpg",
+      caption: "A tradition worth sharing, a taste worth remembering",
+      alt: "Reezky Kuih Chang Chinese New Year open orders for open house, gatherings and parties. Custom orders of 15 pieces or more, advance booking required.",
+      // Posters have text on them: set the real size so the photo is shown in full, never cropped
+      width: 1199,
+      height: 1312,
+    },
   ],
 
   // "Gatherings & events" photos (shown in full, never cropped, because some have text on them)

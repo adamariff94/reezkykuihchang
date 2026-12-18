@@ -16,7 +16,7 @@ On GitHub, open `lib/shop.ts`, click the pencil, change it, then **Commit change
 | Extra date (e.g. a weekday) | `openDates`: `{ date: "2027-02-05" }` (add `cutoff: "2027-02-03 21:00"` for its own cut-off) |
 | Mark a date sold out | `openDates`: `{ date: "2026-12-19", soldOut: true }` (weekend dates too) |
 | Cut-off rule | Leave out `cutoff` to use `defaultCutoff` (now 5pm, 1 day before) |
-| Delivery areas and fees | `delivery.areas`. Delivery only (no self-pickup). Use `fee: null` for "confirmed on WhatsApp" (Outside Kuching). With that, no QR is shown and the customer pays later |
+| Delivery areas and fees | `delivery.areas`. Delivery by Grab; self-pickup is arranged on WhatsApp. Use `fee: null` for "confirmed on WhatsApp" (Outside Kuching). With that, no QR is shown and the customer pays later |
 | QR image | Put the file in `public/images/` and set `qrImage` (now `/images/duitnow-qr-code.png`, the QR alone) and `qrName` (the name shown under it) |
 | Story and reviews | `story` and `reviews`. **Real reviews only.** Empty ones are hidden on the live site |
 
