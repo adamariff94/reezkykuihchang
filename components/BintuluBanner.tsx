@@ -16,8 +16,7 @@ export function BintuluBanner({ compact = false }: { compact?: boolean }) {
   if (compact)
     return (
       <Link href="/bintulu" className="press mt-4 flex items-center gap-3 rounded-2xl border-2 border-gold bg-maroon-dark px-4 py-3 text-cream">
-        <span aria-hidden="true" className="text-xl">✈</span>
-        <span className="min-w-0 flex-1 text-sm">
+                <span className="min-w-0 flex-1 text-sm">
           <b className="block text-gold">{t.bt.flag}</b>
           {t.bt.banner(formatDay(b.date))}
         </span>
@@ -33,7 +32,7 @@ export function BintuluBanner({ compact = false }: { compact?: boolean }) {
           <img src={b.poster.src} alt="" width={b.poster.w} height={b.poster.h} className="h-auto w-24 rounded-2xl border-2 border-gold min-[400px]:w-28 md:w-36" />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-extrabold tracking-wide text-gold uppercase">✈ {t.bt.flag}</p>
+          <p className="text-xs font-extrabold tracking-wide text-gold uppercase">{t.bt.flag}</p>
           <p className="mt-1 font-display text-xl leading-tight font-extrabold md:text-2xl">{t.bt.bannerTitle(formatDayShort(b.date))}</p>
           <p className="mt-1 text-sm text-cream/85">{t.bt.prices}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">

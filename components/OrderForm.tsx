@@ -191,7 +191,7 @@ export function OrderForm({ bintulu = false }: { bintulu?: boolean }) {
               {/* eslint-disable-next-line @next/next/no-img-element -- the owners' poster, shown whole */}
               <img src={kuchingShop.bintulu.poster.src} alt="Reezky Kuih Chang open order Bintulu poster" width={kuchingShop.bintulu.poster.w} height={kuchingShop.bintulu.poster.h} className="h-auto w-24 shrink-0 rounded-2xl border-2 border-gold min-[400px]:w-28" />
               <div className="min-w-0">
-                <p className="text-xs font-extrabold tracking-wide text-chili uppercase">✈ {t.bt.flown}</p>
+                <p className="text-xs font-extrabold tracking-wide text-chili uppercase">{t.bt.flag}</p>
                 <SectionTitle as="h1">{t.bt.title}</SectionTitle>
               </div>
             </div>
@@ -222,7 +222,7 @@ export function OrderForm({ bintulu = false }: { bintulu?: boolean }) {
         {/* ---------- 1. DATE ---------- */}
         {shown === 1 && (
           <section key={shown} className={card}>
-            <StepHeading>{t.s1}</StepHeading>
+            <StepHeading>{bintulu ? t.bt.s1 : t.s1}</StepHeading>
             {dates === null ? (
               <div className="mt-3 grid gap-3" aria-hidden="true">
                 {[0, 1, 2, 3].map((i) => <div key={i} className="h-[86px] animate-pulse rounded-2xl bg-cream" />)}
@@ -255,6 +255,8 @@ export function OrderForm({ bintulu = false }: { bintulu?: boolean }) {
                     </span>
                     {d.soldOut ? (
                       <span className="rounded bg-ink px-2 py-1 text-sm font-bold text-white">{t.soldOut}</span>
+                    ) : bintulu ? (
+                      <span className="shrink-0 rounded-full bg-chili px-4 py-2 font-extrabold text-white shadow-[0_3px_0_#8e1b1b]">{t.bt.start} ›</span>
                     ) : (
                       <span className="text-2xl text-maroon" aria-hidden="true">›</span>
                     )}
@@ -466,7 +468,7 @@ export function OrderForm({ bintulu = false }: { bintulu?: boolean }) {
               {price.feeToBeConfirmed && !area?.noAddress && <span className="text-sm">{area?.riderFee ? t.bt.plusRider : " + delivery"}</span>}
             </p>
             <p className="mt-1 truncate text-xs font-bold text-gold">
-              {blockers.length ? t.problems[blockers[0]] : price.changCount ? t.chang(price.changCount) : t.total}
+              {blockers.length ? (bintulu && blockers[0] === "date" ? t.bt.tapStart : t.problems[blockers[0]]) : price.changCount ? t.chang(price.changCount) : t.total}
             </p>
           </div>
           {shown < 4 ? (
