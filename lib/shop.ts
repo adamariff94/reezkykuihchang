@@ -121,7 +121,7 @@ export const shop = {
 
 
   // ---------------- BINTULU OPEN ORDER (one day only) ----------------
-  // A separate pre-order at reezkykuihchang.com/bintulu, flown by air from Kuching (client, 2026-12-20).
+  // A separate pre-order at reezkykuihchang.com/bintulu (client, 2026-12-20).
   // It switches itself on and off by the clock, no redeploy needed:
   //   - orders close at cutoff (Wed 6 Jan, 5pm Kuching time)
   //   - after showUntil the homepage banner disappears and the site is back to normal.
