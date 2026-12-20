@@ -2,18 +2,21 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { t } from "@/lib/copy";
-import { useOpenDates } from "./useOpenDates";
+import { useBintuluState, useOpenDates } from "./useOpenDates";
 import { CustomDateNote } from "./CustomDateNote";
 import { Stepper } from "./Stepper";
-import { shop } from "@/lib/shop";
+import { shop as kuchingShop } from "@/lib/shop";
+import { bintuluShop } from "@/lib/bintulu";
+import Link from "next/link";
 import { CustomOrderButton } from "./CustomOrder";
 import { calculate, type Cart } from "@/lib/pricing";
-import { formatDay, formatCutoff } from "@/lib/dates";
+import { formatDay, formatCutoff, cutoffFor } from "@/lib/dates";
 import { formatRM, toSen } from "@/lib/money";
 import { bookEntry, buildMessage, makeOrderRef, whatsappLink } from "@/lib/whatsapp";
 import { SectionTitle } from "./Brand";
 import { CountUp, SentBurst, StepSlide } from "./Fx";
 import { googleCalendarLink } from "@/lib/calendar";
+import { BintuluBanner } from "./BintuluBanner";
 
 /* Guided checkout: 1 Date → 2 Order → 3 Delivery → 4 Review & pay.
    One step on screen at a time; the bar at the bottom always shows the total and the next action.
@@ -71,8 +74,32 @@ function Row({ label, onEdit, children }: { label: string; onEdit: () => void; c
   );
 }
 
-export function OrderForm() {
-  const dates = useOpenDates();
+const BINTULU = bintuluShop();
+
+/** /bintulu: the same checkout, with Bintulu's day, prices and areas. Shows a "closed" note once the cut-off passes. */
+export function BintuluOrder() {
+  const state = useBintuluState();
+  if (state === null) return <main className="min-h-[70vh]" />;
+  if (state === "open") return <OrderForm bintulu />;
+  const cutoff = formatCutoff(cutoffFor(BINTULU.openDates[0], BINTULU));
+  return (
+    <main className="champagne-bg min-h-[70vh] px-4 py-10 text-ink">
+      <div className="mx-auto max-w-xl text-center">
+        <SectionTitle as="h1">{state === "closed" ? t.bt.closedTitle : t.bt.offTitle}</SectionTitle>
+        <p className="mt-3 text-lg">{state === "closed" ? t.bt.closedText(cutoff) : t.bt.offText}</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/order" className="press inline-flex min-h-12 items-center rounded-full bg-chili px-6 font-extrabold text-white shadow-[0_3px_0_#8e1b1b]">{t.bt.kuching}</Link>
+          <a href={`https://instagram.com/${kuchingShop.instagram}`} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center rounded-full border-2 border-maroon px-6 font-bold text-maroon">@{kuchingShop.instagram}</a>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export function OrderForm({ bintulu = false }: { bintulu?: boolean }) {
+  // Bintulu open order: same steps, its own date, menu and areas (lib/shop.ts → bintulu)
+  const shop = bintulu ? BINTULU : kuchingShop;
+  const dates = useOpenDates(shop);
   const [step, setStep] = useState<Step>(1);
   const [date, setDate] = useState("");
   const [cart, setCart] = useState<Cart>({ chang: {}, duckRice: {}, areaId: "" });
@@ -82,7 +109,7 @@ export function OrderForm() {
   // Made once, when the customer reaches Review & pay (never during render)
   const [refCode, setRefCode] = useState("");
 
-  const price = useMemo(() => calculate(cart, shop), [cart]);
+  const price = useMemo(() => calculate(cart, shop), [cart, shop]);
   const chosenDate = dates?.find((d) => d.date === date && !d.soldOut);
   const area = shop.delivery.areas.find((a) => a.id === cart.areaId);
 
@@ -91,10 +118,10 @@ export function OrderForm() {
     1: chosenDate ? [] : ["date"],
     2: price.problems.filter((p) => p !== "noArea"),
     3: [
-      ...(area ? [] : ["noArea"]),
+      ...(area ? [] : [bintulu ? "noAreaBt" : "noArea"]),
       ...(customer.name.trim() ? [] : ["name"]),
       ...(customer.phone.replace(/\D/g, "").length >= 9 ? [] : ["phone"]),
-      ...(customer.address.trim() ? [] : ["address"]),
+      ...(customer.address.trim() || area?.noAddress ? [] : ["address"]),
     ],
   };
   const reachable = need[1].length ? 1 : need[2].length ? 2 : need[3].length ? 3 : 4;
@@ -159,8 +186,24 @@ export function OrderForm() {
       {/* Brand header with progress */}
       <div className="champagne-bg px-4 pt-6 pb-6 text-ink">
         <div className="mx-auto max-w-2xl">
-          <SectionTitle as="h1">{t.orderTitle}</SectionTitle>
-          <p className="mt-2 text-ink/85">{t.orderSub}</p>
+          {bintulu ? (
+            <div className="flex items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the owners' poster, shown whole */}
+              <img src={kuchingShop.bintulu.poster.src} alt="Reezky Kuih Chang open order Bintulu poster" width={kuchingShop.bintulu.poster.w} height={kuchingShop.bintulu.poster.h} className="h-auto w-24 shrink-0 rounded-2xl border-2 border-gold min-[400px]:w-28" />
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold tracking-wide text-chili uppercase">✈ {t.bt.flown}</p>
+                <SectionTitle as="h1">{t.bt.title}</SectionTitle>
+              </div>
+            </div>
+          ) : (
+            <SectionTitle as="h1">{t.orderTitle}</SectionTitle>
+          )}
+          <p className="mt-2 text-ink/85">
+            {bintulu
+              ? t.bt.sub(formatDay(kuchingShop.bintulu.date), formatCutoff(cutoffFor(shop.openDates[0], shop)))
+              : t.orderSub}
+          </p>
+          {!bintulu && <BintuluBanner compact />}
           <Progress step={shown} reachable={reachable} go={go} />
         </div>
       </div>
@@ -217,7 +260,7 @@ export function OrderForm() {
                     )}
                   </button>
                 ))}
-                <p className="text-sm sm:col-span-2">{t.deliveryFrom(shop.delivery.startTime)}</p>
+                {shop.delivery.startTime && <p className="text-sm sm:col-span-2">{t.deliveryFrom(shop.delivery.startTime)}</p>}
               </div>
             )}
           </section>
@@ -252,7 +295,8 @@ export function OrderForm() {
               ))}
             </div>
 
-            {/* Custom orders: not part of this pre-order, each opens its own WhatsApp sheet */}
+            {/* Custom orders: not part of this pre-order, each opens its own WhatsApp sheet (Kuching only) */}
+            {!bintulu && (<>
             <div className="mt-6 border-t-2 border-dashed border-gold/60 pt-4">
               <p className="font-display text-xl leading-tight font-extrabold text-maroon-dark">{t.customTitle}</p>
               <p className="text-sm">{t.customSub(shop.customOrders.minQty)}</p>
@@ -277,26 +321,27 @@ export function OrderForm() {
               ))}
             </div>
             <CustomDateNote className="mt-2" />
+            </>)}
           </section>
         )}
 
         {/* ---------- 3. DELIVERY + DETAILS ---------- */}
         {shown === 3 && (
           <section key={shown} className={card}>
-            <StepHeading>{t.s3}</StepHeading>
-            <p className="text-sm">{t.deliveryFrom(shop.delivery.startTime)}</p>
+            <StepHeading>{bintulu ? t.bt.s3 : t.s3}</StepHeading>
+            {shop.delivery.startTime && <p className="text-sm">{t.deliveryFrom(shop.delivery.startTime)}</p>}
             <div className="mt-3 space-y-4">
               <label className="block font-bold">
-                {t.chooseArea}
+                {bintulu ? t.bt.chooseArea : t.chooseArea}
                 <select className={input} value={cart.areaId} onChange={(e) => setCart((c) => ({ ...c, areaId: e.target.value }))}>
                   <option value="">Choose…</option>
                   {shop.delivery.areas.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name}: {a.fee === null ? t.feeTbc : formatRM(toSen(a.fee))}
+                      {a.note ? a.name : `${a.name}: ${a.fee === null ? t.feeTbc : formatRM(toSen(a.fee))}`}
                     </option>
                   ))}
                 </select>
-                {area && <span className="mt-1 block text-sm font-normal">{area.fee === null ? t.feeNotAddedOutside : t.feeAdded}</span>}
+                {area && <span className="mt-1 block text-sm font-normal">{area.note ?? (area.fee === null ? t.feeNotAddedOutside : t.feeAdded)}</span>}
               </label>
               <label className="block font-bold">
                 {t.name}
@@ -306,10 +351,10 @@ export function OrderForm() {
                 {t.phone}
                 <input className={input} type="tel" inputMode="tel" autoComplete="tel" placeholder="012-345 6789" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
               </label>
-              <label className="block font-bold">
-                {t.address}
+              {!area?.noAddress && <label className="block font-bold">
+                {bintulu ? t.bt.address : t.address}
                 <textarea className={input} rows={3} autoComplete="street-address" value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} />
-              </label>
+              </label>}
               <label className="block font-bold">
                 {t.notes}
                 <textarea className={input} rows={2} placeholder={t.notesPh} value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} />
@@ -366,7 +411,7 @@ export function OrderForm() {
                 <p className="flex justify-between"><span>{t.subtotal}</span><span className="tabular-nums">{formatRM(price.itemsSen)}</span></p>
                 <p className="flex justify-between gap-3">
                   <span className="shrink-0">{t.deliveryFee}</span>
-                  {price.deliverySen === null ? <span className="text-right text-sm">{t.feeSeparate}</span> : <span className="tabular-nums">{formatRM(price.deliverySen)}</span>}
+                  {price.deliverySen === null ? <span className="text-right text-sm">{area?.noAddress ? t.bt.feeCollect : area?.riderFee ? t.bt.feeRider : t.feeSeparate}</span> : <span className="tabular-nums">{formatRM(price.deliverySen)}</span>}
                 </p>
                 <p className="flex justify-between font-display text-2xl font-extrabold text-chili">
                   <span>{t.total}</span>
@@ -418,7 +463,7 @@ export function OrderForm() {
           <div className="min-w-0 flex-1">
             <p className="font-display text-2xl leading-none font-extrabold tabular-nums">
               <CountUp sen={price.totalSen} format={formatRM} />
-              {price.feeToBeConfirmed && <span className="text-sm"> + delivery</span>}
+              {price.feeToBeConfirmed && !area?.noAddress && <span className="text-sm">{area?.riderFee ? t.bt.plusRider : " + delivery"}</span>}
             </p>
             <p className="mt-1 truncate text-xs font-bold text-gold">
               {blockers.length ? t.problems[blockers[0]] : price.changCount ? t.chang(price.changCount) : t.total}

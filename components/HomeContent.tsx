@@ -11,6 +11,7 @@ import { formatRM, toSen } from "@/lib/money";
 import { HalalStamp, RiseWords, SectionTitle, StepBadge, Steam } from "./Brand";
 import { TiltCard } from "./Fx";
 import { Gallery } from "./Gallery";
+import { BintuluBanner } from "./BintuluBanner";
 import { closesIn } from "@/lib/calendar";
 import { useEffect, useState } from "react";
 
@@ -132,6 +133,8 @@ export function HomeContent() {
 
   return (
     <main>
+      {/* Bintulu open order: shows only until its cut-off (lib/shop.ts → bintulu) */}
+      <BintuluBanner />
       {/* HERO: one column on phones; logo, text + order tag left, photo right on desktop */}
       <section className="champagne-bg px-4 pt-6 pb-10 text-ink md:py-10">
         <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-10">

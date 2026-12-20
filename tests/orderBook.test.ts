@@ -102,11 +102,12 @@ describe("order book uses shop.ts", () => {
 
   it("gives the page the menu, areas and January dates", () => {
     const s = bookSettings(shop, new Date("2026-12-14T00:00:00Z"));
-    expect(s.chang.map((c) => c.sen)).toEqual([700, 750, 800, 850, 600, 650, 700, 750]);
+    // Kuching menu and areas (Bintulu ones are marked "only", tested in bintulu.test.ts)
+    expect(s.chang.filter((c) => !("only" in c)).map((c) => c.sen)).toEqual([700, 750, 800, 850, 600, 650, 700, 750]);
     expect(s.addons).toEqual([]);
-    expect(s.areas.map((a) => a.sen)).toEqual([900, 1300, null]);
+    expect(s.areas.filter((a) => !("only" in a)).map((a) => a.sen)).toEqual([900, 1300, null]);
     expect(s.dates[0]).toMatchObject({ date: "2027-01-01", open: true });
-    expect(s.dates).toHaveLength(10);
+    expect(s.dates).toHaveLength(11); // 10 Kuching dates + Bintulu Thu 7 Jan
     const later = bookSettings(shop, new Date("2027-01-01T12:00:00Z"));
     expect(later.dates[0]).toMatchObject({ date: "2027-01-01", open: false });
   });

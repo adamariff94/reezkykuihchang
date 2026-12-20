@@ -28,13 +28,15 @@ export function buildMessage(args: {
   const area = shop.delivery.areas.find((a) => a.id === cart.areaId);
   out.push(`*Delivery:* ${area?.name ?? ""}`);
   out.push(
-    price.deliverySen === null
+    area?.msgNote
+      ? `Delivery fee: ${area.msgNote}`
+      : price.deliverySen === null
       ? `Delivery fee: to be confirmed on WhatsApp before sending out`
       : `Delivery fee: ${formatRM(price.deliverySen)} (included in total)`,
   );
   out.push(`*TOTAL (paid now):* ${formatRM(price.totalSen)}`);
   out.push("", `*Name:* ${customer.name.trim()}`, `*Phone:* ${customer.phone.trim()}`);
-  out.push(`*Address:* ${customer.address.trim()}`);
+  if (customer.address.trim() || !area?.noAddress) out.push(`*Address:* ${customer.address.trim()}`);
   if (customer.notes.trim()) out.push(`*Notes:* ${customer.notes.trim()}`);
   out.push("", "Receipt attached below.");
   return out.join("\n");

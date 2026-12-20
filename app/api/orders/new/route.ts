@@ -1,4 +1,6 @@
 import type { NextRequest } from "next/server";
+import { bintuluShop, isBintuluOrder } from "@/lib/bintulu";
+import { shop } from "@/lib/shop";
 import { cleanOrder, clientIp, fromOwnSite, repriceFromShop, store, tooMany, websiteOrderProblem } from "@/lib/orderBook";
 
 // The website's checkout sends each order here when the customer taps "Send on WhatsApp".
@@ -27,10 +29,12 @@ export async function POST(request: NextRequest) {
   const raw = cleanOrder(ref, { ...body, status: "new", demo: false, createdAt: now, updatedAt: now, history: [{ s: "new", at: now }] });
   if (!raw || !raw.items.length || !raw.name || !raw.phone) return Response.json({ error: "bad-order" }, { status: 400 });
   // Prices and delivery fee are worked out again from shop.ts, so a tampered order can't change them
-  const order = repriceFromShop(raw);
+  // Bintulu open order (/bintulu): its own date, prices and areas from shop.bintulu
+  const menu = isBintuluOrder(raw) ? bintuluShop() : shop;
+  const order = repriceFromShop(raw, menu);
   if (!order) return Response.json({ error: "bad-order" }, { status: 400 });
   // Only open dates and real quantities, so junk can't fill the book or use up the storage allowance
-  const problem = websiteOrderProblem(order);
+  const problem = websiteOrderProblem(order, menu);
   if (problem) return Response.json({ error: problem }, { status: 400 });
 
   // Tapping the button twice must not overwrite what the owners already changed

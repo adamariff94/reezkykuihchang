@@ -11,6 +11,7 @@ import { del, get, list, put } from "@vercel/blob";
 import { shop as theShop, type Shop } from "./shop";
 import { visibleDates, cutoffFor, isCustomDate } from "./dates";
 import { toSen } from "./money";
+import { bintuluShop } from "./bintulu";
 
 export const COOKIE = "rkc_orders";
 const MAX_ORDERS = 5000;
@@ -333,10 +334,17 @@ export function bookSettings(shop: Shop = theShop, now = new Date()) {
   // Every listed date (also past ones, so older orders keep their place), with whether it's still taking orders
   const listed = new Map(shop.openDates.map((od) => [od.date, od]));
   for (const d of visibleDates(shop, now)) if (!listed.has(d.date)) listed.set(d.date, d);
+  // Bintulu open order: its items, areas and day are added, each marked with the day it belongs to (only),
+  // so the order book's form shows them for that day only and the kitchen groups them under Beef / Chicken.
+  const b = shop.bintulu.on ? shop.bintulu : null;
+  const bt = b ? bintuluShop(shop) : null;
   return {
     startTime: shop.delivery.startTime,
     minChang: shop.minChang,
-    chang: shop.chang.map((c) => ({ id: c.id, name: c.name, sen: toSen(c.price), group: c.group, option: c.option })),
+    chang: [
+      ...shop.chang.map((c) => ({ id: c.id, name: c.name, sen: toSen(c.price), group: c.group, option: c.option })),
+      ...(b ? b.chang.map((c) => ({ id: c.id, name: c.name, sen: toSen(c.price), group: c.group, option: c.option, only: b.date })) : []),
+    ],
     // Beef / Chicken headings, so the kitchen and the order form can group the fillings under them
     groups: shop.changGroups.map((g) => ({ id: g.id, name: g.name })),
     // Add-ons are now their own menu items (e.g. "Beef Chang with Ground Peanuts"). Older orders that still
@@ -344,11 +352,20 @@ export function bookSettings(shop: Shop = theShop, now = new Date()) {
     addons: [] as { id: string; name: string; sen: number }[],
     // Custom-order items (price null) are sold per piece at customPrice, so they show in the book too
     others: shop.duckRice.filter((d) => (d.price ?? d.customPrice) != null).map((d) => ({ id: d.id, name: d.name, sen: toSen((d.price ?? d.customPrice) as number) })),
-    areas: shop.delivery.areas.map((a) => ({ id: a.id, name: a.name, sen: a.fee === null ? null : toSen(a.fee) })),
-    dates: [...listed.values()]
+    areas: [
+      ...shop.delivery.areas.map((a) => ({ id: a.id, name: a.name, sen: a.fee === null ? null : toSen(a.fee) })),
+      // noFee: the customer settles it themselves (rider in Bintulu) or collects, so no "Grab fee to set"
+      ...(b ? b.areas.map((a) => ({ id: a.id, name: a.name, sen: null, only: b.date, noFee: a.riderFee ? "Rider fee paid by customer" : "Self-collect" })) : []),
+    ],
+    dates: [
+      ...[...listed.values()]
       .filter((od) => !shop.closedDates.includes(od.date))
       .sort((a, b) => a.date.localeCompare(b.date))
       .map((od) => ({ date: od.date, open: open.has(od.date) && !od.soldOut, soldOut: !!od.soldOut, cutoff: cutoffFor(od, shop).toISOString() })),
+      ...(b && bt && !listed.has(b.date)
+        ? [{ date: b.date, open: visibleDates(bt, now).length > 0, soldOut: false, cutoff: cutoffFor(bt.openDates[0], bt).toISOString(), label: "Bintulu" }]
+        : []),
+    ].sort((x, y) => x.date.localeCompare(y.date)),
   };
 }
 

@@ -331,7 +331,9 @@ const itemsSen=(o)=>(o.items||[]).reduce((s,i)=>s+(i.sen||0),0);
 // What the customer pays up front: chang + add-ons, plus the delivery fee for pre-orders from the website
 // (feeIncluded). Custom orders and outside Kuching: the Grab fee (deliverySen) is collected separately on WhatsApp.
 const totalSen=(o)=>itemsSen(o)+(o.feeIncluded&&o.deliverySen!=null?o.deliverySen:0);
-const feeOpen=(o)=>o.deliverySen==null&&o.status!=="cancelled"&&o.status!=="delivered";
+// Bintulu areas (noFee): self-collect, or the customer pays the rider themselves, so there's no fee to set
+const noFeeOf=(name)=>SHOP.areas.find((a)=>a.name===name)?.noFee||"";
+const feeOpen=(o)=>o.deliverySen==null&&!noFeeOf(o.area)&&o.status!=="cancelled"&&o.status!=="delivered";
 // Custom-order chang (kind "other", e.g. "Beef Chang (brown grass string)") count as chang to pack too
 const changCount=(o)=>(o.items||[]).filter((i)=>i.kind==="chang"||(i.kind==="other"&&/chang/i.test(i.name))).reduce((s,i)=>s+i.qty,0);
 const itemText=(o)=>(o.items||[]).map((i)=>i.kind==="addon"?`+ ${i.name} on ${pcs(i.qty)}`:`${i.name} × ${i.qty}`).join(", ");
@@ -415,7 +417,7 @@ function renderDates(){
   const ds=chipDays();
   const count=(d)=>orders.filter((o)=>o.date===d&&o.status!=="cancelled").length;
   const info=(d)=>SHOP.dates.find((x)=>x.date===d);
-  $("dates").innerHTML=ds.map((d)=>{const i=info(d);const tag=i?.soldOut?"sold out":i&&!i.open&&d>=todayIso()?"closed":"";
+  $("dates").innerHTML=ds.map((d)=>{const i=info(d);const tag=[i?.label,i?.soldOut?"sold out":i&&!i.open&&d>=todayIso()?"closed":""].filter(Boolean).join(" · ");
     return `<button class="chip" type="button" data-d="${esc(d)}" aria-pressed="${sel===d}">${esc(dayShort(d))} <span class="c">${count(d)}</span>${tag?`<span class="x">${tag}</span>`:""}</button>`}).join("")
     +(ds.length?`<button class="chip" type="button" data-d="all" aria-pressed="${sel==="all"}">All days</button>`:"");
   const on=$("dates").querySelector('[aria-pressed="true"]'); if(on&&on.scrollIntoView) on.scrollIntoView({block:"nearest",inline:"nearest"});
@@ -456,7 +458,7 @@ function slip(o){
     <div class="sh"><h3>${esc(o.name||"No name")}</h3><span class="st">${esc(s.label)}</span></div>
     <div class="ref">${esc(o.ref||"")}${sel==="all"&&o.date?" · "+esc(dayShort(o.date)):""} ${o.demo?'<span class="tag">Sample</span>':""}</div>
     ${itemList(o)}
-    <div class="meta">${esc(o.area||"No area")} · ${tbc?'<span class="tbc">Grab fee to set</span>':o.deliverySen==null?"":o.feeIncluded?"Delivery "+rm(o.deliverySen)+" (in total)":"Grab fee "+rm(o.deliverySen)+" (separate)"}</div>
+    <div class="meta">${esc(o.area||"No area")} · ${noFeeOf(o.area)&&o.deliverySen==null?(String(o.area).toLowerCase().includes(noFeeOf(o.area).toLowerCase())?"":esc(noFeeOf(o.area))):tbc?'<span class="tbc">Grab fee to set</span>':o.deliverySen==null?"":o.feeIncluded?"Delivery "+rm(o.deliverySen)+" (in total)":"Grab fee "+rm(o.deliverySen)+" (separate)"}</div>
     ${o.notes?`<div class="meta">Note: ${esc(o.notes)}</div>`:""}
     <div class="tot"><span class="meta">${o.feeIncluded?"Total with delivery":"Chang total"}</span><span class="num">${rm(totalSen(o))}</span></div>
     <div class="acts">
@@ -637,9 +639,13 @@ function stepper(id,name,unit,qty,hint,label){
   return `<div class="qrow"><div><b>${esc(label||name)}</b><small>${esc(hint||rm(unit)+" each")}</small></div>
     <div class="step" data-name="${esc(name)}" data-unit="${unit}"><button type="button" data-d="-1" aria-label="One less ${esc(name)}">−</button><input id="${id}" inputmode="numeric" pattern="[0-9]*" aria-label="${esc(name)} quantity" value="${qty||0}"><button type="button" data-d="1" aria-label="One more ${esc(name)}">+</button></div></div>`;
 }
+// Bintulu: its menu and areas carry "only" (their day). On that day the form shows only them, on other days never.
+const special=(date)=>[...SHOP.chang,...SHOP.areas].some((x)=>x.only&&x.only===date);
+const forDay=(x,date)=>special(date)?x.only===date:!x.only;
 function buildForm(o){
   // o: an order (or a partly filled one from a paste). Everything shown comes from SHOP.
   const qtyOf=(name)=>(o.items||[]).filter((i)=>i.name.toLowerCase()===name.toLowerCase()).reduce((s,i)=>s+i.qty,0);
+  const shows=(x)=>forDay(x,o.date)||qtyOf(x.name)>0||o.area===x.name;
   const known=new Set(menuAll().map((m)=>m.name.toLowerCase()));
   const extras=(o.items||[]).filter((i)=>!known.has(i.name.toLowerCase()));
   const t=todayIso();
@@ -655,17 +661,17 @@ function buildForm(o){
   </fieldset>
   <fieldset><legend>Kuih chang <small>· minimum ${SHOP.minChang}</small></legend>
     ${(()=>{const gs=SHOP.groups.length?SHOP.groups:[{id:"",name:""}];
-      return gs.map((g)=>{const cs=SHOP.chang.map((c,i)=>[c,i]).filter(([c])=>!g.id||c.group===g.id);
+      return gs.map((g)=>{const cs=SHOP.chang.map((c,i)=>[c,i]).filter(([c])=>(!g.id||c.group===g.id)&&shows(c));
         return (g.name?`<p class="sub-h">${esc(g.name)}</p>`:"")+cs.map(([c,i])=>stepper("q-c"+i,c.name,unitFor(c.name,o),qtyOf(c.name),"",g.id?c.option:"")).join("")}).join("")
-        +SHOP.chang.map((c,i)=>[c,i]).filter(([c])=>SHOP.groups.length&&!SHOP.groups.some((g)=>g.id===c.group)).map(([c,i])=>stepper("q-c"+i,c.name,unitFor(c.name,o),qtyOf(c.name))).join("")})()}
-    ${SHOP.others.length?`<p class="sub-h">Custom orders</p>`:""}${SHOP.others.map((c,i)=>stepper("q-o"+i,c.name,unitFor(c.name,o),qtyOf(c.name))).join("")}
+        +SHOP.chang.map((c,i)=>[c,i]).filter(([c])=>shows(c)&&SHOP.groups.length&&!SHOP.groups.some((g)=>g.id===c.group)).map(([c,i])=>stepper("q-c"+i,c.name,unitFor(c.name,o),qtyOf(c.name))).join("")})()}
+    ${SHOP.others.length&&!special(o.date)?`<p class="sub-h">Custom orders</p>`:""}${SHOP.others.filter((c)=>!special(o.date)||qtyOf(c.name)>0).map((c,i)=>stepper("q-o"+i,c.name,unitFor(c.name,o),qtyOf(c.name))).join("")}
     ${extras.length?`<div id="extras">${extras.map((i,k)=>`<div class="extra" data-k="${k}"><span><b>${esc(i.name)}</b> × ${i.qty}</span><span style="flex:none">${i.sen==null?"":rm(i.sen)}</span><button class="xbtn" type="button" data-x="${k}" aria-label="Remove ${esc(i.name)}">×</button></div>`).join("")}</div>`:""}
   </fieldset>
   ${SHOP.addons.length?`<fieldset><legend>Add-ons <small>· how many pieces get it</small></legend>
     ${SHOP.addons.map((a,i)=>stepper("q-a"+i,a.name,unitFor(a.name,o),qtyOf(a.name),`+${rm(unitFor(a.name,o))} per piece`)).join("")}
   </fieldset>`:""}
   <fieldset><legend>Delivery area</legend><div class="areas">
-    ${SHOP.areas.map((a)=>`<label class="area"><input type="radio" name="area" value="${esc(a.name)}" ${o.area===a.name?"checked":""}><span>${esc(a.name)}</span><span class="fee">${a.sen==null?"fee on WhatsApp":"about "+rm(a.sen)}</span></label>`).join("")}
+    ${SHOP.areas.filter(shows).map((a)=>`<label class="area"><input type="radio" name="area" value="${esc(a.name)}" ${o.area===a.name?"checked":""}><span>${esc(a.name)}</span><span class="fee">${a.noFee?esc(a.noFee):a.sen==null?"fee on WhatsApp":"about "+rm(a.sen)}</span></label>`).join("")}
     ${customArea?`<label class="area"><input type="radio" name="area" value="${esc(o.area)}" checked><span>${esc(o.area)}</span></label>`:""}
   </div>
     <div id="feeBox" hidden><label class="f" for="fFee">${o.feeIncluded?'Delivery fee (RM) <small>· included in the total</small>':'Grab delivery fee (RM) <small>· paid separately</small>'}</label><input class="in" id="fFee" inputmode="decimal" placeholder="Leave blank until you know the Grab price" value="${o.deliverySen==null?"":(o.deliverySen/100).toFixed(2)}"></div>
@@ -686,6 +692,7 @@ function buildForm(o){
   ${editing?'<div class="acts" style="margin-top:18px"><button class="btn danger" type="button" id="delBtn">Delete order</button></div>':""}`;
   $("fbody")._extras=extras;
   $("fbody")._feeIncluded=!!o.feeIncluded;
+  $("fbody")._day=o.date||"";
   syncForm();
 }
 function readForm(){
@@ -707,12 +714,12 @@ function readForm(){
 function syncForm(){
   const f=readForm();
   $("fDate").hidden=$("fbody").querySelector('input[name=day]:checked')?.value!=="other";
-  $("feeBox").hidden=!f.areaName;
+  $("feeBox").hidden=!f.areaName||!!noFeeOf(f.areaName);
   const chang=f.items.filter((i)=>i.kind==="chang").reduce((s,i)=>s+i.qty,0);
   const items=f.items.reduce((s,i)=>s+(i.sen||0),0)+(f.feeIncluded?f.deliverySen:0);
   const tooMany=f.items.some((i)=>i.kind==="addon"&&i.qty>chang);
   const warn=[tooMany&&"More add-on pieces than chang.",chang&&chang<SHOP.minChang&&`Below the minimum of ${SHOP.minChang} chang.`].filter(Boolean);
-  const fee=!f.areaName?"pick an area":f.deliverySen==null?"Grab fee to set":f.feeIncluded?`delivery ${rm(f.deliverySen)} included`:`Grab fee ${rm(f.deliverySen)} paid separately`;
+  const fee=!f.areaName?"pick an area":f.deliverySen==null&&noFeeOf(f.areaName)?noFeeOf(f.areaName):f.deliverySen==null?"Grab fee to set":f.feeIncluded?`delivery ${rm(f.deliverySen)} included`:`Grab fee ${rm(f.deliverySen)} paid separately`;
   $("fsum").innerHTML=`<span class="num">${rm(items)}</span><small>${chang} chang · ${esc(fee)}</small>${warn.length?`<small class="warn" style="color:var(--chili)">${esc(warn.join(" "))}</small>`:""}`;
 }
 function openForm(o,focusFee){
@@ -741,7 +748,18 @@ $("fbody").addEventListener("click",(e)=>{
   }
 });
 $("fbody").addEventListener("input",syncForm);
-$("fbody").addEventListener("change",syncForm);
+$("fbody").addEventListener("change",(e)=>{
+  const before=$("fbody")._day||"";
+  if(e.target.name==="day"||e.target.id==="fDate"){
+    const f=readForm();
+    if(special(f.date)!==special(before)){
+      buildForm({...(editing||{}),status:$("fStatus").value,ref:$("fRef").value,date:f.date,items:f.items,area:"",deliverySen:null,
+        name:$("fName").value,phone:$("fPhone").value,address:$("fAddr").value,notes:$("fNotes").value});
+      return;
+    }
+  }
+  syncForm();
+});
 $("fbody").addEventListener("focusin",(e)=>{if(e.target.matches(".step input"))e.target.select()});
 $("pasteIn").addEventListener("input",()=>{
   const p=parseOrder($("pasteIn").value),m=$("pasteMsg");
