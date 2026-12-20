@@ -120,6 +120,46 @@ export const shop = {
   },
 
 
+  // ---------------- BINTULU OPEN ORDER (one day only) ----------------
+  // A separate pre-order at reezkykuihchang.com/bintulu, flown by air from Kuching (client, 2026-12-20).
+  // It switches itself on and off by the clock, no redeploy needed:
+  //   - orders close at cutoff (Wed 6 Jan, 5pm Kuching time)
+  //   - after showUntil the homepage banner disappears and the site is back to normal.
+  // To run it again: change date, cutoff, showUntil (and prices). on: false hides it straight away.
+  bintulu: {
+    on: true,
+    date: "2027-01-07", // Thursday, delivery or collection
+    cutoff: "2027-01-06 17:00",
+    showUntil: "2027-01-07 23:59",
+    minChang: 2,
+    poster: { src: "/images/bintulu-open-order.jpg", w: 1199, h: 1312 },
+    // Bintulu prices: beef RM9, chicken RM8, ground peanuts +50 sen, salted egg yolk +RM1
+    chang: [
+      { id: "bt-beef", group: "beef", option: "Original", name: "Bintulu Beef Chang", price: 9 },
+      { id: "bt-beef-peanut", group: "beef", option: "With ground peanuts", name: "Bintulu Beef Chang with Ground Peanuts", price: 9.5 },
+      { id: "bt-beef-egg", group: "beef", option: "With salted egg yolk", name: "Bintulu Beef Chang with Salted Egg Yolk", price: 10 },
+      { id: "bt-beef-peanut-egg", group: "beef", option: "With peanuts & salted egg yolk", name: "Bintulu Beef Chang with Peanuts & Salted Egg Yolk", price: 10.5 },
+      { id: "bt-chicken", group: "chicken", option: "Original", name: "Bintulu Chicken Chang", price: 8 },
+      { id: "bt-chicken-peanut", group: "chicken", option: "With ground peanuts", name: "Bintulu Chicken Chang with Ground Peanuts", price: 8.5 },
+      { id: "bt-chicken-egg", group: "chicken", option: "With salted egg yolk", name: "Bintulu Chicken Chang with Salted Egg Yolk", price: 9 },
+      { id: "bt-chicken-peanut-egg", group: "chicken", option: "With peanuts & salted egg yolk", name: "Bintulu Chicken Chang with Peanuts & Salted Egg Yolk", price: 9.5 },
+    ] as ChangItem[],
+    // Client: the rider cost in Bintulu is borne by the customer. They tell customers the
+    // collection point and the rider fee themselves on WhatsApp, so the site never adds a fee.
+    areas: [
+      {
+        id: "bt-collect", name: "Bintulu: self-collect", fee: null, noAddress: true,
+        note: "We'll WhatsApp you the collection point and time.",
+        msgNote: "none, self-collect (collection point to be confirmed on WhatsApp)",
+      },
+      {
+        id: "bt-rider", name: "Bintulu: rider delivery", fee: null, riderFee: true,
+        note: "The rider fee in Bintulu is paid by you. We'll confirm it on WhatsApp.",
+        msgNote: "rider fee paid by customer, to be confirmed on WhatsApp",
+      },
+    ] as Area[],
+  },
+
   // ---------------- HOMEPAGE PHOTOS ----------------
   heroImage: "/images/hero-chang.jpg",
   // "Gifts for every occasion" photos with captions. Add/remove here (put files in public/images).
@@ -159,5 +199,11 @@ export type ChangGroup = { id: string; name: string; desc: string; image: string
 export type ChangItem = { id: string; group: string; option: string; name: string; price: number };
 export type MenuItem = { id: string; name: string; desc: string; price: number | null; customPrice?: number; image: string };
 export type OpenDate = { date: string; cutoff?: string; soldOut?: boolean };
-export type Area = { id: string; name: string; fee: number | null };
+export type Area = {
+  id: string; name: string; fee: number | null;
+  /** Shown under the choice on the order page. */ note?: string;
+  /** Written after "Delivery fee:" in the WhatsApp message. */ msgNote?: string;
+  /** Collection: no address needed. */ noAddress?: boolean;
+  /** The customer pays the rider (not "+ delivery" on the total). */ riderFee?: boolean;
+};
 export type Shop = typeof shop;
