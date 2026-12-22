@@ -165,7 +165,7 @@ export const shop = {
   // "Gifts for every occasion" photos with captions. Add/remove here (put files in public/images).
   gallery: [
     {
-      src: "/images/gift-cny-open-orders.jpg",
+      src: "/images/gift-cny-open-orders-v2.jpg",
       caption: "A tradition worth sharing, a taste worth remembering",
       alt: "Reezky Kuih Chang Chinese New Year open orders for open house, gatherings and parties. Custom orders of 15 pieces or more, advance booking required.",
       // Posters have text on them: set the real size so the photo is shown in full, never cropped
